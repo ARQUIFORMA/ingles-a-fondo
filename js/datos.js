@@ -1,5 +1,5 @@
 // CurriculumEngine: carga data/, crea tarjetas a partir de su id y arma sesiones.
-// Ids: v:palabra · t:tiempo-forma · i:verbo · f:C001 · p:ship-sheep · j:gonna (calle) · w:texto.n (error de un texto)
+// Ids: v:palabra · t:tiempo-forma · i:verbo · f:C001 · p:ship-sheep · j:gonna (calle) · w:texto.n (error de un texto) · d:charla.n (turno de conversación) · r:regla.n · x:n (elegir tiempo)
 import { plano } from './texto.js';
 import { TIEMPOS, FORMAS } from './tiempos.js';
 import { vence, recuerdo } from './srs.js';
@@ -16,12 +16,12 @@ const NS = [['Supervivencia guiada', 1000, 'saludar|pedir|deletrear', 'Entender 
 ['Cerca de nativo', 16000, 'subtexto|humor|reformular al instante', 'Escuchar sin esfuerzo, incluso con ruido.', 'Calibrar cortesía, dureza e ironía.', 'Escribir con el tono exacto.', 'Forzar jerga fuera de lugar. «Nativo» aquí significa C2 funcional, no borrar tu acento.']];
 export const D = {
   niveles: NIV.map((c, i) => Object.fromEntries('level_code,level_num,title_es,target_vocab_est,core_competencies_pipe,listening_goal_es,speaking_goal_es,writing_goal_es,native_gap_note_es'.split(',').map((k, j) => [k, [c, i + 1, ...NS[i]][j]]))),
-  temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], calle: [], historias: [], datos: [], prueba: [], base: [], frases: [],
+  elige: [], charlas: [], reglas: [], temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], calle: [], historias: [], serie: [], datos: [], prueba: [], base: [], frases: [],
   une(propias) { const m = new Map(D.base.map(u => [u.id, u])); propias.forEach(u => m.set(u.id, u)); D.frases = [...m.values()].sort((a, b) => NIV.indexOf(a.level) - NIV.indexOf(b.level)); }
 };
 const F = 'id,level,pilar,reg,chunk,en,es,trap,nota,link,opts,answer,formal,colo'.split(',');
 export async function cargar() {
-  const [te, di, ir, pa, fr, ca, hi, da, pr, sf] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
+  const [te, di, ir, pa, fr, ca, hi, da, pr, sf, ch, rg, el, se] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt', 'charlas.txt', 'reglas.txt', 'elige.txt', 'serie.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
   let t; for (const l of te.split('\n')) {
     if (l[0] === '#') { const [id, n, e] = l.slice(1).split('|'); D.temas.push(t = { id, n, e, w: [] }); }
     else for (const x of l.split(';')) { const [w, es, em] = x.split('='); if (!D.pal.has(w)) { D.pal.set(w, { w, es, em: em || '', tema: t.id }); t.w.push(w); } }
@@ -29,8 +29,20 @@ export async function cargar() {
   for (const l of di.split('\n')) { const [w, es, lv, ipa, cat, fam, auto] = l.split('\t'), o = D.pal.get(w) || { w, es, em: '', tema: '' }; Object.assign(o, { lv, ipa: ipa || '', cat: cat || '', fam: fam ? fam.split(',') : [], auto: !!auto }); D.pal.set(w, o); }
   const sin = new Set(sf.split('|')); for (const o of D.pal.values()) if (o.tema && !sin.has('*') && !sin.has(o.w)) { o.foto = foto(o.w); o.concreto = CONCRETO.test(o.tema); }
   D.calle = ca.split('\n').map(l => { const [w, lv, tipo, reg, full, es, ex, exes] = l.split('|'); return { w, lv, tipo, reg, full, es, ex, exes }; });
-  D.historias = hi.split('\n').map(l => { const [a, q] = l.split('|?'), [lv, t, e, ...f] = a.split('|'), [pr, ...ops] = q.split('|'); return { lv, t, e, f: f.map(x => x.split('=')), q: pr, ops }; });
+  [D.historias, D.serie] = [hi, se].map(x => x.split('\n').map(l => { const [a, q] = l.split('|?'), [lv, t, e, ...f] = a.split('|'), [pr, ...ops] = q.split('|').map(x => x.split('=')); return { lv, t, e, f: f.map(x => x.split('=')), q: pr[0], qes: pr[1], ops: ops.map(o => o[0]), oes: Object.fromEntries(ops) }; }));
   D.datos = da.split('\n').map(l => { const [e, t, en] = l.split('|'); return { e, t, en }; });
+  // Conversaciones: «<» habla la otra persona, «>» te toca: qué decir | modelos | pista | ideas clave.
+  for (const l of ch.split('\n')) {
+    if (l[0] === '#') { const [id, lv, t, me, sit, em] = l.slice(1).split('|'); D.charlas.push({ id, lv, t, me: me.split(','), sit, em, el: [], yo: [] }); continue; }
+    const c = D.charlas.at(-1); if (l[0] === '<') c.el.push(l.slice(2).split(' = ')); else { const [es, m, pista, k] = l.slice(2).split(' | '); c.yo.push({ es, m: m.split(' / '), pista, k: k.split(';').map(x => { const [n, a] = x.split(':'); return [n, a.split(',')]; }) }); }
+  }
+  // Elegir el tiempo: nivel|tiempo|frase con ___|buena=es|otra=es|otra=es|por qué. El id es el orden: añade al final.
+  D.elige = el.split('\n').map(l => { const [lv, T, f, ...o] = l.split('|'), por = o.pop(); return { lv, T, f, por, ops: o.map(x => { const i = x.indexOf('='), w = x.slice(0, i), p = w.split(' … '); let k = 0; return { w, es: x.slice(i + 1), en: f.replace(/___/g, () => p[k++]) }; }) }; });
+  // Reglas: ejercicios con hueco «[x]» o «mal>bien».
+  for (const l of rg.split('\n')) {
+    if (l[0] === '#') { const [id, lv, tipo, t, p, eg, ...b] = l.slice(1).split('|'), [ej, ejes] = eg.split('='); D.reglas.push({ id, lv, tipo: tipo.split(','), t, p, ej, ejes, busca: new RegExp(b.join('|'), 'i'), e: [] }); continue; }
+    const i = l.lastIndexOf('='), a = l.slice(0, i), es = l.slice(i + 1), h = /^(.*?)\[(.+?)\](.*)$/.exec(a); D.reglas.at(-1).e.push(h ? { en: h[1] + h[2] + h[3], es, h: { index: h[1].length, 1: '', 2: h[2] }, sol: h[2] } : { mal: a.split('>')[0], en: a.split('>')[1], es });
+  }
   D.prueba = pr.split('\n').map(l => { const [lv, q, ...ops] = l.split('|'); return { lv, q, ops }; });
   for (const o of D.pal.values()) { o.k = o.w.toLowerCase(); o.ke = plano(o.es || ''); }
   ir.split('\n').forEach((l, n) => l.replace('*', '').split(';').forEach(x => { const [b, pas, par, es, esPas, esPar] = x.split('|'); D.irr[b] = { b, pas, par, es, esPas, esPar, extra: n > 0 }; if (!n) D.irrL.push(b); }));
@@ -50,6 +62,9 @@ export function ficha(id) { // datos comunes de una tarjeta, o null si ya no exi
   if (k === 'p') { const q = D.pares.find(z => z.a + '-' + z.b === x); return q && { id, k, t: q.a + ' / ' + q.b, s: q.ea + ' / ' + q.eb, lv: 'A2', pilar: 1, q }; }
   if (k === 'j') { const j = D.calle.find(z => z.w === x); return j && { id, k, t: j.w, s: j.es, lv: j.lv, pilar: 7, j }; }
   if (k === 'w') { const [a, n] = x.split('.'), t = vinculo.S?.textos.find(z => z.text_id === a), w = t && JSON.parse(t.errors_json || '[]')[n]; return w && w.fm ? { id, k, t: w.b, s: w.p, lv: t.level_code || 'B1', pilar: 6, w } : null; }
+  if (k === 'd') { const [a, n] = x.split('.'), c = D.charlas.find(z => z.id === a), d = c?.yo[n]; return d ? { id, k, t: d.m[0], s: d.es, lv: c.lv, pilar: 6, d, c, n: +n } : null; }
+  if (k === 'x') { const q = D.elige[x]; return q ? { id, k, t: q.ops[0].en, s: q.ops[0].es, lv: q.lv, pilar: 3, q } : null; }
+  if (k === 'r') { const [a, n] = x.split('.'), R = D.reglas.find(z => z.id === a), q = R?.e[n]; return q ? { id, k, t: q.en, s: q.es, lv: R.lv, pilar: 3, R, q } : null; }
   return null;
 }
 export const ids = {
@@ -58,7 +73,9 @@ export const ids = {
   i: () => D.irrL.map(b => 'i:' + b), p: () => D.pares.map(q => 'p:' + q.a + '-' + q.b),
   f: (lv, pi, reg) => D.frases.filter(u => (!lv || u.level === lv) && (!pi || u.pilar === String(pi)) && (!reg || u.reg === reg)).map(u => 'f:' + u.id),
   j: (tipo, lv) => D.calle.filter(j => (!tipo || j.tipo === tipo) && (!lv || nl(j.lv) <= nl(lv))).map(j => 'j:' + j.w),
-  todas: () => [...ids.j(), ...ids.v(), ...ids.t(), ...ids.i(), ...ids.f(), ...ids.p()]
+  x: lv => D.elige.map((q, n) => (!lv || nl(q.lv) <= nl(lv)) && 'x:' + n).filter(Boolean),
+  r: g => D.reglas.filter(r => !g || r.id === g).flatMap(r => r.e.map((_, n) => 'r:' + r.id + '.' + n)),
+  todas: () => [...ids.x(), ...ids.r(), ...ids.j(), ...ids.v(), ...ids.t(), ...ids.i(), ...ids.f(), ...ids.p()]
 };
 export const baraja = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const vencidas = rev => Object.values(rev).filter(r => vence(r) && ficha(r.card_id)).sort((a, b) => recuerdo(a) - recuerdo(b)).map(r => r.card_id);

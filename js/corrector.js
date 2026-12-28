@@ -1,6 +1,6 @@
 // Corrige textos: reglas propias para hispanohablantes + LanguageTool (gratis, en línea).
 import { D } from './datos.js';
-import { ed, ese, formas } from './texto.js';
+import { ed, ese, formas, limpio } from './texto.js';
 const NUM = '\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|twenty-\\w+|thirty-\\w+|many|several|a few';
 const May = s => s[0].toUpperCase() + s.slice(1), como = (o, s) => /^[A-Z]/.test(o) ? May(s) : s;
 const ser = (suj, v) => v === 'had' ? (/^(i|he|she|it)$/i.test(suj) || !/^(you|we|they)$/i.test(suj) ? 'was' : 'were') : /^i$/i.test(suj) ? 'am' : v === 'has' ? 'is' : 'are';
@@ -87,19 +87,19 @@ export function propias(t) {
 }
 const limpia = E => { const o = []; for (const e of E.sort((a, b) => a.o - b.o || b.l - a.l)) if (!o.length || e.o >= o[o.length - 1].o + Math.max(1, o[o.length - 1].l)) o.push(e); return o; };
 const LT = [[/HE_VERB_AGR|NON3PRS|THIRD_PERSON|AGREEMENT|PEOPLE_/, 'tercera', 'El verbo no concuerda con el sujeto.'], [/TENSE|DID_|AUXILIARY|BASE_FORM|PAST|PERFECT|HAVE_PART|BEEN|_VB|TO_BEFORE|INFINITIVE|GERUND/, 'tiempo', 'La forma del verbo no encaja aquí.'], [/SINCE|DEPEND|PREP|_TO$|IN_|ON_|_ON|AT_|_OF|_WITH|MARRY/, 'prep', 'Ahí va otra preposición.'], [/^A_|^AN_|EN_A_VS|THE_|_THE|ARTICLE|DT_|_DT/, 'articulo', 'Revisa el artículo (a, an, the o ninguno).'], [/ORDER/, 'orden', 'El orden de las palabras es otro.'], [/FALSE_FRIEND/, 'trampa', 'Cuidado: es un falso amigo.'], [/COMMA|PUNCT|WHITESPACE|APOS/, 'orto', 'Detalle de puntuación.'], [/UPPERCASE|LOWERCASE/, 'orto', 'Revisa la mayúscula.'], [/MORFOLOGIK|SPELL/, 'orto', 'Esa palabra no existe así: revisa la ortografía.'], [/OBJECTIVE_CASE|PRONOUN/, 'otro', 'Ahí va otra forma del pronombre: me, him, her, us, them.']];
-export async function corregir(txt, linea, uk) {
+export async function corregir(txt, linea, uk, quita = () => false) {
   const mias = propias(txt); let otras = [], fuente = 'propias';
   if (linea) try {
     const c = new AbortController(), z = setTimeout(() => c.abort(), 12000), r = await fetch('https://api.languagetool.org/v2/check', { method: 'POST', signal: c.signal, body: new URLSearchParams({ text: txt, language: uk ? 'en-GB' : 'en-US', motherTongue: 'es', level: 'picky' }) }); clearTimeout(z);
     if (!r.ok) throw Error(r.status); fuente = 'todo';
-    otras = (await r.json()).matches.filter(m => m.replacements.length && !/COMMA_COMPOUND|DASH|QUOT|REPETITION|STYLE|PLAIN_ENGLISH|WORDINESS/.test(m.rule.id + m.rule.category.id)).map(m => { const [, t, p] = LT.find(x => x[0].test(m.rule.id)) || [0, 'otro', 'Hay una forma más correcta.']; return { o: m.offset, l: m.length, m: txt.substr(m.offset, m.length), b: m.replacements[0].value, t, p, en: m.message, alt: m.replacements.slice(1, 4).map(x => x.value) }; });
+    otras = (await r.json()).matches.filter(m => m.replacements.length && !/COMMA_COMPOUND|DASH|QUOT|REPETITION|STYLE|PLAIN_ENGLISH|WORDINESS/.test(m.rule.id + m.rule.category.id)).map(m => { const de = txt.substr(m.offset, m.length), a = m.replacements[0].value, [, t, p] = de.replace(/[^\w']/g, '') === a.replace(/[^\w']/g, '') ? [0, 'orto', 'Es la puntuación o el espacio.'] : LT.find(x => x[0].test(m.rule.id)) || [0, 'otro', 'Hay una forma más correcta.']; return { o: m.offset, l: m.length, m: de, b: a, t, p: de !== a && de.toLowerCase() === a.toLowerCase() ? 'Es cosa de mayúsculas: los nombres propios y el inicio de frase la llevan.' : p, en: m.message, alt: m.replacements.slice(1, 4).map(x => x.value) }; });
   } catch (e) { fuente = 'fallo'; }
-  const E = limpia([...mias, ...otras.filter(o => !mias.some(m => o.o < m.o + Math.max(1, m.l) && m.o < o.o + Math.max(1, o.l)))]);
+  const E = limpia([...mias, ...otras.filter(o => !mias.some(m => o.o < m.o + Math.max(1, m.l) && m.o < o.o + Math.max(1, o.l)))]).filter(e => !quita(e));
   const aplica = L => [...L].reverse().reduce((s, e) => s.slice(0, e.o) + e.b + s.slice(e.o + e.l), txt), bien = aplica(E);
   // Para volver a practicar cada error: la frase con solo ese fallo y la frase correcta.
   E.forEach(e => {
     let a = e.o; while (a > 0 && !/[.!?\n]/.test(txt[a - 1])) a--; let z = e.o + e.l; while (z < txt.length && !/[.!?\n]/.test(txt[z])) z++; if (/[.!?]/.test(txt[z] || '')) z++;
-    const d = E.filter(x => x.o >= a && x.o + x.l <= z), f = L => [...L].reverse().reduce((s, x) => s.slice(0, x.o - a) + x.b + s.slice(x.o - a + x.l), txt.slice(a, z)).trim(); e.fm = f(d.filter(x => x !== e)); e.fb = f(d); if (e.fm === e.fb) e.fm = '';
+    const d = E.filter(x => x.o >= a && x.o + x.l <= z), f = L => [...L].reverse().reduce((s, x) => s.slice(0, x.o - a) + x.b + s.slice(x.o - a + x.l), txt.slice(a, z)).trim(); e.fm = f(d.filter(x => x !== e)); e.fb = f(d); if (limpio(e.fm) === limpio(e.fb)) e.fm = ''; // mayúsculas y puntuación no se pueden repasar escribiendo
   });
   return { E, bien, fuente, avisos: AVISOS.filter(([r]) => r.test(txt)).map(x => x[1]) };
 }

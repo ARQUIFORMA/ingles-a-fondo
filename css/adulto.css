@@ -38,3 +38,4 @@
 .adulto .entrada form{border-radius:0;margin:0 auto;max-width:440px}.adulto .nivelazo{background:none;color:var(--btn);font:600 96px/1 var(--serif);padding:0;border-radius:0}.adulto .cifras dd{font-size:30px;font-weight:650}
 @media(min-width:700px){.adulto .ancho-max{max-width:760px}.adulto .hola{padding-top:40px}.adulto .toma .cara{border-radius:0}}
 .adulto .toma .cara{border-radius:0}
+.adulto .curva figcaption b{font-weight:650;font-size:40px}.adulto .curva .area{fill:var(--btn);opacity:.12}.adulto .curva .trazo{stroke:var(--btn);stroke-width:2}.adulto .curva circle{fill:var(--btn)}.adulto .dias i{border-radius:3px}.adulto .dias i[class*=g]:not(.g0){background:var(--btn)}.adulto .hitos b{font-weight:550;grid-column:1/3}.adulto .logrados{border-radius:8px}

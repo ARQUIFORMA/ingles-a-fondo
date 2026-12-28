@@ -4,6 +4,7 @@ import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, baraja, sesion, aprox } from './datos.js';
 import { nuevas, Historia } from './feed.js';
 import { errores, TIPOS } from './errores.js';
+import { patrones, prueba } from './reglas.js';
 import { decir, suena, tono, puedeOir } from './voz.js';
 import { opNiv, nivel } from './pantallas.js';
 import { deLista } from './diccionario.js';
@@ -37,7 +38,7 @@ export function Contrarreloj() {
 }
 export function Historias({ id }) {
   const h = D.historias[id]; if (id !== '' && h) return html`<${Cab} t="Historia" atras="historias" clase="m-historias"/><${Historia} h=${h} fin=${ok => ok && A.puntos(20)}/><button class="blanco" onClick=${() => ir('historias-' + (+id + 1) % D.historias.length)}>Otra historia</button>`;
-  return html`<${Cab} t="Historias" sub="Lee, escucha y descubre el final." atras="inicio" clase="m-historias"/><div class="lista">${D.historias.map((x, i) => html`<button key=${i} onClick=${() => ir('historias-' + i)}>${!adulto() && html`<i class="emo" aria-hidden="true">${x.e}</i>`}<span><b lang="en">${x.t}</b></span><small>${x.lv}</small></button>`)}</div>`;
+  return html`<${Cab} t="Historias" sub="Lee, escucha y descubre el final." atras="inicio" clase="m-historias"/><button class="negro ancho" onClick=${() => ir('serie')}>La serie: La llave número siete</button><div class="lista">${D.historias.map((x, i) => html`<button key=${i} onClick=${() => ir('historias-' + i)}>${!adulto() && html`<i class="emo" aria-hidden="true">${x.e}</i>`}<span><b lang="en">${x.t}</b></span><small>${x.lv}</small></button>`)}</div>`;
 }
 const TC = [['', 'Todo'], ['corto', 'Formas cortas (gonna, wanna)'], ['jerga', 'Jerga'], ['modismo', 'Modismos']];
 export function Calle() {
@@ -47,9 +48,10 @@ export function Calle() {
 }
 export function Errores() {
   const { pend, ok } = errores(), [ab, setAb] = useState(''), G = Object.keys(TIPOS).map(t => [t, pend.filter(e => e.tipo === t)]).filter(g => g[1].length).sort((a, b) => b[1].length - a[1].length), ids = l => l.slice(0, 15).map(e => e.card_id), va = (l, t) => practicar(ids(l), t, { prod: true });
-  const top = G[0];
+  const top = G[0], Pa = patrones().slice(0, 5);
   return html`<${Cab} t="Tus errores" sub=${pend.length ? `${pend.length} por superar, ${ok.length} ${ok.length === 1 ? 'superado' : 'superados'}` : ''}/>
-    ${pend.length ? html`<div class="nota"><b>Lo que más te frena: ${TIPOS[top[0]][0].toLowerCase()}</b><p>${TIPOS[top[0]][2]}</p></div><button class="negro ancho" onClick=${() => va(pend, 'Mis errores')}>Intentarlo de nuevo (${Math.min(15, pend.length)})</button><p class="gris">Un error se supera con dos aciertos seguidos sin elegir opciones.</p>
+    ${pend.length ? html`<div class="nota"><b>Lo que más te frena: ${TIPOS[top[0]][0].toLowerCase()}</b><p>${TIPOS[top[0]][2]}</p></div><button class="negro ancho" onClick=${() => practicar(prueba(), 'Prueba de tus errores')}>Hacer una prueba con mis errores</button><button class="blanco" onClick=${() => va(pend, 'Mis errores')}>Intentarlo de nuevo (${Math.min(15, pend.length)})</button><p class="gris">La prueba mezcla tus fallos con frases nuevas de la misma regla, y sale sola cada día en tu plan. Un error se supera con dos aciertos seguidos sin elegir opciones.</p>
+      ${Pa.length > 0 && html`<section><h2>Lo que se repite</h2><div class="lista">${Pa.map(p => html`<button key=${p.t} onClick=${() => practicar(p.ids.slice(0, 6).map(id => ({ id, o: { prod: true, elige: true } })), p.t)}><span><b>${p.t}</b><small>${p.p}</small></span><small>${p.n} ${p.n === 1 ? 'vez' : 'veces'}</small></button>`)}</div></section><h2>Por tipo</h2>`}
       <div class="lista">${G.map(([t, l]) => html`<div key=${t}><button aria-expanded=${ab === t} onClick=${() => setAb(ab === t ? '' : t)}>${!adulto() && html`<i class="emo" aria-hidden="true">${TIPOS[t][1]}</i>`}<span><b>${TIPOS[t][0]}</b><${Barra} v=${l.length} de=${pend.length}/></span><small>${l.length}</small></button>
         ${ab === t && html`<div class="abierto"><p>${TIPOS[t][2]}</p><button class="blanco" onClick=${() => va(l, TIPOS[t][0])}>Practicar estos</button>${l.slice(0, 20).map(e => html`<div class="fallada" key=${e.card_id}><p>${e.user_input ? html`<del>${e.user_input}</del> ` : html`<span class="gris">En blanco. </span>`}<ins>${e.expected || ficha(e.card_id).t}</ins></p><small>${e.expected === ficha(e.card_id).t || !e.expected ? ficha(e.card_id).s : ficha(e.card_id).t}${e.veces > 1 ? `, fallada ${e.veces} veces` : ''}${e.bien ? ', a un acierto de superarla' : ''}</small></div>`)}</div>`}</div>`)}</div>`
       : html`<div class="vacio"><h2>${ok.length ? 'Los has superado todos' : 'Aún no hay errores'}</h2><p>Cuando falles algo, aparecerá aquí ordenado por tipo, con el porqué y un botón para volver a intentarlo.</p><button class="negro ancho" onClick=${() => ir('feed')}>Practicar un rato</button></div>`}`;

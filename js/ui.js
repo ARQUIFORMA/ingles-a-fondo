@@ -1,8 +1,8 @@
 // Piezas reutilizables: desplegable, hoja inferior, iconos y navegación.
-import { html, useState, useEffect, useRef } from './lib.js';
+import { html, useState, useEffect, useRef, useMemo } from './lib.js';
 import { suscribe, S, A, adulto } from './almacen.js';
 import { decir, callar } from './voz.js';
-export { html, useState, useEffect, useRef };
+export { html, useState, useEffect, useRef, useMemo };
 export const useDatos = () => { const [, s] = useState(0); useEffect(() => suscribe(() => s(n => n + 1)), []); };
 export const ir = h => { location.hash = h; };
 const P = {

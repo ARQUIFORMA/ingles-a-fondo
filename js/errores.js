@@ -14,11 +14,12 @@ export const TIPOS = {
   orto: ['Ortografía', '✏️', 'Escríbela una vez mirando y otra sin mirar.'],
   oido: ['Lo que se escapa al oído', '👂', 'Baja la velocidad a 0,65x, repite y vuelve a la normal.'],
   pron: ['Pronunciación', '🗣️', 'Escucha, exagera el sonido y grábate para comparar.'],
+  charla: ['Qué decir en una conversación', '💬', 'Aprende la frase modelo como un bloque y dila en voz alta antes de volver a la conversación.'],
   otro: ['Otros detalles', '🔎', 'Lee la explicación y vuelve a escribir la frase.']
 };
 const PREP = /^(in|on|at|to|for|of|with|by|from|about|since|into|over|under|up|off|out|down)$/, ART = /^(a|an|the)$/;
 export function clasifica(e, t) {
-  const m = e.modo; if (e.k === 'w') return e.w.t; if (m === 'habla' || m === 'di') return 'pron'; if (m === 'par' || m === 'oye') return 'oido';
+  const m = e.modo; if (e.k === 'w') return e.w.t; if (e.k === 'd') return 'charla'; if (e.k === 'x') return 'tiempo'; if (e.k === 'r') return e.R.tipo[0]; if (m === 'habla' || m === 'di') return 'pron'; if (m === 'par' || m === 'oye') return 'oido';
   if (!t) return e.k === 't' ? 'tiempo' : e.k === 'i' ? 'irregular' : 'vocab';
   if (e.k === 'v' || e.k === 'j') return m === 'dictaES' ? 'oido' : e.resp === 'es' || e.mc ? 'vocab' : lev(limpio(t), limpio(e.en)) <= 2 ? 'orto' : m === 'dicta' ? 'oido' : 'vocab';
   if (e.k === 'i') return lev(limpio(t), limpio(e.en)) <= 2 ? 'orto' : 'irregular';
@@ -34,6 +35,6 @@ export function errores() {
     const x = M.get(a.card_id); if (!a.correct) M.set(a.card_id, { ...a, veces: (x?.veces || 0) + 1, bien: 0 });
     else if (x && !/^(elige|eligeES|verdad|oye)$/.test(a.mode)) x.bien++;
   }
-  const v = [...M.values()].filter(x => ficha(x.card_id) && !S.rev[x.card_id]?.known).map(x => ({ ...x, tipo: TIPOS[x.error_type] ? x.error_type : { t: 'tiempo', i: 'irregular', p: 'oido', w: 'otro' }[x.card_id[0]] || 'vocab' })).reverse();
+  const v = [...M.values()].filter(x => ficha(x.card_id) && !S.rev[x.card_id]?.known).map(x => ({ ...x, tipo: TIPOS[x.error_type] ? x.error_type : { t: 'tiempo', i: 'irregular', p: 'oido', w: 'otro', d: 'charla', r: 'tiempo', x: 'tiempo' }[x.card_id[0]] || 'vocab' })).reverse();
   return { pend: v.filter(x => x.bien < 2), ok: v.filter(x => x.bien >= 2) };
 }

@@ -1,4 +1,6 @@
 // Entrada, inicio y materias.
+import { Resumen } from './avance.js';
+import { Hoy } from './sorpresa.js';
 import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar, Sonido, Foto, avisar } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, NIV, PILARES, sesion, aleatoria, vencidas } from './datos.js';
@@ -8,21 +10,21 @@ import { TIEMPOS, VERBOS, PERSONAS, FORMAS, frase, tiempo } from './tiempos.js';
 import { decir, suena, callar, oir, puedeOir } from './voz.js';
 import { Partes } from './practica.js';
 import { difer } from './texto.js';
+import { Plan } from './plan.js';
 export const nivel = () => NIV[S.perfil.current_level_num - 1];
 export const opNiv = todos => [...(todos ? [['', 'Todos']] : []), ...D.niveles.map(n => [n.level_code, n.level_code, n.title_es])];
 const cuenta = l => [l.filter(i => S.rev[i]?.reps).length, l.length];
 
-export function hoy() { const h = diaDe(Date.now()), L = S.log.filter(a => diaDe(Date.parse(a.created_at)) === h); return { L, min: Math.round(L.reduce((s, a) => s + Math.min(6e4, a.response_ms) + 5000, 0) / 6e4), bien: L.filter(a => a.correct).length, voz: L.filter(a => /^(habla|di|sombra)$/.test(a.mode)).length, txt: L.filter(a => a.mode === 'texto' && a.correct).length }; }
-const GRUPOS = [['Estudiar', ['vocabulario', 'tiempos', 'irregulares', 'frases', 'calle']], ['Producir', ['escribir', 'hablar', 'tarjetas']], ['Escuchar y leer', ['escucha', 'historias']], ['A tu ritmo', ['reloj', 'listas']]];
+export function hoy() { const h = diaDe(Date.now()), L = S.log.filter(a => diaDe(Date.parse(a.created_at)) === h); return { L, min: Math.round(L.reduce((s, a) => s + Math.min(6e4, a.response_ms) + 5000, 0) / 6e4) }; }
+const GRUPOS = [['Estudiar', ['vocabulario', 'tiempos', 'irregulares', 'frases', 'calle']], ['Producir', ['charlas', 'escribir', 'hablar', 'tarjetas']], ['Escuchar y leer', ['escucha', 'historias']], ['A tu ritmo', ['reloj', 'listas']]];
 export function Inicio() {
-  const due = vencidas(S.rev), n = nivel(), h = hoy(), pend = errores().pend, p = S.perfil;
-  const M = [['vocabulario', 'Vocabulario', '🍎', 'Por tema y nivel'], ['tarjetas', 'Tarjetas a medida', '🎴', 'Tú decides qué ves'], ['tiempos', 'Tiempos verbales', '⏳', 'Presente, pasado, futuro'], ['irregulares', 'Verbos irregulares', '🔀', 'Go, went, gone'], ['escribir', 'Escribir', '✍️', 'Textos corregidos'], ['hablar', 'Hablar', '🎤', 'Pronunciación'], ['calle', 'Inglés de la calle', '🛹', 'Gonna, mate, my bad'], ['reloj', 'Contrarreloj', '⏱️', 'Marca: ' + (p.best_rush || 0)], ['frases', 'Frases y trampas', '🪤', 'Lo que calcamos'], ['escucha', 'Escucha', '👂', 'Eco y sonidos'], ['historias', 'Historias', '📖', 'Con final'], ['listas', 'Mis listas', '⭐', S.listas.length === 1 ? '1 lista' : S.listas.length + ' listas']];
-  const X = [['Aciertos', h.bien, p.daily_goal_min * 2, 'feed'], ['Hablar', h.voz, 3, 'hablar'], ['Escribir', h.txt, 1, 'escribir']];
+  const due = vencidas(S.rev), n = nivel(), pend = errores().pend, p = S.perfil;
+  const M = [['vocabulario', 'Vocabulario', '🍎', 'Por tema y nivel'], ['tarjetas', 'Tarjetas a medida', '🎴', 'Tú decides qué ves'], ['tiempos', 'Tiempos verbales', '⏳', 'Presente, pasado, futuro'], ['irregulares', 'Verbos irregulares', '🔀', 'Go, went, gone'], ['charlas', 'Conversaciones', '💬', 'Hotel, trabajo, médico'], ['escribir', 'Escribir', '✍️', 'Textos corregidos'], ['hablar', 'Hablar', '🎤', 'Pronunciación'], ['calle', 'Inglés de la calle', '🛹', 'Gonna, mate, my bad'], ['reloj', 'Contrarreloj', '⏱️', 'Marca: ' + (p.best_rush || 0)], ['frases', 'Frases y trampas', '🪤', 'Lo que calcamos'], ['escucha', 'Escucha', '👂', 'Eco y sonidos'], ['historias', 'Historias', '📖', 'Con final'], ['listas', 'Mis listas', '⭐', S.listas.length === 1 ? '1 lista' : S.listas.length + ' listas']];
   return html`<header class="hola"><div class="tit"><h1>${emo(p.emoji)}${p.display_name}</h1><div class="iconos"><${Sonido}/><button class="redondo" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Ico} n="rueda"/></button></div></div><p>Nivel ${n}, ${(p.xp || 0).toLocaleString('es')} puntos${p.streak_days > 1 ? `, ${p.streak_days} días seguidos` : ''}</p>
       <button class="grande" onClick=${() => ir('feed')}>${!adulto() && html`<span aria-hidden="true">🔥</span>`}<b>Para ti</b><small>Desliza y aprende sin parar</small></button>
       <div class="dos">${due.length > 0 && html`<button class="blanco" onClick=${() => practicar(due.slice(0, 20), 'Repaso de hoy')}>Repasar (${due.length})</button>`}<button class="blanco" onClick=${() => practicar(aleatoria(S.rev, n), 'Aleatorio')}>Aleatorio</button></div></header>
     ${!p.placed && html`<button class="nota ancho prueba-ya" onClick=${() => ir('prueba')}><b>Descubre tu nivel</b><p>Una prueba de 3 minutos para que salga lo que te toca.</p></button>`}
-    <section><h2>Retos de hoy</h2><div class="retos">${X.map(([t, v, de, a]) => html`<button key=${t} onClick=${() => ir(a)}><b>${v >= de ? emo('✅') : ''}${t}</b><${Barra} v=${Math.min(v, de)} de=${de}/><small>${Math.min(v, de)} de ${de}</small></button>`)}</div>${pend.length > 0 && html`<button class="blanco" onClick=${() => ir('errores')}>Tienes ${pend.length} ${pend.length === 1 ? 'error' : 'errores'} por superar</button>`}</section>
+    <${Resumen}/><${Plan}/><${Hoy}/>${pend.length > 0 && html`<button class="blanco" onClick=${() => ir('errores')}>Tienes ${pend.length} ${pend.length === 1 ? 'error' : 'errores'} por superar</button>`}
     ${adulto() ? GRUPOS.map(([g, l]) => html`<section key=${g}><h2>${g}</h2><div class="lista materias">${l.map(k => M.find(m => m[0] === k)).map(([a, t, e, d]) => html`<button key=${a} onClick=${() => ir(a)}><span><b>${t}</b><small>${d}</small></span><${Ico} n="sigue"/></button>`)}</div></section>`)
       : html`<h2>Elige materia</h2><div class="mats">${M.map(([a, t, e, d]) => html`<button key=${a} class=${'mat m-' + a} onClick=${() => ir(a)}><span aria-hidden="true">${e}</span><b>${t}</b><small>${d}</small></button>`)}</div>`}`;
 }
@@ -45,7 +47,7 @@ function Linea({ d }) {
     <text x="2" y="25">pasado</text><text x="50" y="25" text-anchor="middle">ahora</text><text x="98" y="25" text-anchor="end">futuro</text></svg>`;
 }
 export function Tiempos() {
-  return html`<${Cab} t="Tiempos verbales" atras="inicio" clase="m-tiempos"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.t('', nivel()), S.rev), 'Tiempos mezclados')}>Mezclar los de mi nivel (${nivel()})</button>
+  return html`<${Cab} t="Tiempos verbales" atras="inicio" clase="m-tiempos"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.t('', nivel()), S.rev), 'Tiempos mezclados')}>Mezclar los de mi nivel (${nivel()})</button><button class="blanco" onClick=${() => practicar(sesion(ids.x(nivel()), S.rev, 8), 'Elegir el tiempo')}>Elegir el tiempo correcto</button>
     ${GR.map(([g]) => html`<section key=${g}><div class="tit"><h2>${g}</h2><button class="plano" onClick=${() => practicar(sesion(ids.t(g), S.rev), g)}>Practicar ${g.toLowerCase()}</button></div>
       <div class="lista">${TIEMPOS.filter(t => t.g === g).map(t => { const c = cuenta(ids.t(t.id)); return html`<button key=${t.id} onClick=${() => ir('tiempo-' + t.id)}><span><b>${t.n}</b><small lang="en">${frase(t, 'afi', PERSONAS[3], VERBOS[0], false).en}</small></span><small>${t.l}, ${c[0]}/3</small></button>`; })}</div></section>`)}`;
 }

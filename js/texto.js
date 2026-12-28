@@ -21,6 +21,8 @@ export function difer(modelo, texto) {
   }
   return { ok: false, nota: D[0][0] / Math.max(m, n, 1), partes };
 }
+// Ideas clave que faltan en una respuesta libre: claves = [[nombre, [inicios de palabra]]]
+export const faltan = (claves, t) => { const x = ' ' + expandir(t); return claves.filter(([, a]) => !a.some(w => x.includes(' ' + expandir(w)))).map(c => c[0]); };
 export const hueco = u => new RegExp("(^|[^A-Za-z'])(" + u.answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")(?![A-Za-z'])", 'i');
 
 const V = /[aeiou]/, NO_DOBLA = /(open|happen|visit|listen|answer|enter|offer|suffer|remember|consider|deliver|develop|discover|cover|order|water|travel|cancel|edit|limit|benefit|profit|target|market|gather|whisper|wonder|matter|bother|render|foster|hinder|conquer|borrow|follow|show|grow|throw|know|draw|sew|fix|mix|box|tax|relax)$/;

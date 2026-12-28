@@ -5,14 +5,20 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | Archivo | Qué hay |
 |---|---|
 | js/app.js | arranque, rutas `#hash`, barra inferior |
-| js/almacen.js | StorageAdapter `A`, estado `S`, tablas, CSV/JSON. Único que toca localStorage. Varios usuarios: clave `ingles.v2.<uid>.<k>`; `yo` va sin prefijo |
-| js/datos.js | carga `data/`, ids de tarjeta (`v: t: i: f: p: j: w:`), sesiones, buscador |
+| js/almacen.js | StorageAdapter `A`, estado `S`, tablas, CSV/JSON. Único que toca localStorage. Varios usuarios: clave `ingles.v2.<uid>.<k>`; `yo` va sin prefijo. Clave opcional: huella PBKDF2 en `clave`, separa perfiles, no cifra. `#nuevo` = enlace para amigos |
+| js/datos.js | carga `data/`, ids de tarjeta (`v: t: i: f: p: j: w: d: r: x:`), sesiones, buscador |
 | js/srs.js | repetición espaciada |
 | js/tiempos.js | 14 tiempos × 3 formas × 6 personas × 28 verbos, EN y ES |
 | js/texto.js | corregir respuestas, plurales, comparativos, -ing/-ed |
 | js/voz.js | voz y micrófono, con alternativa visual |
 | js/ui.js | desplegable, hoja, iconos |
 | js/practica.js | `ejercicio(id,{modo})`, `Tarjeta`, corrección, sesión |
+| js/plan.js | plan del día (repaso, nuevo, conversación) y metas |
+| js/charlas.js | conversaciones guiadas; se aceptan por ideas clave (`faltan` en texto.js) |
+| js/reglas.js | porqué de un fallo, 3 ejercicios de refuerzo, `patrones()` y `prueba()` hechas con los errores |
+| js/matiz.js · traduce.js | traduce lo que escribe el usuario, detecta su tiempo verbal y ofrece los demás |
+| js/avance.js | aprendidas por fecha (`avance()`), hitos, pantalla de evolución, invitar |
+| js/sorpresa.js | reto del día (8 formatos en rotación), serie por episodios, colección de curiosidades |
 | js/feed.js | «Para ti»: tira infinita, parejas, historias |
 | js/juegos.js | tarjetas a medida, contrarreloj, historias, calle, pantalla Errores |
 | js/errores.js | clasifica fallos y los agrupa |
@@ -23,4 +29,4 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | css/adulto.css | aspecto por defecto, sobrio; clase `adulto` en `<html>`, `S.pref.modo`. En JS: `adulto()` y `emo()`. No metas emojis ni tono infantil en este |
 
 Datos: `temas.txt` (vocabulario con emoji: `en=es=emoji`), `mas.txt` (correcciones `en=es`), `frases.tsv`, `irregulares.txt` (`base|pasado|participio|es|es pasado|es participio`), `pares.txt`. `dic.tsv` se genera con `tools/dic.py`; la última columna `1` marca traducción automática.
-Probar: `python3 -m http.server` (los módulos no cargan con file://). Otros datos: `prueba.txt` (la 1.ª opción es la correcta), `calle.txt`, `historias.txt`, `datos.txt`. Fotos: `img/<palabra>.webp` (256 px, unos 5 KB), autores en `creditos.tsv`, palabras sin foto en `sinfoto.txt`; si falta, sale el emoji. No subas progreso ni datos personales: el repo es público.
+Probar: `python3 -m http.server` (los módulos no cargan con file://). Otros datos: `charlas.txt` (`<` la otra persona, `>` tu turno: qué decir | modelos | pista | ideas clave), `reglas.txt` (`#id|nivel|tipo|título|regla|ejemplo|regex`; ejercicios `[hueco]` o `mal>bien`), `elige.txt` (elegir tiempo; añade solo al final, el id es la posición), `prueba.txt` (la 1.ª opción es la correcta), `calle.txt`, `historias.txt`, `serie.txt` (mismo formato), `datos.txt` (curiosidades; añade al final). Fotos: `img/<palabra>.webp` (256 px, unos 5 KB), autores en `creditos.tsv`, palabras sin foto en `sinfoto.txt`; si falta, sale el emoji. No subas progreso ni datos personales: el repo es público.

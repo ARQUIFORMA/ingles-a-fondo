@@ -1,0 +1,36 @@
+A1|ps|I ___ coffee every morning.|drink=Bebo café todas las mañanas.|am drinking=Estoy bebiendo café (ahora).|drank=Bebí café (y ya).|«Every morning» es una costumbre: presente simple.
+A1|pc|Shh! The baby ___.|is sleeping=El bebé está durmiendo.|sleeps=El bebé duerme (por costumbre).|slept=El bebé durmió.|Pasa justo ahora: am, is o are más -ing.
+A1|ps|She ___ in a hospital. She's a nurse.|works=Trabaja en un hospital.|is working=Está trabajando en un hospital (estos días).|worked=Trabajó en un hospital.|Es su trabajo habitual, un hecho: presente simple.
+A1|pc|I can't talk now. I ___.|am driving=Estoy conduciendo.|drive=Conduzco (en general).|drove=Conduje.|«Now» te lo dice: está pasando en este momento.
+A1|pas|I ___ Ana yesterday.|saw=Vi a Ana ayer.|have seen=He visto a Ana (sin decir cuándo).|see=Veo a Ana.|Con «yesterday» el momento terminó: pasado simple. En inglés nunca «have seen yesterday».
+A1|ps|Water ___ at 100 degrees.|boils=El agua hierve a 100 grados.|is boiling=El agua está hirviendo.|boiled=El agua hirvió.|Es una verdad general: presente simple.
+A2|pas|I ___ to Alicante in 2019.|moved=Me mudé a Alicante en 2019.|was moving=Me estaba mudando (sin decir que acabó).|have moved=Me he mudado (sin fecha).|Hay fecha y la acción terminó: pasado simple.
+A2|pac|I ___ TV when you called.|was watching=Estaba viendo la tele cuando llamaste.|watched=Vi la tele cuando llamaste (después de la llamada).|am watching=Estoy viendo la tele.|La acción estaba en marcha cuando otra la cortó: was más -ing.
+A2|fg|Look at those clouds! It ___.|is going to rain=Va a llover.|rains=Llueve (por costumbre).|rained=Llovió.|Lo ves venir con una prueba delante: going to.
+A2|fw|The phone's ringing. — I ___ it!|will get=¡Lo cojo yo! (lo decido ahora)|am going to get=Voy a cogerlo (ya lo tenía pensado).|got=Lo cogí.|Decisión tomada en ese instante: will.
+A2|fg|I've bought the paint. I ___ the kitchen.|am going to paint=Voy a pintar la cocina.|will paint=Pintaré la cocina (lo acabo de decidir).|paint=Pinto la cocina (por costumbre).|Ya tienes la pintura: es un plan pensado, going to.
+A2|pas|We ___ dinner and then went out.|had=Cenamos y luego salimos.|were having=Estábamos cenando.|have had=Hemos cenado.|Acciones terminadas, una detrás de otra: pasado simple.
+A2|pc|I ___ the dentist tomorrow at five.|am seeing=Mañana a las cinco voy al dentista.|saw=Fui al dentista.|have seen=He ido al dentista.|Cita ya cerrada con hora: presente continuo con valor de futuro.
+A2|ps|I ___ what you mean.|understand=Entiendo lo que quieres decir.|am understanding=(No se dice así.)|was understanding=(No se dice así.)|«Understand» es un estado, no una acción: no va en -ing.
+A2|pac|It ___ when we left the house.|was raining=Llovía cuando salimos de casa.|rained=Llovió cuando salimos (empezó entonces).|has rained=Ha llovido.|El fondo de la escena va en pasado continuo.
+B1|pp|I ___ my keys. I can't get in!|have lost=He perdido las llaves (y sigo sin ellas).|lost=Perdí las llaves (quizá ya aparecieron).|was losing=Estaba perdiendo las llaves.|El resultado se nota ahora: have más participio.
+B1|pp|___ you ever ___ sushi?|Have … eaten=¿Has comido sushi alguna vez?|Did … eat=¿Comiste sushi (aquel día)?|Are … eating=¿Estás comiendo sushi?|«Ever» pregunta por tu experiencia, sin fecha: present perfect.
+B1|pas|When ___ you ___ that car?|did … buy=¿Cuándo compraste ese coche?|have … bought=(No se dice así con «when».)|do … buy=¿Cuándo compras ese coche?|«When» pide un momento concreto: pasado simple, nunca present perfect.
+B1|pp|I ___ him since 2010.|have known=Lo conozco desde 2010.|know=Lo conozco (no combina con «since»).|knew=Lo conocía (ya no).|Empezó en el pasado y sigue: en español usas presente; en inglés, have known.
+B1|ppc|She ___ for two hours. She's exhausted.|has been running=Lleva dos horas corriendo.|is running=Está corriendo.|ran=Corrió dos horas (y ya).|«Llevar» más gerundio es have been más -ing.
+B1|ps|If it ___, we'll stay at home.|rains=Si llueve, nos quedaremos en casa.|will rain=(No se dice así tras «if».)|rained=Si lloviera… (iría con would).|Tras «if» con futuro real va presente, no will.
+B1|ps|Call me when you ___.|arrive=Llámame cuando llegues.|will arrive=(No se dice así tras «when».)|arrived=Llámame cuando llegaste.|«Cuando llegues» es «when you arrive»: presente, no will.
+B1|pas|This time last year I ___ my old job.|left=El año pasado por estas fechas dejé mi trabajo.|have left=He dejado mi trabajo.|leave=Dejo mi trabajo.|«Last year» es un tiempo cerrado: pasado simple.
+B1|pap|When we arrived, the film ___.|had already started=Cuando llegamos, la película ya había empezado.|already started=La película empezó (al llegar nosotros).|was already starting=La película estaba empezando.|Empezó antes que la otra acción pasada: had más participio.
+B1|pp|I'm full. I ___ too much.|have eaten=He comido demasiado.|had eaten=Había comido demasiado.|eat=Como demasiado (siempre).|El resultado es ahora, «estoy lleno»: present perfect.
+B2|pap|He was nervous because he ___ before.|had never flown=Nunca había volado antes.|never flew=Nunca voló.|has never flown=Nunca ha volado.|Pasado anterior a otro pasado: had más participio.
+B2|fc|This time tomorrow I ___ on the beach.|will be lying=Mañana a esta hora estaré tumbado en la playa.|will lie=Me tumbaré en la playa.|lie=Me tumbo en la playa.|Algo que estará en marcha en un momento futuro: will be más -ing.
+B2|fp|I ___ the report by Friday.|will have finished=Para el viernes habré terminado el informe.|will be finishing=Estaré terminando el informe.|finish=Termino el informe.|«By Friday» es «para el viernes»: ya estará hecho, will have más participio.
+B2|pp|It's the best film I ___.|have ever seen=Es la mejor película que he visto.|ever saw=(Forma poco cuidada.)|had ever seen=Era la mejor que había visto.|Superlativo hasta hoy: present perfect.
+B2|ppc|Sorry I'm late. How long ___?|have you been waiting=¿Cuánto llevas esperando?|are you waiting=¿Estás esperando?|did you wait=¿Cuánto esperaste?|Empezó antes y aún sigue: have been más -ing.
+B2|pas|I wish I ___ more time.|had=Ojalá tuviera más tiempo.|have=(No se dice así tras «wish».)|will have=(No se dice así tras «wish».)|Tras «wish», para algo de ahora, se usa el pasado.
+C1|papc|Her eyes were red because she ___.|had been crying=Tenía los ojos rojos porque había estado llorando.|was crying=Estaba llorando (en ese momento).|cried=Lloró.|Una acción larga, anterior, que dejó huella: had been más -ing.
+C1|fpc|By June we ___ here for ten years.|will have been living=En junio llevaremos diez años viviendo aquí.|will live=Viviremos aquí.|are living=Estamos viviendo aquí.|«Llevaremos» más gerundio: will have been más -ing.
+C1|pap|If I ___, I would have come.|had known=Si lo hubiera sabido, habría venido.|knew=Si lo supiera (ahora)…|would have known=(No se dice así tras «if».)|Pasado que ya no se puede cambiar: if más had y participio.
+C1|pas|It's time we ___.|left=Ya es hora de que nos vayamos.|leave=(Suena raro.)|will leave=(No se dice así.)|«It's time» más sujeto lleva pasado, aunque hable de ahora.
+C2|fw|You ___ hungry after that trip, I imagine.|will be=Tendrás hambre después de ese viaje, imagino.|are going to be=Vas a tener hambre.|were being=(No se dice así.)|Will también sirve para suponer algo del presente, como «tendrás» en español.

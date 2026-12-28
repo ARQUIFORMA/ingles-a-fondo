@@ -2,11 +2,14 @@
 import { hueco } from './texto.js';
 import { vacia, diaDe, mas } from './srs.js';
 import { D, aUnidad, deUnidad, vinculo } from './datos.js';
-const NS = 'ingles.v2.', mem = {}, CL = ['perfil', 'rev', 'log', 'dia', 'listas', 'propias', 'pref', 'textos'];
+const NS = 'ingles.v2.', mem = {}, CL = ['perfil', 'rev', 'log', 'dia', 'listas', 'propias', 'pref', 'textos', 'clave'];
 // Cada usuario tiene sus claves; 'yo' es el original y no lleva prefijo.
 const K = (k, u = S.uid) => CL.includes(k) && u !== 'yo' ? u + '.' + k : k;
 const lee = (k, d, u) => { k = K(k, u); try { const v = localStorage.getItem(NS + k); if (v != null) return JSON.parse(v); } catch (e) { } return mem[k] ?? d; };
-const pon = (k, v, u) => { k = K(k, u); mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { S.sinDisco = true; } };
+const pon = (k, v, u) => { k = K(k, u); mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { if (/log$/.test(k) && v.length > 400) return pon('log', S.log = v.slice(-v.length >> 1), u); S.sinDisco = true; } };
+// Clave de usuario: se guarda su huella (PBKDF2), nunca la clave. Separa perfiles en un aparato compartido; no cifra los datos.
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const huella = async (c, sal) => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(sal), iterations: 150000 }, k, 256)); };
 export const COLS = {
   UserProfile: 'profile_id,display_name,cefr_target,current_level_num,primary_accent,daily_goal_min,streak_days,last_active_date,focus_domains_pipe,emoji,xp,best_combo,best_rush,placed',
   LevelsSpec: 'level_code,level_num,title_es,target_vocab_est,core_competencies_pipe,listening_goal_es,speaking_goal_es,writing_goal_es,native_gap_note_es',
@@ -70,6 +73,10 @@ export const A = {
   perfilDe: u => ({ ...PERFIL, ...lee('perfil', {}, u) }),
   usuario(u, datos) { for (const k in datos) pon(k, datos[k], u); if (!S.usuarios.includes(u)) { S.usuarios = [...S.usuarios, u]; pon('usuarios', S.usuarios); } avisa(); },
   borraUsuario(u) { CL.forEach(k => { delete mem[K(k, u)]; try { localStorage.removeItem(NS + K(k, u)); } catch (e) { } }); S.usuarios = S.usuarios.filter(x => x !== u); pon('usuarios', S.usuarios); avisa(); },
+  conClave: u => lee('clave', null, u),
+  async ponClave(c, pista = '', u = S.uid) { if (!c) return pon('clave', null, u), avisa(); const sal = hex(crypto.getRandomValues(new Uint8Array(12))); pon('clave', { sal, h: await huella(c, sal), pista }, u); avisa(); },
+  async abre(u, c) { const k = lee('clave', null, u); return !k || k.h === await huella(c, k.sal); },
+  vacio() { S.usuarios = []; pon('usuarios', []); },
   sembrado: () => !!lee('usuarios'),
   marca(id, x) { this.saveReview({ ...(S.rev[id] || vacia(id)), ...x }); },
   saveTexto(t) { S.textos = [t, ...S.textos.filter(x => x.text_id !== t.text_id)].slice(0, 200); pon('textos', S.textos); avisa(); },

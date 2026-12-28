@@ -1,0 +1,170 @@
+#cafe|A1|En la cafetería|general,viajes,social|Pides algo de tomar.|☕
+< Hi there! What can I get you? = ¡Hola! ¿Qué te pongo?
+> Pide un café con leche. | I'd like a coffee with milk, please. / Can I have a latte, please? | I'd like… | el café:coffee,latte,cappuccino
+< Sure. Small or large? = Claro. ¿Pequeño o grande?
+> Di que pequeño. | A small one, please. / Small, please. | A … one | el tamaño:small
+< Anything to eat? = ¿Algo de comer?
+> Pregunta cuánto cuesta el sándwich de queso. | How much is the cheese sandwich? / How much does the cheese sandwich cost? | How much is…? | el precio:how much,price,cost;el sándwich:sandwich
+< It's four pounds fifty. = Son cuatro libras con cincuenta.
+> Acéptalo y pregunta si puedes pagar con tarjeta. | OK, I'll have one. Can I pay by card? / Great, I'll take it. Do you take cards? | Can I pay…? | la tarjeta:card,credit
+< Of course. Here you are! = Por supuesto. ¡Aquí tienes!
+#conocer|A1|Conocer a alguien|general,social|Hablas con una persona en una fiesta.|👋
+< Hi! I'm Emma. What's your name? = ¡Hola! Soy Emma. ¿Cómo te llamas?
+> Di tu nombre y que encantado o encantada. | Hi, I'm Alex. Nice to meet you. / My name is Alex. Pleased to meet you. | Nice to… | tu nombre:i am,my name,im,call me;el saludo:nice,pleased,good to meet,great to meet,pleasure
+< Nice to meet you too! Where are you from? = ¡Igualmente! ¿De dónde eres?
+> Di que eres de España. | I'm from Spain. / I'm Spanish. | I'm from… | tu país:spain,spanish
+< Lovely! What do you do? = ¡Qué bien! ¿A qué te dedicas?
+> Di que trabajas en una oficina. | I work in an office. / I have an office job. | I work in… | el trabajo:work,job;la oficina:office
+< Cool. And what do you do in your free time? = Genial. ¿Y qué haces en tu tiempo libre?
+> Di que te gusta cocinar y pregúntale a ella. | I like cooking. What about you? / I love cooking. And you? | What about you? | cocinar:cook;devolver la pregunta:and you,about you,what do you,do you
+< I love cooking too! We should talk about food. = ¡A mí también me encanta cocinar! Tenemos que hablar de comida.
+#calle|A1|Preguntar por un sitio|viajes,general|Buscas la estación.|🗺️
+< You look lost. Can I help you? = Pareces perdido. ¿Te ayudo?
+> Di que buscas la estación de tren. | Yes, I'm looking for the train station. / Yes, please. Where is the train station? | I'm looking for… | la estación:station
+< It's easy. Go straight on and turn left at the bank. = Es fácil. Sigue recto y gira a la izquierda en el banco.
+> Pregunta si está lejos. | Is it far from here? / How far is it? | Is it…? | la distancia:far,long,near,close
+< No, it's a ten-minute walk. = No, son diez minutos andando.
+> Pregunta si hay un autobús. | Is there a bus? / Can I take a bus? | Is there…? | el autobús:bus
+< Yes, number 12. The stop is over there. = Sí, el número 12. La parada está allí.
+> Da las gracias y despídete. | Thank you very much. Goodbye! / Thanks for your help. Bye! | Thank you | las gracias:thank,cheers
+< You're welcome. Have a good trip! = De nada. ¡Buen viaje!
+#hotel|A2|Llegar al hotel|viajes,hosteleria,general|Haces el registro en recepción.|🛎️
+< Good evening. Do you have a reservation? = Buenas noches. ¿Tiene reserva?
+> Di que sí, a nombre de García. | Yes, I have a booking under the name García. / Yes, it's under García. | under the name… | el nombre:garcia
+< Thank you. Two nights, is that right? = Gracias. Dos noches, ¿verdad?
+> Corrígelo: son tres noches, hasta el domingo. | Actually, it's three nights, until Sunday. / No, I booked three nights, until Sunday. | until… | tres noches:three,3;el domingo:sunday
+< I'm sorry, you're right. Three nights. Anything else? = Perdone, tiene razón. Tres noches. ¿Algo más?
+> Pregunta a qué hora es el desayuno. | What time is breakfast? / When is breakfast served? | What time…? | la hora:what time,when,hours;el desayuno:breakfast
+< From seven to ten, on the first floor. = De siete a diez, en la primera planta.
+> Pide una habitación tranquila. | Could I have a quiet room, please? / I'd like a quiet room, if possible. | Could I have…? | tranquila:quiet,silent;la habitación:room
+< Of course. Room 408, at the back. Enjoy your stay! = Por supuesto. Habitación 408, en la parte de atrás. ¡Disfrute de su estancia!
+#medico|A2|En el médico|general,viajes|Llevas unos días mal.|🩺
+< Hello. What seems to be the problem? = Hola. ¿Qué le ocurre?
+> Di que te duele la garganta y tienes fiebre. | I have a sore throat and a fever. / My throat hurts and I have a temperature. | a sore… | la garganta:throat;la fiebre:fever,temperature
+< I see. How long have you had it? = Ya veo. ¿Cuánto hace que está así?
+> Di que desde el lunes. | Since Monday. / I've had it since Monday. | since… | desde el lunes:monday
+< Are you allergic to anything? = ¿Es alérgico a algo?
+> Di que eres alérgico o alérgica a la penicilina. | Yes, I'm allergic to penicillin. / I have a penicillin allergy. | allergic to… | la alergia:allerg;la penicilina:penicil
+< Good to know. Take these tablets for five days. = Bueno es saberlo. Tome estas pastillas cinco días.
+> Pregunta cuántas veces al día. | How many times a day? / How often should I take them? | How many times…? | la frecuencia:how many,how often,times
+< Twice a day, after meals. Get well soon! = Dos veces al día, después de comer. ¡Que se mejore!
+#ropa|A2|Cambiar una prenda|general,social|Devuelves una chaqueta que no te vale.|🧥
+< Hi, do you need any help? = Hola, ¿necesitas ayuda?
+> Di que compraste esta chaqueta ayer y te queda pequeña. | Yes, I bought this jacket yesterday, but it's too small. / I bought this jacket yesterday and it doesn't fit. | too small | la compra:bought,purchased,got;la talla:small,fit,tight
+< Oh, sorry about that. Would you like a refund? = Vaya, lo siento. ¿Quiere que le devolvamos el dinero?
+> Di que prefieres una talla más grande. | No, I'd prefer a bigger size. / I'd rather have a larger one, please. | I'd prefer… | más grande:bigger,larger,large,big
+< Let me check. We only have it in black. Is that OK? = Voy a mirar. Solo la tenemos en negro. ¿Le va bien?
+> Di que sí y pregunta si te la puedes probar. | Yes, that's fine. Can I try it on? / Sure. Could I try it on? | try it on | probártela:try
+< Of course. The fitting room is on the right. = Claro. El probador está a la derecha.
+> Vuelves: di que te queda perfecta y que te la llevas. | It fits perfectly. I'll take it. / It's perfect. I'll take this one. | I'll take… | que te queda bien:perfect,fits,great,good;que te la llevas:take,keep,have it
+< Great! I'll put it in a bag for you. = ¡Estupendo! Se la pongo en una bolsa.
+#entrevista|B1|Entrevista de trabajo|trabajo,general|Optas a un puesto de responsable de proyectos.|💼
+< Thanks for coming in. Could you tell me about yourself? = Gracias por venir. ¿Me hablas un poco de ti?
+> Di que llevas cinco años trabajando como responsable de proyectos. | I've been working as a project manager for five years. / I've worked as a project manager for five years. | I've been working… | el puesto:project manager,manage projects,managing projects;los cinco años:five,5
+< Great. Why do you want to leave your current job? = Muy bien. ¿Por qué quieres dejar tu trabajo actual?
+> Di que buscas un reto nuevo. | I'm looking for a new challenge. / I'd like to take on a new challenge. | a new challenge | el reto:challeng
+< Tell me about a difficult situation at work. = Cuéntame una situación difícil en el trabajo.
+> Cuenta que un cliente cambió el plan y que cumpliste el plazo. | A client changed the plan, but we still met the deadline. / Once a client changed the plan at the last minute, and I met the deadline. | meet the deadline | el cambio:chang;el plazo:deadline,on time
+< Impressive. Do you have any questions for us? = Impresionante. ¿Tienes alguna pregunta?
+> Pregunta cómo es un día normal en el equipo. | What does a typical day look like in the team? / What is a normal day like in the team? | a typical day | el día normal:typical,normal,usual,day;el equipo:team
+< Good question. Let me introduce you to them. = Buena pregunta. Ven, que te los presento.
+#vuelo|B1|Vuelo cancelado|viajes|Reclamas en el mostrador de la aerolínea.|✈️
+< Next, please. How can I help? = El siguiente. ¿En qué puedo ayudarle?
+> Di que han cancelado tu vuelo a Londres. | My flight to London has been cancelled. / They've cancelled my flight to London. | has been cancelled | el vuelo:flight,plane;la cancelación:cancel
+< I'm sorry. The next available flight is tomorrow at six. = Lo siento. El próximo vuelo disponible es mañana a las seis.
+> Explica que tienes una reunión mañana por la mañana. | I have a meeting tomorrow morning, so that's too late. / That doesn't work, because I have a meeting tomorrow morning. | too late | la reunión:meeting,appointment;mañana por la mañana:morning
+< Let me see… There's one tonight, but with a stop in Paris. = A ver… Hay uno esta noche, pero con escala en París.
+> Acepta y pregunta si tienes que pagar algo más. | That's fine. Do I have to pay anything extra? / OK, I'll take it. Is there an extra charge? | pay extra | el coste:pay,extra,cost,charge,fee
+< No, there's no charge. It leaves at eight. = No, no tiene coste. Sale a las ocho.
+> Pregunta qué pasa con tu maleta. | What about my suitcase? / What will happen to my luggage? | What about…? | la maleta:suitcase,luggage,bag,baggage
+< We'll put it on the new flight. Here's your boarding pass. = La pasamos al vuelo nuevo. Aquí tiene su tarjeta de embarque.
+#huesped|B1|Un huésped con un problema|hosteleria,trabajo|Eres quien atiende el alojamiento.|🔑
+< Hello, I'm in apartment two. There's no hot water. = Hola, estoy en el apartamento dos. No hay agua caliente.
+> Discúlpate y di que irás a mirarlo ahora mismo. | I'm so sorry about that. I'll check it right away. / I'm very sorry. I'll come and have a look now. | right away | la disculpa:sorry,apolog;que irás a mirarlo:check,look,come,see,go,fix
+< Thank you. We want to shower before dinner. = Gracias. Queremos ducharnos antes de cenar.
+> Di que estará arreglado en media hora. | It will be fixed in half an hour. / We'll have it fixed within thirty minutes. | It will be fixed… | que se arregla:fix,repair,ready,work,solve;media hora:half an hour,30,thirty
+< And what if it isn't? = ¿Y si no lo está?
+> Ofrece que usen otro apartamento mientras tanto. | You can use another apartment in the meantime. / If not, you could use a different apartment. | in the meantime | otro apartamento:another,different,other,next
+< That's very kind of you. = Muy amable.
+> Recomienda un restaurante cerca, junto al puerto. | There's a great restaurant nearby, next to the harbour. / I recommend a restaurant by the port. | I recommend… | el restaurante:restaurant,place;el puerto:port,harbour,harbor
+< Perfect, we'll go there tonight. = Perfecto, iremos esta noche.
+#obra|B2|Visita de obra|obra,trabajo|Explicas un retraso al cliente.|🏗️
+< I expected the walls to be finished by now. What happened? = Esperaba que las paredes ya estuvieran acabadas. ¿Qué ha pasado?
+> Explica que los materiales llegaron con dos semanas de retraso. | The materials arrived two weeks late. / We had a delay because the materials came two weeks late. | two weeks late | los materiales:material,supplies;las dos semanas:two weeks,2 weeks,fortnight
+< That wasn't in the plan. Will it cost me more? = Eso no estaba en el plan. ¿Me va a costar más?
+> Tranquilízale: el presupuesto no cambia. | No, the budget stays the same. / Don't worry, it won't affect the budget. | stays the same | el presupuesto:budget,price,cost,quote
+< Good. I've also been thinking about a bigger window here. = Bien. También he pensado en una ventana más grande aquí.
+> Advierte de que es un muro de carga y habría que consultarlo con el ingeniero. | That's a load-bearing wall, so we'd have to check with the engineer. / We should talk to the structural engineer first, because it's a load-bearing wall. | a load-bearing wall | el muro de carga:load bearing,structural,supporting;el ingeniero:engineer
+< I understand. When will I know? = Entiendo. ¿Cuándo lo sabré?
+> Comprométete a darle una respuesta antes del viernes. | I'll get back to you by Friday. / You'll have an answer before Friday. | get back to you by… | el viernes:friday
+< Great. Please send me the updated schedule too. = Genial. Envíame también el calendario actualizado.
+#precio|B2|Negociar un precio|trabajo,obra|Un proveedor te pasa un presupuesto alto.|🤝
+< So, that's our quote. What do you think? = Bueno, ese es nuestro presupuesto. ¿Qué te parece?
+> Di con tacto que es algo más alto de lo que esperabas. | It's a bit higher than we expected. / To be honest, it's slightly more than we were expecting. | a bit higher than… | que es más alto:higher,more,expensive,above;lo que esperabas:expect,hop,thought,budget
+< We use the best materials on the market. = Usamos los mejores materiales del mercado.
+> Reconócelo, pero pregunta si hay margen para negociar. | I see your point, but is there any room for negotiation? / I appreciate that, but could you be flexible on the price? | room for negotiation | el margen:room,flexib,negotia,lower,discount
+< We could do five per cent off if you order today. = Podríamos hacer un cinco por ciento si lo pedís hoy.
+> Propón un diez por ciento a cambio de un contrato de un año. | What if we signed a one-year contract for ten per cent off? / If you gave us ten per cent, we'd sign a contract for a year. | What if we…? | el diez por ciento:ten,10;el contrato de un año:year
+< That's interesting. I'd need to ask my boss. = Es interesante. Tendría que preguntarle a mi jefe.
+> Di que lo entiendes y propón hablar mañana. | I understand. Shall we talk again tomorrow? / Of course. Let's speak tomorrow, then. | Shall we…? | mañana:tomorrow
+< Perfect. I'll call you at ten. = Perfecto. Te llamo a las diez.
+#pisos|B2|Un vecino ruidoso|social,general|Hablas con el vecino de arriba.|🏢
+< Hey! Is everything OK? = ¡Hola! ¿Va todo bien?
+> Saca el tema con educación: anoche se oía mucho la música. | Sorry to bother you, but the music was quite loud last night. / I don't want to be difficult, but your music was really loud last night. | quite loud | la música:music,noise;que estaba alta:loud,noisy,high,hear
+< Oh, I had no idea you could hear it. = Vaya, no tenía ni idea de que se oía.
+> Explica que las paredes son finas y madrugas. | The walls are really thin and I get up early. / The walls are thin, and I have to wake up early for work. | thin walls | las paredes finas:thin;que madrugas:early
+< I'm really sorry. I have a party planned for Saturday, though. = Lo siento mucho. Aunque tengo una fiesta prevista el sábado.
+> Di que no te importa si baja la música a partir de medianoche. | I don't mind, as long as you turn it down after midnight. / That's fine if you turn the music down at midnight. | as long as | bajar la música:turn,lower,down,quiet;medianoche:midnight,twelve,12
+< Deal. Why don't you come along? = Trato hecho. ¿Por qué no te vienes?
+> Agradécelo y di que intentarás pasarte un rato. | Thanks! I'll try to come by for a while. / That's kind of you. I'll try to drop by. | drop by | las gracias:thank,kind,love,great;que lo intentarás:try,come,drop,pop,stop
+< Brilliant. See you on Saturday! = Genial. ¡Nos vemos el sábado!
+#reunion|C1|Llevar la contraria en una reunión|trabajo|Tu equipo quiere lanzar ya un producto que no está listo.|📊
+< So we're all agreed: we launch next Monday. = Entonces estamos todos de acuerdo: lanzamos el lunes.
+> Discrepa con tacto: entiendes la prisa, pero tienes dudas. | I understand the urgency, but I have some reservations. / I see why we're in a hurry, but I do have a few concerns. | I have some reservations | que lo entiendes:understand,see,appreciate,get;las dudas:reservation,concern,doubt,not sure,worr
+< Such as? We've already told the press. = ¿Por ejemplo? Ya se lo hemos dicho a la prensa.
+> Señala que las pruebas todavía han sacado fallos graves. | The tests are still showing serious bugs. / Testing has revealed some serious issues that haven't been fixed. | serious issues | las pruebas:test;los fallos graves:serious,major,critical,severe
+< Delaying would make us look bad. = Retrasarlo nos haría quedar mal.
+> Rebátelo: quedaríamos peor si fallara el primer día. | It would look far worse if it failed on day one. / We'd look even worse if it broke on the first day. | far worse if… | peor:worse,more damag;que falle:fail,crash,broke,break,went wrong
+< Fair enough. What do you suggest? = Tienes razón. ¿Qué propones?
+> Propón lanzarlo antes solo para un grupo pequeño. | I suggest we launch it to a small group first. / How about a limited release for a small group of users first? | I suggest we… | el grupo pequeño:small,limited,few,select;lanzarlo:launch,releas,roll,start,test
+< I can live with that. Let's draft a plan. = Me vale. Hagamos un borrador del plan.
+#queja|C1|Una reclamación firme|viajes,general,hosteleria|El hotel no se parece a lo que anunciaba.|📝
+< Good morning. I hope you're enjoying your stay. = Buenos días. Espero que esté disfrutando de su estancia.
+> Di que, por desgracia, la habitación no se corresponde con lo anunciado. | Unfortunately, the room isn't what was advertised. / I'm afraid the room doesn't match the description. | I'm afraid… | que lamentas decirlo:unfortunately,afraid,sadly,sorry;lo anunciado:advertis,description,website,photos,promised
+< I'm sorry to hear that. In what way? = Lamento oírlo. ¿En qué sentido?
+> Explica que reservaste vistas al mar y da a un aparcamiento. | I booked a sea view, but it overlooks a car park. / I paid for a sea view and my room faces a parking lot. | it overlooks… | las vistas al mar:sea,ocean;el aparcamiento:car park,parking
+< I'm afraid we're fully booked tonight. = Me temo que esta noche estamos completos.
+> Pide una compensación: la diferencia de precio. | In that case, I'd expect a refund of the difference. / Then I'd like to be refunded the difference in price. | a refund of… | la devolución:refund,compensat,money back,reimburs;la diferencia:difference
+< I'd have to check with my manager. = Tendría que consultarlo con mi superior.
+> Mantente firme y pídelo por escrito hoy. | Please do. I'd appreciate a written answer today. / I'd be grateful if you could confirm it in writing by today. | in writing | por escrito:writing,written,email,mail;hoy:today,tonight
+< Absolutely. You'll have it within the hour. = Por supuesto. Lo tendrá en menos de una hora.
+#amigo|C1|Dar un consejo delicado|social|Una amiga quiere dejarlo todo.|💬
+< I'm quitting my job and moving to Bali. Tomorrow! = Dejo el trabajo y me voy a Bali. ¡Mañana!
+> Muestra sorpresa y pregunta qué le ha llevado a eso. | Wow, what brought this on? / Really? What made you decide that? | What brought this on? | la pregunta:what,why,how come
+< I just can't stand my boss any more. = Es que ya no soporto a mi jefe.
+> Di que la entiendes, pero que no lo decidiría en caliente. | I get it, but I wouldn't decide in the heat of the moment. / I hear you, but I wouldn't make such a big decision while I'm angry. | in the heat of the moment | que la entiendes:get it,understand,hear you,see,know;no decidir en caliente:heat,angry,rush,rash,hasty,upset
+< So you think it's a mistake. = O sea, que crees que es un error.
+> Matiza: no es eso, solo que convendría tener un plan. | Not at all, I just think you should have a plan. / That's not what I'm saying. It's just that you might want a plan. | That's not what I'm saying | el matiz:not;el plan:plan
+< Maybe you're right. What would you do? = Quizá tengas razón. ¿Tú qué harías?
+> Sugiere pedir un permiso sin sueldo antes de dimitir. | If I were you, I'd ask for unpaid leave before resigning. / You could take unpaid leave before you quit. | If I were you… | el permiso:leave,sabbatical,time off;antes de dimitir:before,first,instead
+< That's not a bad idea, actually. = Pues no es mala idea.
+#ironia|C2|Leer entre líneas|trabajo,social|Tu jefa británica comenta tu propuesta.|🎭
+< Your proposal is… quite interesting. Very brave. = Tu propuesta es… bastante interesante. Muy valiente.
+> Demuestra que captas la indirecta y pide que sea franca. | I take it you have some doubts. Please be frank. / That sounds like a polite no. Do be honest with me. | I take it… | que lo has captado:take it,sounds like,sense,gather,reading,hear;la franqueza:frank,honest,blunt,candid,straight
+< Well, I wouldn't say it's quite there yet. = Bueno, yo no diría que esté del todo.
+> Encájalo con humor y pregunta qué le falla. | Point taken. Where does it fall short? / Ouch, fair enough. What's missing? | fall short | que lo encajas:point taken,fair,ouch,noted,understood,right;qué falla:short,missing,wrong,lack,improve,fix
+< The figures seem a touch optimistic. = Las cifras parecen un pelín optimistas.
+> Admítelo a medias: eran una previsión, no una promesa. | Granted, they were a forecast rather than a promise. / I'll give you that, though they were meant as a forecast, not a promise. | rather than | la previsión:forecast,estimat,projection,prediction;que no era una promesa:promise,guarantee,commitment
+< Then perhaps say so on page one. = Entonces quizá convenga decirlo en la primera página.
+> Agradécelo y ofrece una versión corregida para el jueves. | Much appreciated. You'll have a revised version by Thursday. / Thanks for that. I'll send you an updated draft by Thursday. | a revised version | la versión corregida:revis,updated,new,corrected,amended;el jueves:thursday
+< Splendid. I look forward to it. = Espléndido. Quedo a la espera.
+#debate|C2|Un debate con matices|general,social|Discutes si la tecnología nos aísla.|⚖️
+< Let's face it: phones have killed conversation. = Seamos sinceros: los móviles han matado la conversación.
+> Concede una parte y matiza que es más complejo. | There's some truth in that, but it's more complicated. / I'd agree up to a point, but it's a bit more nuanced than that. | up to a point | la concesión:truth,point,agree,extent,partly,true;el matiz:complicated,complex,nuance,simple,simplistic
+< How so? Look around: nobody talks. = ¿En qué sentido? Mira alrededor: nadie habla.
+> Contraargumenta: gente que vive lejos mantiene el contacto. | People who live far apart can stay in touch. / Were it not for phones, families living abroad would lose touch. | stay in touch | la distancia:far,abroad,apart,distance,away;el contacto:touch,contact,connect
+< That's hardly the same as being there. = No es ni mucho menos lo mismo que estar allí.
+> Admítelo, pero di que lo que importa es cómo los usamos. | Granted, but what matters is how we use them. / True, but it all comes down to how we use them. | what matters is… | que lo admites:granted,true,fair,right,admittedly,agree;cómo los usamos:how,use
+< So you'd put the blame on us. = O sea, que la culpa es nuestra.
+> Cierra: más que culpa, hablarías de responsabilidad. | I'd call it responsibility rather than blame. / Not so much blame as responsibility. | rather than | la responsabilidad:responsib
+< Nicely put. I may have to steal that line. = Bien dicho. Puede que te robe la frase.

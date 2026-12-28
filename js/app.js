@@ -7,12 +7,14 @@ import { enVoz, callar } from './voz.js';
 import { Feed } from './feed.js';
 import { Tarjetas, Contrarreloj, Historias, Calle, Errores } from './juegos.js';
 import { Escribir, Hablar } from './crear.js';
+import { Charlas } from './charlas.js';
 import { Entrada, Prueba, siembra } from './nivel.js';
 import { Inicio, Vocabulario, Tema, Tiempos, Tiempo, Irregulares, Frases, Escucha } from './pantallas.js';
 import { Diccionario, Listas, Lista, Sistema } from './diccionario.js';
 import { Progreso, Ajustes } from './progreso.js';
+import { Serie } from './sorpresa.js';
 import { Practica } from './practica.js';
-const R = { inicio: Inicio, vocabulario: Vocabulario, tema: Tema, tiempos: Tiempos, tiempo: Tiempo, irregulares: Irregulares, frases: Frases, escucha: Escucha, dicc: Diccionario, listas: Listas, lista: Lista, marcadas: Sistema, tarjetas: Tarjetas, reloj: Contrarreloj, historias: Historias, calle: Calle, errores: Errores, escribir: Escribir, hablar: Hablar, progreso: Progreso, ajustes: Ajustes };
+const R = { inicio: Inicio, vocabulario: Vocabulario, tema: Tema, tiempos: Tiempos, tiempo: Tiempo, irregulares: Irregulares, frases: Frases, escucha: Escucha, dicc: Diccionario, listas: Listas, lista: Lista, marcadas: Sistema, tarjetas: Tarjetas, reloj: Contrarreloj, historias: Historias, calle: Calle, errores: Errores, charlas: Charlas, serie: Serie, escribir: Escribir, hablar: Hablar, progreso: Progreso, ajustes: Ajustes };
 const NAV = [['inicio', 'Inicio', 'casa'], ['feed', 'Para ti', 'feed'], ['dicc', 'Diccionario', 'libro'], ['errores', 'Errores', 'errores'], ['progreso', 'Progreso', 'barras']];
 const ruta = () => { const [a, ...b] = decodeURIComponent(location.hash.slice(1)).split('-'); return [a, b.join('-')]; };
 function App() {
@@ -30,6 +32,6 @@ function App() {
     <nav aria-label="Secciones">${NAV.map(([h, t, i]) => html`<button key=${h} aria-current=${raiz === h ? 'page' : undefined} onClick=${() => ir(h)}><${Ico} n=${i}/>${t}</button>`)}</nav>`}
     ${pal && html`<div class="pal" lang="en" aria-hidden="true">${pal}</div>`}${av && html`<div class="tostada" role="status">${av.t}${av.ac && html`<button onClick=${() => { av.ac[1](); setAv(''); }}>${av.ac[0]}</button>`}</div>`}`;
 }
-cargar().then(() => A.loadAll()).then(() => { if (!A.sembrado()) siembra(); const a = document.getElementById('app'); a.textContent = ''; render(html`<${App}/>`, a); })
+cargar().then(() => A.loadAll()).then(() => { if (!A.sembrado()) { if (location.hash === '#nuevo') A.vacio(); else siembra(); } const a = document.getElementById('app'); a.textContent = ''; render(html`<${App}/>`, a); })
   .catch(() => { document.getElementById('app').innerHTML = '<p class="carga">No se pudo cargar el contenido. Revisa la conexión y <a href="">vuelve a intentarlo</a>.</p>'; });
 if ('serviceWorker' in navigator && isSecureContext && self === top) navigator.serviceWorker.register('sw.js');

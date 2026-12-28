@@ -3,10 +3,10 @@ import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elig
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
 import { Tarjeta, anota, inversa } from './practica.js';
-import { errores } from './errores.js';
+import { prueba } from './reglas.js';
 import { decir, suena, puedeOir, tono, callar } from './voz.js';
 import { diaDe } from './srs.js';
-export const ACTIV = [['palabras', 'Palabras', 6], ['verdad', 'Verdadero o falso', 1.2], ['parejas', 'Parejas', 1], ['tiempos', 'Tiempos verbales', 2], ['irregulares', 'Verbos irregulares', .8], ['frases', 'Frases y trampas', 2], ['calle', 'Inglés de la calle', 1.6], ['escucha', 'Sonidos parecidos', .7], ['hablar', 'Hablar', 1.2], ['historias', 'Historias', .7], ['curiosos', 'Curiosidades', .6], ['errores', 'Mis errores', 1.6]];
+export const ACTIV = [['palabras', 'Palabras', 6], ['verdad', 'Verdadero o falso', 1.2], ['parejas', 'Parejas', 1], ['tiempos', 'Tiempos verbales', 2], ['elegir', 'Elegir el tiempo', 1.6], ['irregulares', 'Verbos irregulares', .8], ['frases', 'Frases y trampas', 2], ['calle', 'Inglés de la calle', 1.6], ['escucha', 'Sonidos parecidos', .7], ['hablar', 'Hablar', 1.2], ['historias', 'Historias', .7], ['curiosos', 'Curiosidades', .6], ['errores', 'Mis errores', 1.6]];
 const nl = l => NIV.indexOf(l), azar = a => a[Math.random() * a.length | 0];
 export const nuevas = (tema, n = 40) => { const niv = S.perfil.current_level_num - 1, L = ids.v(tema).filter(i => !S.rev[i]?.reps && !S.rev[i]?.known); const c = L.filter(i => { const d = nl(ficha(i).lv) - niv; return d <= 0 && d >= -1; }); return baraja(c.length > 5 ? c : [...L].sort((a, b) => Math.abs(nl(ficha(a).lv) - niv) - Math.abs(nl(ficha(b).lv) - niv)).slice(0, n)); };
 export function Parejas({ ws, activa, fin }) {
@@ -15,10 +15,10 @@ export function Parejas({ ws, activa, fin }) {
   return html`<div class="parejas"><div>${L.map(w => html`<button key=${w} lang="en" disabled=${ok.includes(w)} class=${a === w ? mal ? 'no' : 'el' : ''} onClick=${() => { suena(w); mira(w, b); }}>${w}</button>`)}</div><div>${R.map(w => html`<button key=${w} disabled=${ok.includes(w)} class=${b === w ? mal ? 'no' : 'el' : ''} onClick=${() => mira(a, w)}>${P(w).es.split(',')[0]}</button>`)}</div></div>`;
 }
 export function Historia({ h, fin }) {
-  const [v, setV] = useState({}), [r, setR] = useState(''), [ops] = useState(() => baraja(h.ops)), ok = r === h.ops[0];
+  const dos = S.pref.dos !== false, [v, setV] = useState({}), [r, setR] = useState(''), [ops] = useState(() => baraja(h.ops)), ok = r === h.ops[0];
   return html`<div class="historia"><h2 class="en" lang="en">${emo(h.e)}${h.t}</h2><button class="voz" onClick=${() => decir(h.f.map(x => x[0]).join(' '))}><${Ico} n="voz"/>Escuchar entera</button>
-    ${h.f.map(([en, es], i) => html`<button key=${i} class="linea-h" onClick=${() => { decir(en); setV({ ...v, [i]: !v[i] }); }}><b lang="en">${en}</b>${v[i] && html`<span>${es}</span>`}</button>`)}<p class="gris">Toca una frase para oírla y ver qué significa.</p>
-    <h3 lang="en">${h.q}</h3><div class="opciones" lang="en">${ops.map(o => html`<button key=${o} disabled=${!!r} class=${r && (o === h.ops[0] ? 'si' : o === r ? 'no' : '')} onClick=${() => { setR(o); tono(o === h.ops[0] ? 1 : 0); A.logAttempt({ card_id: 'h:' + h.t, mode: 'historia', correct: o === h.ops[0], user_input: o, response_ms: 30000 }); fin(o === h.ops[0]); }}>${o}</button>`)}</div>${r && html`<p class=${ok ? 'bien' : 'fallo'}><b>${ok ? '¡Lo has pillado!' : 'Era: ' + h.ops[0]}</b></p>`}</div>`;
+    ${h.f.map(([en, es], i) => html`<button key=${i} class="linea-h" onClick=${() => { decir(en); setV({ ...v, [i]: !v[i] }); }}><b lang="en">${en}</b>${!!v[i] !== dos && html`<span>${es}</span>`}</button>`)}<p class="gris">Toca una frase para oírla y ${dos ? 'ocultar o mostrar' : 'ver'} el español.</p>
+    <h3 lang="en">${h.q}</h3>${(dos || r) && html`<p>${h.qes}</p>`}<div class="opciones" lang="en">${ops.map(o => html`<button key=${o} disabled=${!!r} class=${r && (o === h.ops[0] ? 'si' : o === r ? 'no' : '')} onClick=${() => { setR(o); tono(o === h.ops[0] ? 1 : 0); A.logAttempt({ card_id: 'h:' + h.t, mode: 'historia', correct: o === h.ops[0], user_input: o, response_ms: 30000 }); fin(o === h.ops[0]); }}><span>${o}${r && html`<small lang="es">${h.oes[o]}</small>`}</span></button>`)}</div>${r && html`<p class=${ok ? 'bien' : 'fallo'}><b>${ok ? '¡Lo has pillado!' : 'Era: ' + h.ops[0]}</b></p>`}</div>`;
 }
 const Fiesta = ({ n }) => html`<div class="fiesta" key=${n} aria-hidden="true">${['🎉', '⭐', '🔥', '💛', '✨', '🎈', '⭐', '🎉'].map((e, i) => html`<i key=${i} style=${{ left: 6 + i * 12 + '%', animationDelay: i * .05 + 's' }}>${e}</i>`)}</div>`;
 
@@ -27,7 +27,8 @@ export function Feed() {
   const crea = () => {
     const g = G.current, n = g.n++, k = g.pend.findIndex(p => p.en <= n); if (k >= 0) return { ...g.pend.splice(k, 1)[0].it, n };
     const hechas = S.log.filter(a => diaDe(Date.parse(a.created_at)) === diaDe(Date.now())).length; if (!g.meta && n > 5 && hechas >= S.perfil.daily_goal_min * 3 && !sessionStorage.getItem('meta')) { g.meta = true; try { sessionStorage.setItem('meta', 1); } catch (e) { } return { tipo: 'meta', n }; }
-    const niv = S.perfil.current_level_num - 1, nuevo = i => !g.rec.includes(i) && !S.rev[i]?.known, T = ACTIV.filter(([id]) => cfg[id] !== false && (id !== 'hablar' || (puedeOir() && S.pref.sonido)) && (id !== 'escucha' || S.pref.sonido) && (id !== 'calle' || niv > 0)), usa = (id, o) => { g.rec = [id, ...g.rec].slice(0, 40); return { tipo: 't', id, o, n }; };
+    // Cada día pesan más unas actividades que otras: la mezcla no se repite.
+    const dia = Math.floor(Date.now() / 864e5), niv = S.perfil.current_level_num - 1, nuevo = i => !g.rec.includes(i) && !S.rev[i]?.known, T = ACTIV.filter(([id]) => cfg[id] !== false && (id !== 'hablar' || (puedeOir() && S.pref.sonido)) && (id !== 'escucha' || S.pref.sonido) && (id !== 'calle' || niv > 0)).map(([id, t, w], i) => [id, t, id === 'palabras' ? w : w * [1, .5, 1.6, 2.6][(dia * 5 + i * 3) % 4]]), usa = (id, o) => { g.rec = [id, ...g.rec].slice(0, 40); return { tipo: 't', id, o, n }; };
     for (let it = 0; it < 12; it++) {
       let x = Math.random() * T.reduce((s, t) => s + t[2], 0), t = T.find(q => (x -= q[2]) <= 0)?.[0] || 'palabras'; if (t === g.ult && t !== 'palabras') continue; g.ult = t;
       const due = p => vencidas(S.rev).filter(i => i[0] === p && nuevo(i)), sac = (p, l) => { const d = due(p); if (d.length && Math.random() < .5) return d[0]; const c = l.filter(i => nuevo(i) && nl(ficha(i).lv) <= niv + 1), nn = c.filter(i => !S.rev[i]?.reps); return azar(nn.length ? nn : c); };
@@ -35,11 +36,12 @@ export function Feed() {
       if (t === 'verdad') { const id = nuevas(cfg.tema).find(nuevo); if (id) return usa(id, { modo: 'verdad' }); }
       if (t === 'parejas') { const vis = baraja(Object.keys(S.rev).filter(i => i[0] === 'v' && S.rev[i].reps && !S.rev[i].known && ficha(i))), ws = [], se = new Set(); for (const i of [...vis, ...nuevas(cfg.tema)]) { const w = i.slice(2), es = D.pal.get(w).es.split(',')[0]; if (!se.has(es)) { se.add(es); ws.push(w); } if (ws.length === 5) break; } return { tipo: 'parejas', ws, n }; }
       if (t === 'tiempos') { const id = sac('t', ids.t('', NIV[niv])); if (id) return usa(id); }
+      if (t === 'elegir') { const id = sac('x', ids.x()); if (id) return usa(id); }
       if (t === 'irregulares' || t === 'frases' || t === 'calle' || t === 'escucha') { const id = { irregulares: () => sac('i', ids.i()), frases: () => sac('f', ids.f()), calle: () => sac('j', ids.j()), escucha: () => sac('p', ids.p()) }[t](); if (id) return usa(id); }
       if (t === 'hablar') { const id = Math.random() < .5 ? sac('f', ids.f()) : nuevas(cfg.tema).find(nuevo); if (id) return usa(id, { modo: 'habla' }); }
       if (t === 'historias') { const H = D.historias.filter(h => Math.abs(nl(h.lv) - niv) <= 1 && !g.rec.includes(h.t)); if (H.length) { const h = azar(H); g.rec.unshift(h.t); return { tipo: 'historia', h, n }; } }
       if (t === 'curiosos') { const H = D.datos.filter(d => !g.rec.includes(d.en)); if (H.length) { const d = azar(H); g.rec.unshift(d.en); return { tipo: 'dato', d, n }; } }
-      if (t === 'errores') { const e = errores().pend.find(x => nuevo(x.card_id)); if (e) return usa(e.card_id, { prod: true }); }
+      if (t === 'errores') { const id = prueba(10).map(x => x.id).find(nuevo); if (id) return usa(id, { prod: true }); }
     }
     return usa(azar(ids.v()));
   };
@@ -53,9 +55,10 @@ export function Feed() {
     const id = anota(e, res, n), g = G.current, ok = res.ok || (res.ok === null && n > 1); gana(ok); const en = d => g.n + d;
     if (!ok) g.pend.push({ en: en(2), it: { tipo: 't', id: e.id, o: { prod: true } } }); else if (e.k === 'v' && (e.mc || e.modo === 'habla')) g.pend.push({ en: en(1), it: { tipo: 't', id: e.id, o: { modo: inversa(e.modo === 'verdad' || e.modo === 'habla' ? 'eligeES' : e.modo) } } }); return id;
   };
+  const refuerza = (e, res, ej) => { const g = G.current; g.pend = g.pend.filter(p => p.it.id !== e.id); setL([...L.slice(0, act + 1), ...ej.map(x => ({ tipo: 't', ...x, n: g.n++ })), crea()]); setTimeout(() => baja(1), 60); };
   const pinta = (it, i) => {
     const a = i === act, sig = () => baja(1);
-    if (it.tipo === 't') return html`<${Tarjeta} item=${{ id: it.id, o: it.o }} feed activa=${a} evaluada=${evaluada(it)} siguiente=${sig} sabida=${() => { G.current.pend = G.current.pend.filter(p => p.it.id !== it.id); setTimeout(sig, 350); }}/>`;
+    if (it.tipo === 't') return html`<${Tarjeta} item=${{ id: it.id, o: it.o }} feed activa=${a} evaluada=${evaluada(it)} siguiente=${sig} refuerza=${refuerza} sabida=${() => { G.current.pend = G.current.pend.filter(p => p.it.id !== it.id); setTimeout(sig, 350); }}/>`;
     if (it.tipo === 'parejas') return html`<div class="tarjeta ki otra"><h2>Une las parejas</h2><${Parejas} ws=${it.ws} fin=${() => { gana(true); setTimeout(sig, 600); }}/></div>`;
     if (it.tipo === 'historia') return html`<div class="tarjeta kv otra"><${Historia} h=${it.h} fin=${gana}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
     if (it.tipo === 'dato') return html`<div class="tarjeta kj otra dato">${!adulto() && html`<div class="img" aria-hidden="true">${it.d.e}</div>`}<h2>${it.d.t}</h2><${Voz} t=${it.d.en} txt=${it.d.en}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
