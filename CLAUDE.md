@@ -22,5 +22,5 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | css/app.css | estilo base = aspecto infantil (colores, emojis) |
 | css/adulto.css | aspecto por defecto, sobrio; clase `adulto` en `<html>`, `S.pref.modo`. En JS: `adulto()` y `emo()`. No metas emojis ni tono infantil en este |
 
-Datos: `temas.txt` (vocabulario con emoji: `en=es=emoji`), `mas.txt` (correcciones `en=es`), `frases.tsv`, `irregulares.txt`, `pares.txt`. `dic.tsv` se genera con `tools/dic.py`; la última columna `1` marca traducción automática.
+Datos: `temas.txt` (vocabulario con emoji: `en=es=emoji`), `mas.txt` (correcciones `en=es`), `frases.tsv`, `irregulares.txt` (`base|pasado|participio|es|es pasado|es participio`), `pares.txt`. `dic.tsv` se genera con `tools/dic.py`; la última columna `1` marca traducción automática.
 Probar: `python3 -m http.server` (los módulos no cargan con file://). Otros datos: `prueba.txt` (la 1.ª opción es la correcta), `calle.txt`, `historias.txt`, `datos.txt`. Fotos: `img/<palabra>.webp` (256 px, unos 5 KB), autores en `creditos.tsv`, palabras sin foto en `sinfoto.txt`; si falta, sale el emoji. No subas progreso ni datos personales: el repo es público.

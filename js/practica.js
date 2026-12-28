@@ -71,6 +71,8 @@ export function Pronuncia({ w }) { const p = D.pal.get(w.toLowerCase()); if (!p?
 export const fonema = w => { const x = palabras(w).map(z => D.pal.get(z.replace(/[^\w'-]/g, '').toLowerCase())?.ipa || D.pal.get(z.replace(/[^\w'-]/g, ''))?.ipa); return x.length && x.length < 4 && x.every(Boolean) ? x.join(' ') : ''; };
 export const Fonema = ({ w }) => { const i = D.pal.get(w)?.ipa || fonema(w); return i ? html`<p class="fon"><b>${aprox(i)}</b> <span>/${i}/</span></p>` : null; };
 
+// Las tres formas, cada una con su traducción debajo.
+const Tres = ({ v }) => html`<div class="trio">${[[v.b, v.es, 'Base'], [v.pas, v.esPas, 'Pasado'], [v.par, v.esPar, 'Participio']].map(([en, es, n]) => html`<div key=${n}><small>${n}</small><h2 class="en" lang="en">${en.replace('/', ' / ')}</h2><p>${es}</p></div>`)}</div>`;
 function Trozos({ e, listo }) {
   const [pu, setPu] = useState([]), l = e.modo === 'letras', T = e.trozos;
   return html`<div class="frase-orden" lang="en">${pu.length ? pu.map((i, n) => html`<button key=${i} onClick=${() => setPu(pu.filter((_, k) => k !== n))}>${T[i] === ' ' ? '␣' : T[i]}</button>`) : html`<span class="gris" lang="es">Toca ${l ? 'las letras' : 'las palabras'} en orden</span>`}</div>
@@ -82,8 +84,8 @@ function Escribe({ e, listo }) {
   const at = { type: 'text', lang: es ? 'es' : 'en', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false }, op = e.modo === 'hueco' && e.u?.opts ? e.u.opts.split('|') : 0, x = es ? un(e.es) : e.sol || e.en;
   const ayuda = tres ? e.v.pas[0] + '… / ' + e.v.par[0] + '…' : e.k === 't' ? e.T.f[Object.keys(FORMAS).indexOf(e.f)] : e.k === 'w' ? e.w.p : e.k === 'f' && e.modo !== 'hueco' ? (e.modo === 'dicta' ? e.es : 'Usa: ' + e.u.chunk) : x[0] + ' ' + '· '.repeat(Math.max(0, x.length - 1));
   return html`<form onSubmit=${env}>
-    <label for=${'resp' + e.id}>${tres ? 'Pasado' : es ? 'En español' : 'En inglés'}</label><input id=${'resp' + e.id} class="resp" ref=${r} ...${at} value=${t} onInput=${x => setT(x.target.value)}/>
-    ${tres && html`<label for=${'resp2' + e.id}>Participio</label><input id=${'resp2' + e.id} class="resp2" ...${at} value=${u} onInput=${x => setU(x.target.value)}/>`}
+    <label for=${'resp' + e.id}>${tres ? html`Pasado <span class="guia">${e.v.esPas}</span>` : es ? 'En español' : 'En inglés'}</label><input id=${'resp' + e.id} class="resp" ref=${r} ...${at} value=${t} onInput=${x => setT(x.target.value)}/>
+    ${tres && html`<label for=${'resp2' + e.id}>Participio <span class="guia">${e.v.esPar}</span></label><input id=${'resp2' + e.id} class="resp2" ...${at} value=${u} onInput=${x => setU(x.target.value)}/>`}
     ${pista && (op ? html`<div class="fichas" lang="en">${op.map(o => html`<button type="button" key=${o} onClick=${() => listo(o, true)}>${o}</button>`)}</div>` : html`<p class="pista">${ayuda}</p>`)}
     <button class="negro">Comprobar</button>
     <div class="dos">${e.o.pista !== false && html`<button type="button" class="plano" disabled=${pista} onClick=${() => setP(true)}>${op ? 'Ver opciones' : 'Pista'}</button>`}<button type="button" class="plano" onClick=${() => listo('', true)}>No la sé</button></div></form>`;
@@ -131,7 +133,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
   if (!e) return html`<p class="carga">Esta tarjeta ya no existe.</p>`;
   const v = e.k === 'v', muestra = e.o.foto === undefined ? e.resp === 'en' && e.modo !== 'eligeES' : e.o.foto, dib = v ? (res || e.modo === 'foto' || (muestra && !(e.audio)) ? html`<${Foto} p=${e.p}/>` : null) : e.k === 't' && !e.de && !adulto() ? html`<div class="img" aria-hidden="true">${e.v.em}</div>` : null;
   const veEN = res || /^(traduce|eligeES|habla|verdad)$/.test(e.modo) || (e.k === 'i' && e.v.b), ing = e.k === 'j' && e.modo === 'eligeES' ? e.j.w : e.modo === 'tres' && !res ? e.v.b : e.en, H = t => html`<h2 class="en" lang="en">${t}</h2>`;
-  const cuerpo = res ? html`${H(e.modo === 'tres' ? e.en.replace(/ or /g, '/') : e.en)}${v && html`<${Fonema} w=${e.en}/>`}<p>${e.es}</p>`
+  const cuerpo = res && e.k === 'i' ? html`<${Tres} v=${e.v}/>` : res ? html`${H(e.modo === 'tres' ? e.en.replace(/ or /g, '/') : e.en)}${v && html`<${Fonema} w=${e.en}/>`}<p>${e.es}</p>`
     : e.h ? html`${H(html`${e.en.slice(0, e.h.index + e.h[1].length)}<span class="hueco"></span>${e.en.slice(e.h.index + e.h[1].length + e.h[2].length)}`)}<p>${e.es}</p>`
       : e.mal ? html`${H(e.mal)}<p>${e.k === 'f' ? e.es : ''}</p>` : e.de ? html`${H(e.de)}<p>${e.es}</p>` : e.modo === 'foto' ? null : e.modo === 'entera' ? html`${H(e.j.w)}<p lang="en">${e.j.ex}</p>`
         : e.audio ? html`<button class="altavoz" aria-label="Escuchar otra vez" onClick=${() => decir(e.en)}><${Ico} n="voz"/></button>` : e.modo === 'verdad' ? html`${H(e.en)}<p class="prop">= ${e.prop}</p>`

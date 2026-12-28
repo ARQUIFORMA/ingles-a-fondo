@@ -33,7 +33,7 @@ export async function cargar() {
   D.datos = da.split('\n').map(l => { const [e, t, en] = l.split('|'); return { e, t, en }; });
   D.prueba = pr.split('\n').map(l => { const [lv, q, ...ops] = l.split('|'); return { lv, q, ops }; });
   for (const o of D.pal.values()) { o.k = o.w.toLowerCase(); o.ke = plano(o.es || ''); }
-  ir.split('\n').forEach((l, n) => l.replace('*', '').split(';').forEach(x => { const [b, pas, par, es] = x.split('|'); D.irr[b] = { b, pas, par, es, extra: n > 0 }; if (!n) D.irrL.push(b); }));
+  ir.split('\n').forEach((l, n) => l.replace('*', '').split(';').forEach(x => { const [b, pas, par, es, esPas, esPar] = x.split('|'); D.irr[b] = { b, pas, par, es, esPas, esPar, extra: n > 0 }; if (!n) D.irrL.push(b); }));
   D.pares = pa.split('\n').map(l => { const [a, b, n, ea, eb] = l.split('|'); return { a, b, n, ea, eb }; });
   D.base = fr.split('\n').map(l => { const c = l.split('\t'); return Object.fromEntries(F.map((k, i) => [k, c[i] || ''])); }); D.une([]);
 }

@@ -61,7 +61,7 @@ export function Tiempo({ id }) {
 export function Irregulares() {
   const [todos, setT] = useState(false), l = Object.values(D.irr).filter(v => todos || !v.extra);
   return html`<${Cab} t="Verbos irregulares" atras="inicio" clase="m-irregulares"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.i(), S.rev), 'Verbos irregulares')}>Practicar 10</button>
-    <table><thead><tr><th>Base</th><th>Pasado</th><th>Participio</th></tr></thead><tbody>${l.map(v => html`<tr key=${v.b} onClick=${() => decir([v.b, v.pas, v.par].join(', ').replace(/\//g, ' or '))}><td lang="en"><b>${v.b}</b><small lang="es">${v.es}</small></td><td lang="en">${v.pas.replace('/', ' / ')}</td><td lang="en">${v.par.replace('/', ' / ')}</td></tr>`)}</tbody></table>
+    <table><thead><tr><th>Base</th><th>Pasado</th><th>Participio</th></tr></thead><tbody>${l.map(v => html`<tr key=${v.b} onClick=${() => decir([v.b, v.pas, v.par].join(', ').replace(/\//g, ' or '))}><td lang="en"><b>${v.b}</b><small lang="es">${v.es}</small></td><td lang="en">${v.pas.replace('/', ' / ')}<small lang="es">${v.esPas}</small></td><td lang="en">${v.par.replace('/', ' / ')}<small lang="es">${v.esPar}</small></td></tr>`)}</tbody></table>
     <button class="plano" onClick=${() => setT(!todos)}>${todos ? 'Ver solo los esenciales' : 'Ver también los menos frecuentes'}</button>`;
 }
 export function Frases() {
