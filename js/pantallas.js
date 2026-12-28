@@ -1,6 +1,6 @@
 // Entrada, inicio y materias.
 import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar, Sonido, Foto, avisar } from './ui.js';
-import { S, A } from './almacen.js';
+import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, NIV, PILARES, sesion, aleatoria, vencidas } from './datos.js';
 import { dominada, diaDe } from './srs.js';
 import { errores } from './errores.js';
@@ -13,21 +13,23 @@ export const opNiv = todos => [...(todos ? [['', 'Todos']] : []), ...D.niveles.m
 const cuenta = l => [l.filter(i => S.rev[i]?.reps).length, l.length];
 
 export function hoy() { const h = diaDe(Date.now()), L = S.log.filter(a => diaDe(Date.parse(a.created_at)) === h); return { L, min: Math.round(L.reduce((s, a) => s + Math.min(6e4, a.response_ms) + 5000, 0) / 6e4), bien: L.filter(a => a.correct).length, voz: L.filter(a => /^(habla|di|sombra)$/.test(a.mode)).length, txt: L.filter(a => a.mode === 'texto' && a.correct).length }; }
+const GRUPOS = [['Estudiar', ['vocabulario', 'tiempos', 'irregulares', 'frases', 'calle']], ['Producir', ['escribir', 'hablar', 'tarjetas']], ['Escuchar y leer', ['escucha', 'historias']], ['A tu ritmo', ['reloj', 'listas']]];
 export function Inicio() {
   const due = vencidas(S.rev), n = nivel(), h = hoy(), pend = errores().pend, p = S.perfil;
   const M = [['vocabulario', 'Vocabulario', '🍎', 'Por tema y nivel'], ['tarjetas', 'Tarjetas a medida', '🎴', 'Tú decides qué ves'], ['tiempos', 'Tiempos verbales', '⏳', 'Presente, pasado, futuro'], ['irregulares', 'Verbos irregulares', '🔀', 'Go, went, gone'], ['escribir', 'Escribir', '✍️', 'Textos corregidos'], ['hablar', 'Hablar', '🎤', 'Pronunciación'], ['calle', 'Inglés de la calle', '🛹', 'Gonna, mate, my bad'], ['reloj', 'Contrarreloj', '⏱️', 'Marca: ' + (p.best_rush || 0)], ['frases', 'Frases y trampas', '🪤', 'Lo que calcamos'], ['escucha', 'Escucha', '👂', 'Eco y sonidos'], ['historias', 'Historias', '📖', 'Con final'], ['listas', 'Mis listas', '⭐', S.listas.length === 1 ? '1 lista' : S.listas.length + ' listas']];
   const X = [['Aciertos', h.bien, p.daily_goal_min * 2, 'feed'], ['Hablar', h.voz, 3, 'hablar'], ['Escribir', h.txt, 1, 'escribir']];
-  return html`<header class="hola"><div class="tit"><h1>${p.emoji} ${p.display_name}</h1><div class="iconos"><${Sonido}/><button class="redondo" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Ico} n="rueda"/></button></div></div><p>Nivel ${n}, ${(p.xp || 0).toLocaleString('es')} puntos${p.streak_days > 1 ? `, ${p.streak_days} días seguidos` : ''}</p>
-      <button class="grande" onClick=${() => ir('feed')}><span aria-hidden="true">🔥</span><b>Para ti</b><small>Desliza y aprende sin parar</small></button>
+  return html`<header class="hola"><div class="tit"><h1>${emo(p.emoji)}${p.display_name}</h1><div class="iconos"><${Sonido}/><button class="redondo" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Ico} n="rueda"/></button></div></div><p>Nivel ${n}, ${(p.xp || 0).toLocaleString('es')} puntos${p.streak_days > 1 ? `, ${p.streak_days} días seguidos` : ''}</p>
+      <button class="grande" onClick=${() => ir('feed')}>${!adulto() && html`<span aria-hidden="true">🔥</span>`}<b>Para ti</b><small>Desliza y aprende sin parar</small></button>
       <div class="dos">${due.length > 0 && html`<button class="blanco" onClick=${() => practicar(due.slice(0, 20), 'Repaso de hoy')}>Repasar (${due.length})</button>`}<button class="blanco" onClick=${() => practicar(aleatoria(S.rev, n), 'Aleatorio')}>Aleatorio</button></div></header>
     ${!p.placed && html`<button class="nota ancho prueba-ya" onClick=${() => ir('prueba')}><b>Descubre tu nivel</b><p>Una prueba de 3 minutos para que salga lo que te toca.</p></button>`}
-    <section><h2>Retos de hoy</h2><div class="retos">${X.map(([t, v, de, a]) => html`<button key=${t} onClick=${() => ir(a)}><b>${v >= de ? '✅ ' : ''}${t}</b><${Barra} v=${Math.min(v, de)} de=${de}/><small>${Math.min(v, de)} de ${de}</small></button>`)}</div>${pend.length > 0 && html`<button class="blanco" onClick=${() => ir('errores')}>Tienes ${pend.length} ${pend.length === 1 ? 'error' : 'errores'} por superar</button>`}</section>
-    <h2>Elige materia</h2><div class="mats">${M.map(([a, t, e, d]) => html`<button key=${a} class=${'mat m-' + a} onClick=${() => ir(a)}><span aria-hidden="true">${e}</span><b>${t}</b><small>${d}</small></button>`)}</div>`;
+    <section><h2>Retos de hoy</h2><div class="retos">${X.map(([t, v, de, a]) => html`<button key=${t} onClick=${() => ir(a)}><b>${v >= de ? emo('✅') : ''}${t}</b><${Barra} v=${Math.min(v, de)} de=${de}/><small>${Math.min(v, de)} de ${de}</small></button>`)}</div>${pend.length > 0 && html`<button class="blanco" onClick=${() => ir('errores')}>Tienes ${pend.length} ${pend.length === 1 ? 'error' : 'errores'} por superar</button>`}</section>
+    ${adulto() ? GRUPOS.map(([g, l]) => html`<section key=${g}><h2>${g}</h2><div class="lista materias">${l.map(k => M.find(m => m[0] === k)).map(([a, t, e, d]) => html`<button key=${a} onClick=${() => ir(a)}><span><b>${t}</b><small>${d}</small></span><${Ico} n="sigue"/></button>`)}</div></section>`)
+      : html`<h2>Elige materia</h2><div class="mats">${M.map(([a, t, e, d]) => html`<button key=${a} class=${'mat m-' + a} onClick=${() => ir(a)}><span aria-hidden="true">${e}</span><b>${t}</b><small>${d}</small></button>`)}</div>`}`;
 }
 export function Vocabulario() {
   const [l, setL] = useState(S.pref.nivel || ''), pon = v => { setL(v); A.savePref({ nivel: v }); };
   return html`<${Cab} t="Vocabulario" atras="inicio" clase="m-vocabulario"/><div class="fila"><${Elige} id="vn" etiqueta="Nivel" valor=${l} ops=${opNiv(1)} cambia=${pon}/><button class="negro" onClick=${() => practicar(sesion(ids.v('', l), S.rev), l ? 'Vocabulario ' + l : 'Vocabulario')}>Mezclar temas</button></div>
-    <div class="temas">${D.temas.map(t => { const x = ids.v(t.id, l); if (!x.length) return null; const c = cuenta(x); return html`<button key=${t.id} onClick=${() => ir('tema-' + t.id)}><span aria-hidden="true">${t.e}</span><b>${t.n}</b><small>${c[0]} de ${c[1]}</small></button>`; })}</div>`;
+    <div class="temas">${D.temas.map(t => { const x = ids.v(t.id, l); if (!x.length) return null; const c = cuenta(x); return html`<button key=${t.id} onClick=${() => ir('tema-' + t.id)}>${adulto() ? html`<${Foto} p=${t.w.map(w => D.pal.get(w)).find(p => p.foto) || { w: t.n }} mini/>` : html`<span aria-hidden="true">${t.e}</span>`}<b>${t.n}</b><small>${c[0]} de ${c[1]}</small></button>`; })}</div>`;
 }
 export function Tema({ id }) {
   const t = D.temas.find(x => x.id === id), [l, setL] = useState(S.pref.nivel || ''), [vuelta, setV] = useState({}); if (!t) return html`<${Cab} t="Tema no encontrado" atras="vocabulario"/>`;
@@ -52,7 +54,7 @@ export function Tiempo({ id }) {
   const vb = VERBOS.find(x => x.b === v), k = Object.keys(FORMAS).indexOf(f);
   return html`<${Cab} t=${T.n} sub=${T.i + ', nivel ' + T.l} atras="tiempos" clase="m-tiempos"/><${Linea} d=${T.dib}/><p>${T.uso}</p>
     <${Seg} etiqueta="Forma" ops=${Object.entries(FORMAS)} valor=${f} cambia=${setF}/><p class="formula">${T.f[k]}</p>
-    <${Elige} id="verbo" etiqueta="Verbo" valor=${v} ops=${VERBOS.map(x => [x.b, x.em + ' ' + x.b + ' ' + x.o, x.inf + ' ' + x.oe])} cambia=${setV}/>
+    <${Elige} id="verbo" etiqueta="Verbo" valor=${v} ops=${VERBOS.map(x => [x.b, emo(x.em) + x.b + ' ' + x.o, x.inf + ' ' + x.oe])} cambia=${setV}/>
     <div class="lista">${PERSONAS.map(p => { const x = frase(T, f, p, vb); return html`<button key=${p[0]} onClick=${() => decir(x.en)}><span><b class="en" lang="en">${x.en}</b><small>${x.es}</small></span><${Ico} n="voz"/></button>`; })}</div>
     <div class="nota"><b>Ojo</b><p>${T.ojo}</p></div><button class="negro ancho pega" onClick=${() => practicar([...ids.t(id), ...ids.t(id)], T.n)}>Practicar este tiempo</button>`;
 }

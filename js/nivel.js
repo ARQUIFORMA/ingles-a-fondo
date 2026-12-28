@@ -1,6 +1,6 @@
 // Usuarios y prueba de nivel adaptativa: empieza en B1 y sube o baja según aciertos.
-import { html, useState, useEffect, Elige, ir, Ico } from './ui.js';
-import { S, A, uid } from './almacen.js';
+import { html, useState, useEffect, Elige, ir, Ico, Avatar } from './ui.js';
+import { S, A, uid, adulto } from './almacen.js';
 import { D, ids, ficha, baraja, NIV } from './datos.js';
 import { vacia, repasar } from './srs.js';
 import { valeES } from './texto.js';
@@ -40,7 +40,7 @@ export function Entrada() {
     if (nuevo) { const id = 'u' + uid(); A.usuario(id, { perfil: { ...A.perfilDe(id), profile_id: id, display_name: n, emoji: em, current_level_num: lv === 'prueba' ? 1 : NIV.indexOf(lv) + 1, placed: lv !== 'prueba' } }); await A.loadAll(id); A.entrar(true); return ir(lv === 'prueba' ? 'prueba' : 'inicio'); }
     await A.loadAll(u); if (S.perfil.display_name !== n) A.savePerfil({ display_name: n }); A.entrar(true); ir('inicio');
   };
-  return html`<main class="entrada"><div class="portada"><h1>Tu inglés</h1><p>¿Quién practica hoy?</p><div class="usuarios">${S.usuarios.map(x => { const p = A.perfilDe(x); return html`<button key=${x} type="button" aria-pressed=${!nuevo && x === u} onClick=${() => elige(x)}><i aria-hidden="true">${p.emoji}</i><b>${p.display_name || 'Arquiforma'}</b><small>${p.placed ? NIV[p.current_level_num - 1] : 'Tú'}</small></button>`; })}<button type="button" aria-pressed=${nuevo} onClick=${() => { setN(true); setNom(''); }}><i aria-hidden="true"><${Ico} n="mas"/></i><b>Nuevo</b></button></div></div>
+  return html`<main class="entrada"><div class="portada"><h1>Tu inglés</h1><p>¿Quién practica hoy?</p><div class="usuarios">${S.usuarios.map(x => { const p = A.perfilDe(x); return html`<button key=${x} type="button" aria-pressed=${!nuevo && x === u} onClick=${() => elige(x)}><${Avatar} p=${p}/><b>${p.display_name || 'Arquiforma'}</b><small>${p.placed ? NIV[p.current_level_num - 1] : 'Tú'}</small></button>`; })}<button type="button" aria-pressed=${nuevo} onClick=${() => { setN(true); setNom(''); }}><i class="inicial" aria-hidden="true"><${Ico} n="mas"/></i><b>Nuevo</b></button></div></div>
     <form onSubmit=${entra}><label for="usuario">Usuario</label><input id="usuario" type="text" autocomplete="username" value=${nom} onInput=${e => { setNom(e.target.value); setMal(''); }}/>${mal && html`<p class="fallo" role="alert">${mal}</p>`}
-      ${nuevo && html`<div class="emos" role="group" aria-label="Tu icono">${EMO.map(x => html`<button type="button" key=${x} aria-pressed=${x === em} onClick=${() => setEm(x)}>${x}</button>`)}</div><${Elige} id="nivel" etiqueta="Nivel" valor=${lv} ops=${[['prueba', 'Hacer la prueba de nivel', 'Unos 3 minutos'], ...opNiv()]} cambia=${setLv}/>`}<button class="negro">${nuevo ? 'Crear y entrar' : 'Entrar'}</button><p class="gris">Los perfiles viven en este dispositivo, por eso no hace falta contraseña.</p></form></main>`;
+      ${nuevo && html`${!adulto() && html`<div class="emos" role="group" aria-label="Tu icono">${EMO.map(x => html`<button type="button" key=${x} aria-pressed=${x === em} onClick=${() => setEm(x)}>${x}</button>`)}</div>`}<${Elige} id="nivel" etiqueta="Nivel" valor=${lv} ops=${[['prueba', 'Hacer la prueba de nivel', 'Unos 3 minutos'], ...opNiv()]} cambia=${setLv}/>`}<button class="negro">${nuevo ? 'Crear y entrar' : 'Entrar'}</button><p class="gris">Los perfiles viven en este dispositivo, por eso no hace falta contraseña.</p></form></main>`;
 }

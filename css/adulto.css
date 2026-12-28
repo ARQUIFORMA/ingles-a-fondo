@@ -1,0 +1,40 @@
+/* Aspecto para adultos (por defecto). app.css queda como aspecto infantil. Todo lo inglés va en serif, como en un diccionario. */
+.adulto{--bg:#fff;--ink:#17212b;--soft:#55616d;--line:#d9dfe4;--fill:#f0f3f5;--btn:#124559;--onbtn:#fff;--ok:#1c6b48;--mal:#b3292e;--sol:#d5e4e9;--tin:#17212b;--sup:#f0f3f5;--serif:ui-serif,"New York",Charter,Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root.adulto.adulto{color-scheme:dark;--bg:#10181e;--ink:#e7ecf0;--soft:#a5b1bb;--line:#2d3943;--fill:#1b262e;--btn:#93c5d4;--onbtn:#0c1a20;--ok:#7fcfa6;--mal:#f39a9a;--sol:#23434f;--tin:#e7ecf0;--sup:#1b262e}}
+.adulto{--rojo:var(--sup);--mar:var(--sup);--menta:var(--sup);--uva:var(--sup);--rosa:var(--sup)}
+.adulto body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+.adulto [lang=en]:not(small){font-family:var(--serif)}.adulto [lang=es]{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.adulto h1{font-size:28px;font-weight:650;letter-spacing:-.015em}.adulto h2{font-size:19px;font-weight:650}.adulto h3{font-size:16px;font-weight:650}
+.adulto :is(.negro,.blanco,.rojo,.voz,.caja,.nota,.aviso,.opciones button,.fichas button,.frase-orden button,.parejas button,.linea-h,.notas button,.linea,.sombra,.err,.tostada,.pal,.ops button){border-radius:8px}
+.adulto :is(input:not([type=checkbox]),textarea){border-width:1px;border-radius:8px;border-color:#8a96a1}.adulto :is(.negro,.blanco,.rojo,.voz){font-weight:600}
+.adulto .seg{border-radius:9px;padding:3px}.adulto .seg button{border-radius:7px;font-size:15px}
+.adulto .barra{height:4px}.adulto .barra i{background:var(--btn)}.adulto .inter input:checked{background:var(--btn)}.adulto .inter{font-size:16px}
+/* Marco */
+.adulto nav button{font-size:12px;font-weight:500}.adulto nav button[aria-current]{color:var(--btn);font-weight:650}.adulto nav button[aria-current] .ico{background:none;color:inherit;width:24px;padding:0}
+.adulto .cab[class*=m-],.adulto .hola{background:none;color:inherit;border-radius:0}.adulto .cab{padding-bottom:14px;border-bottom:1px solid var(--line)}.adulto .cab p{color:var(--soft)}
+.adulto .hola{padding:26px 16px 8px}.adulto .hola>p{color:var(--soft)}.adulto .hola .blanco{background:var(--fill)}
+.adulto .grande{background:var(--btn);color:var(--onbtn);border-radius:10px;grid-template-columns:1fr;padding:20px;margin:10px 0 2px}.adulto .grande b{font-size:21px;font-weight:650}.adulto .grande small{color:inherit;font-size:15px}
+.adulto .prueba-ya{background:none;border:1px solid var(--line);color:inherit;border-left:4px solid var(--btn)}
+.adulto .retos button{font-size:15px}.adulto .retos b{font-weight:600}.adulto .materias .ico{width:18px;color:var(--soft)}.adulto .lista b{font-weight:600}.adulto .lista b[lang=en],.adulto td[lang=en]{font-size:18px}
+/* Rejillas */
+.adulto .temas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.adulto .temas button{background:none;padding:0;justify-items:start;text-align:left;border-radius:8px}.adulto .temas .foto,.adulto .temas span{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}.adulto .temas b{font-weight:600}
+.adulto :is(.temas,.cartas) span{background:var(--fill);display:grid;place-items:center;font:500 34px var(--serif);color:var(--soft)}
+.adulto .cartas button{background:none;padding:0 0 8px;border:0;justify-items:start;text-align:left;border-radius:8px}.adulto .cartas .foto,.adulto .cartas button>span{border-radius:8px;width:100%;height:auto;aspect-ratio:1;margin-bottom:4px}.adulto .cartas b{font-size:18px;font-weight:600}.adulto .cartas .vuelta small{color:var(--btn);font-weight:600}.adulto .cartas .dom small::after{content:", dominada"}
+.adulto .foto-s{border-radius:6px;background:var(--fill);font:500 18px var(--serif);color:var(--soft)}
+/* Tarjeta */
+.adulto .cara{background:var(--sup);border-radius:10px;gap:8px}.adulto .cara .foto{border-radius:8px}.adulto .cara>.en{font-weight:600}.adulto .cara h2{font-weight:600}.adulto .fon b{font-weight:600}.adulto .fon span{color:var(--soft)}
+.adulto .mot{color:var(--soft)}.adulto .mot b{font-weight:600}.adulto .prop{font-size:21px;font-weight:600}.adulto .hueco{border-bottom-width:2px}
+.adulto .lado button{font-weight:500}.adulto .lado i{width:42px;height:42px;background:var(--bg);border:1px solid var(--line)}.adulto .lado [aria-pressed=true] i,.adulto .altavoz{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}.adulto .altavoz{width:88px;height:88px}.adulto .altavoz .ico{width:38px;height:38px}
+.adulto .opciones button{background:none;border:1px solid #8a96a1;font-weight:500;font-size:17px;min-height:54px}.adulto .opciones kbd{font:600 13px/22px system-ui;width:22px;border-radius:5px;background:var(--fill)}.adulto .opciones .si{background:var(--ok)}.adulto .opciones .no{background:var(--mal)}
+.adulto :is(.fichas,.frase-orden) button,.adulto .parejas button{font-weight:500;font-size:17px}.adulto .notas button{font-weight:600}
+.adulto .toma .tarjeta{--fill:inherit;--line:inherit;--bg:inherit;--ink:inherit;--soft:inherit;--btn:inherit;--onbtn:inherit;--ok:inherit;--mal:inherit;background:var(--bg)}
+.adulto .toma .cara{background:var(--sup)}.adulto .toma .abajo.res{background:none;border-radius:0;--fill:inherit;--soft:inherit}.adulto .toma .abajo{padding-top:20px}.adulto .toma input{border-color:#8a96a1}
+.adulto .racha{font-size:16px;font-weight:650}.adulto .racha small{font-weight:400}.adulto .feed>header{border-bottom:1px solid var(--line)}.adulto .feed>header b{font-size:15px;font-weight:600}
+.adulto .dato h2{font-size:23px;font-weight:600;line-height:1.35}.adulto .sombra .en{font-size:24px}.adulto .historia .linea-h b{font-weight:500}.adulto .marcador{font-size:24px}
+.adulto .err[aria-pressed=true],.adulto .par.el{background:var(--sol);color:var(--ink)}.adulto .linea circle,.adulto .linea .tramo{fill:var(--btn)}.adulto .linea .tenue{fill:var(--btn)}.adulto .linea .va{stroke:var(--btn)}
+/* Entrada y resultado */
+.adulto .entrada{background:var(--bg);justify-content:center}.adulto .portada{flex:none;padding-bottom:8px}.adulto .portada h1{font-size:32px}.adulto .portada p{color:var(--soft)}
+.adulto .usuarios button{border-radius:10px;border:1px solid transparent}.adulto .usuarios [aria-pressed=true]{background:var(--fill);border-color:var(--btn)}.adulto .usuarios b{font-weight:600}.adulto .inicial{width:52px;height:52px;margin-bottom:6px;border-radius:50%;background:var(--sol);color:var(--ink);font:600 21px system-ui;display:grid;place-items:center}
+.adulto .entrada form{border-radius:0;margin:0 auto;max-width:440px}.adulto .nivelazo{background:none;color:var(--btn);font:600 96px/1 var(--serif);padding:0;border-radius:0}.adulto .cifras dd{font-size:30px;font-weight:650}
+@media(min-width:700px){.adulto .ancho-max{max-width:760px}.adulto .hola{padding-top:40px}.adulto .toma .cara{border-radius:0}}
+.adulto .toma .cara{border-radius:0}

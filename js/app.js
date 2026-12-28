@@ -1,7 +1,7 @@
 // Arranque y rutas (por #hash).
 import { html, render } from './lib.js';
 import { useState, useEffect, useDatos, Ico, ir, conAviso, conPractica } from './ui.js';
-import { S, A } from './almacen.js';
+import { S, A, adulto } from './almacen.js';
 import { cargar } from './datos.js';
 import { enVoz, callar } from './voz.js';
 import { Feed } from './feed.js';
@@ -22,6 +22,7 @@ function App() {
     conAviso((t, ac) => { setAv({ t, ac }); clearTimeout(conAviso.t); conAviso.t = setTimeout(() => setAv(''), ac ? 6000 : 3000); }); conPractica((l, t, o) => { setPr({ l, t, o, de: location.hash.slice(1) || 'inicio' }); ir('practica'); }); const q = enVoz(setPal);
     if (S.sinDisco) setAv({ t: 'Este navegador no deja guardar datos: exporta una copia antes de cerrar.' }); return () => { removeEventListener('hashchange', f); q(); };
   }, []);
+  document.documentElement.className = adulto() ? 'adulto' : 'infantil';
   if (!S.dentro) return html`<${Entrada}/>`;
   const P = R[r] || Inicio, raiz = ['dicc', 'progreso', 'errores', 'feed'].includes(r) ? r : /^(listas|lista|marcadas)$/.test(r) ? 'dicc' : 'inicio';
   if (r === 'prueba') return html`<${Prueba}/>`;

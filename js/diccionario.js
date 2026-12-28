@@ -1,6 +1,6 @@
 // Diccionario interno y listas propias de vocabulario.
 import { html, useState, Ico, Voz, Elige, Seg, Cab, Hoja, ir, practicar, avisar, Foto } from './ui.js';
-import { S, A, uid } from './almacen.js';
+import { S, A, uid, emo } from './almacen.js';
 import { D, buscar, sesion, ficha } from './datos.js';
 import { Fonema, Lado } from './practica.js';
 import { formas } from './texto.js';
@@ -45,7 +45,7 @@ export function Sistema({ id }) {
 }
 export function Listas() {
   return html`<${Cab} t="Mis listas"/><${Seg} etiqueta="Vista" ops=${[['dicc', 'Buscar'], ['listas', 'Mis listas']]} valor="listas" cambia=${ir}/>
-    <div class="dos"><button class="nota" onClick=${() => ir('marcadas-guardadas')}><b>🔖 Guardadas</b><p>${deSis('saved_deep').length}</p></button><button class="nota" onClick=${() => ir('marcadas-sabidas')}><b>✅ Ya las sé</b><p>${deSis('known').length}</p></button></div>
+    <div class="dos"><button class="nota" onClick=${() => ir('marcadas-guardadas')}><b>${emo('🔖')}Guardadas</b><p>${deSis('saved_deep').length}</p></button><button class="nota" onClick=${() => ir('marcadas-sabidas')}><b>${emo('✅')}Ya las sé</b><p>${deSis('known').length}</p></button></div>
     ${S.listas.length ? html`<div class="lista">${S.listas.map(l => html`<button key=${l.list_id} onClick=${() => ir('lista-' + l.list_id)}><span><b>${l.name}</b><small lang="en">${deLista(l).slice(0, 4).join(', ')}</small></span><small>${deLista(l).length}</small></button>`)}</div>`
       : html`<div class="vacio"><h2>Agrupa tu propio vocabulario</h2><p>Busca palabras en el diccionario, elige varias y guárdalas juntas: una obra, un viaje, una reunión.</p></div>`}<button class="negro ancho" onClick=${() => ir('dicc')}>Buscar palabras</button>`;
 }

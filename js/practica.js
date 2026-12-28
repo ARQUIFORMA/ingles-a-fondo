@@ -1,6 +1,6 @@
 // Tarjeta (un ejercicio) y Practica (una sesión). feed.js y tarjetas.js reutilizan Tarjeta.
 import { html, useState, useEffect, useRef, Ico, Voz, Barra, useDatos, Sonido, Foto, avisar } from './ui.js';
-import { S, A } from './almacen.js';
+import { S, A, adulto } from './almacen.js';
 import { D, ficha, baraja, aprox, NIV } from './datos.js';
 import { vacia, repasar, motivo, plazo } from './srs.js';
 import { igual, difer, hueco, valeES, plano } from './texto.js';
@@ -129,7 +129,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   });
   if (!e) return html`<p class="carga">Esta tarjeta ya no existe.</p>`;
-  const v = e.k === 'v', muestra = e.o.foto === undefined ? e.resp === 'en' && e.modo !== 'eligeES' : e.o.foto, dib = v ? (res || e.modo === 'foto' || (muestra && !(e.audio)) ? html`<${Foto} p=${e.p}/>` : null) : e.k === 't' && !e.de ? html`<div class="img" aria-hidden="true">${e.v.em}</div>` : null;
+  const v = e.k === 'v', muestra = e.o.foto === undefined ? e.resp === 'en' && e.modo !== 'eligeES' : e.o.foto, dib = v ? (res || e.modo === 'foto' || (muestra && !(e.audio)) ? html`<${Foto} p=${e.p}/>` : null) : e.k === 't' && !e.de && !adulto() ? html`<div class="img" aria-hidden="true">${e.v.em}</div>` : null;
   const veEN = res || /^(traduce|eligeES|habla|verdad)$/.test(e.modo) || (e.k === 'i' && e.v.b), ing = e.k === 'j' && e.modo === 'eligeES' ? e.j.w : e.modo === 'tres' && !res ? e.v.b : e.en, H = t => html`<h2 class="en" lang="en">${t}</h2>`;
   const cuerpo = res ? html`${H(e.modo === 'tres' ? e.en.replace(/ or /g, '/') : e.en)}${v && html`<${Fonema} w=${e.en}/>`}<p>${e.es}</p>`
     : e.h ? html`${H(html`${e.en.slice(0, e.h.index + e.h[1].length)}<span class="hueco"></span>${e.en.slice(e.h.index + e.h[1].length + e.h[2].length)}`)}<p>${e.es}</p>`
@@ -139,7 +139,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
   const oyeYa = res || e.audio ? e.en : veEN ? ing : '';
   return html`<div class=${'tarjeta k' + e.k}>${!!lim && !res && html`<div class="reloj"><i style=${{ width: 100 - seg / lim * 100 + '%' }}></i></div>`}
     <div class="cara"><p class="mot">${e.motivo}${e.k === 't' ? html`<b>${e.T.n}, ${FORMAS[e.f].toLowerCase()}</b>` : e.k === 'j' ? html`<b>${e.j.reg === 'todas' ? 'En todas partes' : e.j.reg}</b>` : ''}</p>${dib}${cuerpo}<${Lado} id=${e.id} oye=${oyeYa} sabida=${sabida}/></div>
-    <div class=${'abajo' + (res ? ' res' : '')}>${!res ? html`<h3>${e.pide}</h3>${e.mc ? html`<div class=${'opciones' + (e.modo === 'verdad' ? ' dos' : '')}>${e.ops.map(([w, t], i) => html`<button key=${w} lang=${e.modo === 'eligeES' || e.modo === 'oye' ? 'es' : 'en'} onClick=${() => listo(w)}><kbd>${i + 1}</kbd>${t}</button>`)}</div>${!feed && html`<button class="plano" onClick=${() => listo('', true)}>No la sé</button>`}`
+    <div class=${'abajo' + (res ? ' res' : '')}>${!res ? html`<h3>${e.pide}</h3>${e.mc ? html`<div class=${'opciones' + (e.modo === 'verdad' ? ' dos' : '')}>${e.ops.map(([w, t], i) => html`<button key=${w} lang=${/eligeES|oye|verdad/.test(e.modo) ? 'es' : 'en'} onClick=${() => listo(w)}><kbd>${i + 1}</kbd>${t}</button>`)}</div>${!feed && html`<button class="plano" onClick=${() => listo('', true)}>No la sé</button>`}`
       : e.trozos ? html`<${Trozos} e=${e} listo=${listo}/><button class="plano" onClick=${() => listo('', true)}>No la sé</button>` : /^(habla|di)$/.test(e.modo) ? html`<${Habla} listo=${listo}/>` : html`<${Escribe} e=${e} listo=${listo}/>`}`
       : html`<h3 ref=${fin} tabindex="-1" class=${res.ok ? 'bien' : res.ok === false && !res.nada ? 'fallo' : ''}>${res.ok ? azarFijo(e) : res.nada ? (lim && seg >= lim ? 'Se acabó el tiempo' : 'Así se dice') : res.ok === null ? 'Escucha el modelo y compárate' : res.libre ? 'Compara tu versión' : e.mc ? 'No es esa' : 'Casi'}</h3>
         ${res.extra && html`<p>${res.extra}</p>`}${res.voz !== undefined && html`<p>Se ha entendido el ${Math.round(res.voz * 100)} %.</p>`}
@@ -152,7 +152,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
         ${!feed && html`<details class="nota"><summary>${e.r.personal_note ? 'Tu nota' : 'Añadir nota'}</summary><textarea id="nota" aria-label="Nota personal" rows="3" onChange=${x => { e.r = { ...e.r, personal_note: x.target.value }; A.marca(e.id, { personal_note: x.target.value }); }}>${e.r.personal_note}</textarea></details>`}`}</div>
     ${res && !feed && html`<div class="notas"><p>¿Cómo te ha salido?</p><div>${['Otra vez', 'Difícil', 'Bien', 'Dominado'].map((n, i) => { const tope = i === 3 && res.mc; return html`<button key=${n} class=${sug === i + 1 ? 'sug' : ''} disabled=${tope} onClick=${() => nota(i + 1)}>${n}<small>${tope ? 'escríbela antes' : plazo(repasar(e.r, i + 1).interval_days)}</small></button>`; })}</div></div>`}</div>`;
 }
-const azarFijo = e => e.bravo ||= azar(['¡Eso es!', '¡Clavado!', '¡Bien!', '¡Perfecto!', '¡Así se hace!']);
+const azarFijo = e => e.bravo ||= adulto() ? 'Correcto' : azar(['¡Eso es!', '¡Clavado!', '¡Bien!', '¡Perfecto!', '¡Así se hace!']);
 const idDe = x => typeof x === 'string' ? x : x.id;
 export function Practica({ lista, titulo, o, salir }) {
   useDatos(); const [cola, setCola] = useState(() => lista.filter(x => ficha(idDe(x))).map(x => typeof x === 'string' && o ? { id: x, o: typeof o === 'function' ? o(x) : o } : x)), [i, setI] = useState(0), [hechas, setH] = useState([]);
@@ -165,7 +165,7 @@ export function Practica({ lista, titulo, o, salir }) {
   const sabida = () => { const id = idDe(cola[i]); setCola(cola.filter((x, k) => k <= i || idDe(x) !== id)); setI(i + 1); };
   const mal = [...new Map(hechas.filter(h => h.n < 3).map(h => [h.id, h])).values()];
   return html`<div class="practica"><header><button class="redondo" aria-label="Salir de la práctica" onClick=${salir}><${Ico} n="x"/></button><div><span>${titulo}</span><${Barra} v=${i} de=${cola.length}/></div><b>${Math.min(i + 1, cola.length)}/${cola.length}</b><${Sonido}/></header>
-    ${i < cola.length ? html`<${Tarjeta} key=${i + idDe(cola[i])} item=${cola[i]} evaluada=${evaluada} sabida=${sabida}/>` : html`<div class="final"><div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div><h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>
+    ${i < cola.length ? html`<${Tarjeta} key=${i + idDe(cola[i])} item=${cola[i]} evaluada=${evaluada} sabida=${sabida}/>` : html`<div class="final">${!adulto() && html`<div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div>`}<h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>
       ${mal.length ? html`<p>Estas volverán antes:</p><ul>${mal.map(h => html`<li key=${h.id}>${h.t}</li>`)}</ul><button class="negro" onClick=${() => { setCola(mal.map(h => ({ id: h.id, o: { prod: true } }))); setI(0); setH([]); }}>Repetir las difíciles</button>` : html`<p>Todas te han salido bien. Volverán cuando toque.</p>`}
       <button class=${mal.length ? 'plano' : 'negro'} onClick=${salir}>Terminar</button></div>`}</div>`;
 }

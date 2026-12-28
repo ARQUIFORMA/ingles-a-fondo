@@ -1,6 +1,6 @@
 // «Para ti»: desliza y sale otra actividad. Mezcla lo nuevo, lo vencido y lo que fallaste hace un momento.
 import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir } from './ui.js';
-import { S, A } from './almacen.js';
+import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
 import { Tarjeta, anota, inversa } from './practica.js';
 import { errores } from './errores.js';
@@ -16,7 +16,7 @@ export function Parejas({ ws, activa, fin }) {
 }
 export function Historia({ h, fin }) {
   const [v, setV] = useState({}), [r, setR] = useState(''), [ops] = useState(() => baraja(h.ops)), ok = r === h.ops[0];
-  return html`<div class="historia"><h2 class="en" lang="en"><span aria-hidden="true">${h.e}</span> ${h.t}</h2><button class="voz" onClick=${() => decir(h.f.map(x => x[0]).join(' '))}><${Ico} n="voz"/>Escuchar entera</button>
+  return html`<div class="historia"><h2 class="en" lang="en">${emo(h.e)}${h.t}</h2><button class="voz" onClick=${() => decir(h.f.map(x => x[0]).join(' '))}><${Ico} n="voz"/>Escuchar entera</button>
     ${h.f.map(([en, es], i) => html`<button key=${i} class="linea-h" onClick=${() => { decir(en); setV({ ...v, [i]: !v[i] }); }}><b lang="en">${en}</b>${v[i] && html`<span>${es}</span>`}</button>`)}<p class="gris">Toca una frase para oírla y ver qué significa.</p>
     <h3 lang="en">${h.q}</h3><div class="opciones" lang="en">${ops.map(o => html`<button key=${o} disabled=${!!r} class=${r && (o === h.ops[0] ? 'si' : o === r ? 'no' : '')} onClick=${() => { setR(o); tono(o === h.ops[0] ? 1 : 0); A.logAttempt({ card_id: 'h:' + h.t, mode: 'historia', correct: o === h.ops[0], user_input: o, response_ms: 30000 }); fin(o === h.ops[0]); }}>${o}</button>`)}</div>${r && html`<p class=${ok ? 'bien' : 'fallo'}><b>${ok ? '¡Lo has pillado!' : 'Era: ' + h.ops[0]}</b></p>`}</div>`;
 }
@@ -58,11 +58,11 @@ export function Feed() {
     if (it.tipo === 't') return html`<${Tarjeta} item=${{ id: it.id, o: it.o }} feed activa=${a} evaluada=${evaluada(it)} siguiente=${sig} sabida=${() => { G.current.pend = G.current.pend.filter(p => p.it.id !== it.id); setTimeout(sig, 350); }}/>`;
     if (it.tipo === 'parejas') return html`<div class="tarjeta ki otra"><h2>Une las parejas</h2><${Parejas} ws=${it.ws} fin=${() => { gana(true); setTimeout(sig, 600); }}/></div>`;
     if (it.tipo === 'historia') return html`<div class="tarjeta kv otra"><${Historia} h=${it.h} fin=${gana}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
-    if (it.tipo === 'dato') return html`<div class="tarjeta kj otra dato"><div class="img" aria-hidden="true">${it.d.e}</div><h2>${it.d.t}</h2><${Voz} t=${it.d.en} txt=${it.d.en}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
-    return html`<div class="tarjeta kj otra dato"><div class="img" aria-hidden="true">🏁</div><h2>Objetivo de hoy cumplido</h2><p>Puedes parar aquí con la conciencia tranquila: repartir en varios días fija más que alargar uno. O seguir, claro.</p><button class="negro ancho" onClick=${sig}>Sigo un rato</button><button class="blanco ancho" onClick=${() => ir('inicio')}>Lo dejo por hoy</button></div>`;
+    if (it.tipo === 'dato') return html`<div class="tarjeta kj otra dato">${!adulto() && html`<div class="img" aria-hidden="true">${it.d.e}</div>`}<h2>${it.d.t}</h2><${Voz} t=${it.d.en} txt=${it.d.en}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
+    return html`<div class="tarjeta kj otra dato">${!adulto() && html`<div class="img" aria-hidden="true">🏁</div>`}<h2>Objetivo de hoy cumplido</h2><p>Puedes parar aquí con la conciencia tranquila: repartir en varios días fija más que alargar uno. O seguir, claro.</p><button class="negro ancho" onClick=${sig}>Sigo un rato</button><button class="blanco ancho" onClick=${() => ir('inicio')}>Lo dejo por hoy</button></div>`;
   };
-  return html`<div class="feed"><header><span class="racha" aria-label=${combo + ' aciertos seguidos'}>🔥 ${combo}</span><b role="status">${ganado} puntos</b><button class="redondo" aria-label="Elegir actividades" onClick=${() => setAj(true)}><${Ico} n="rueda"/></button><${Sonido}/></header>
-    <div class="tira" ref=${caja} onScroll=${mira}>${L.map((it, i) => html`<article key=${it.n} class="toma" aria-hidden=${i !== act}>${Math.abs(i - act) <= 2 && pinta(it, i)}</article>`)}</div>${fi > 0 && html`<${Fiesta} key=${fi} n=${fi}/>`}
-    <${Hoja} abierta=${aj} cerrar=${() => { setAj(false); G.current.rec = []; setL([...L.slice(0, act + 1), crea(), crea()]); }} titulo="¿Qué quieres que salga?"><${Elige} id="ft" etiqueta="Tema de las palabras" valor=${cfg.tema || ''} ops=${[['', 'Todos'], ...D.temas.map(t => [t.id, t.e + ' ' + t.n])]} cambia=${v => A.savePref({ feed: { ...cfg, tema: v } })}/>
+  return html`<div class="feed"><header><span class="racha" aria-label=${combo + ' aciertos seguidos'}>${adulto() ? html`<small>Racha</small> ${combo}` : '🔥 ' + combo}</span><b role="status">${ganado} puntos</b><button class="redondo" aria-label="Elegir actividades" onClick=${() => setAj(true)}><${Ico} n="rueda"/></button><${Sonido}/></header>
+    <div class="tira" ref=${caja} onScroll=${mira}>${L.map((it, i) => html`<article key=${it.n} class="toma" aria-hidden=${i !== act}>${Math.abs(i - act) <= 2 && pinta(it, i)}</article>`)}</div>${fi > 0 && !adulto() && html`<${Fiesta} key=${fi} n=${fi}/>`}
+    <${Hoja} abierta=${aj} cerrar=${() => { setAj(false); G.current.rec = []; setL([...L.slice(0, act + 1), crea(), crea()]); }} titulo="¿Qué quieres que salga?"><${Elige} id="ft" etiqueta="Tema de las palabras" valor=${cfg.tema || ''} ops=${[['', 'Todos'], ...D.temas.map(t => [t.id, emo(t.e) + t.n])]} cambia=${v => A.savePref({ feed: { ...cfg, tema: v } })}/>
       ${ACTIV.map(([id, t]) => html`<${Interruptor} key=${id} id=${'fa' + id} t=${t} on=${cfg[id] !== false} cambia=${v => A.savePref({ feed: { ...S.pref.feed, [id]: v } })}/>`)}<//></div>`;
 }

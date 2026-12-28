@@ -56,7 +56,7 @@ function mete(tablas) {
 export const A = {
   async loadAll(u) {
     S.uid = u || lee('activo', 'yo'); S.usuarios = lee('usuarios', ['yo']); pon('activo', S.uid);
-    Object.assign(S, { textos: lee('textos', []), perfil: { ...PERFIL, ...lee('perfil', {}) }, rev: lee('rev', {}), log: lee('log', []), dia: lee('dia', []), listas: lee('listas', []), propias: lee('propias', []), pref: { ritmo: 1, voz: '', nivel: '', sonido: true, dir: 'mix', elegir: true, foto: true, tj: {}, feed: {}, ...lee('pref', {}) }, dentro: lee('dentro', false) });
+    Object.assign(S, { textos: lee('textos', []), perfil: { ...PERFIL, ...lee('perfil', {}) }, rev: lee('rev', {}), log: lee('log', []), dia: lee('dia', []), listas: lee('listas', []), propias: lee('propias', []), pref: { ritmo: 1, voz: '', nivel: '', sonido: true, dir: 'mix', elegir: true, foto: true, modo: 'adulto', tj: {}, feed: {}, ...lee('pref', {}) }, dentro: lee('dentro', false) });
     if (S.uid === 'yo' && !lee('perfil')) try { // progreso de la versión anterior
       const v = JSON.parse(localStorage.getItem('inglesafondo.v1.ReviewState') || '[]');
       v.forEach(r => { S.rev['f:' + r.card_id] = { ...vacia('f:' + r.card_id), ...r, card_id: 'f:' + r.card_id, personal_note: r.notes_personal || '', last_grade: r.last_grade === 3 ? 4 : r.last_grade }; });
@@ -91,3 +91,7 @@ export const A = {
   importCSV(txt) { const f = deCSV(txt), h = Object.keys(f[0] || {}), t = h.includes('example_en') ? 'Units' : h.includes('attempt_id') ? 'AttemptLog' : h.includes('stability_days') ? 'ReviewState' : h.includes('text_id') ? 'TextLog' : h.includes('entry_id') ? 'SkillJournal' : h.includes('words_pipe') ? 'Lists' : 0; if (!t) throw Error(); return mete({ [t]: f }); },
   resetDemo() { ['rev', 'log', 'dia', 'listas', 'propias', 'textos'].forEach(k => { delete mem[K(k)]; try { localStorage.removeItem(NS + K(k)); } catch (e) { } }); Object.assign(S, { rev: {}, log: [], dia: [], listas: [], propias: [], textos: [] }); pon('rev', {}); this.savePerfil({ xp: 0, best_combo: 0, best_rush: 0, streak_days: 0, last_active_date: '' }); D.une([]); avisa(); }
 };
+
+// Dos aspectos: 'adulto' (por defecto, sin emojis) e 'infantil' (el original de colores).
+export const adulto = () => S.pref.modo !== 'infantil';
+export const emo = e => adulto() ? '' : e + ' ';

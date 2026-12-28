@@ -1,6 +1,6 @@
 // Producción propia: escribir textos corregidos y hablar.
 import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Interruptor, ir, practicar, avisar } from './ui.js';
-import { S, A, uid } from './almacen.js';
+import { S, A, uid, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja } from './datos.js';
 import { corregir } from './corrector.js';
 import { TIPOS } from './errores.js';
@@ -19,7 +19,7 @@ export function Escribir({ id }) {
   const marca = () => { const o = []; let p = 0; r.E.forEach((e, i) => { o.push(t.slice(p, e.o)); o.push(html`<button key=${i} class="err" aria-label=${'Error: ' + e.m} aria-pressed=${ab === i} onClick=${() => setAb(ab === i ? null : i)}>${e.m.trim() ? html`<del>${e.m}</del>` : ''}<ins>${e.b.trim() || '∅'}</ins></button>`); p = e.o + e.l; }); return [...o, t.slice(p)]; };
   if (r) return html`<${Cab} t=${r.E.length ? r.E.length === 1 ? '1 corrección' : r.E.length + ' correcciones' : 'Sin errores detectados'} atras="inicio" clase="m-escribir"/><p class="gris">${tm}</p><div class="texto" lang="en">${marca()}</div>
     ${r.E.length > 0 && html`<p class="gris">Toca una corrección o mírala en la lista.</p>`}${r.fuente === 'fallo' && html`<p class="aviso">El corrector en línea no ha respondido. Esto es solo lo que detectan las reglas de la app, así que puede faltar algo. Prueba otra vez con conexión.</p>`}
-    <div class="lista">${r.E.map((e, i) => html`<div class=${'par' + (ab === i ? ' el' : '')} key=${i}><p lang="en">${e.m.trim() && html`<del>${e.m}</del> `}<ins>${e.b.trim() || 'sobra'}</ins></p><p>${TIPOS[e.t][1]} ${e.p}</p>${e.alt?.length > 0 && html`<small lang="en">También: ${e.alt.join(', ')}</small>`}${e.en && html`<small lang="en">${e.en}</small>`}</div>`)}</div>
+    <div class="lista">${r.E.map((e, i) => html`<div class=${'par' + (ab === i ? ' el' : '')} key=${i}><p lang="en">${e.m.trim() && html`<del>${e.m}</del> `}<ins>${e.b.trim() || 'sobra'}</ins></p><p>${emo(TIPOS[e.t][1])}${e.p}</p>${e.alt?.length > 0 && html`<small lang="en">También: ${e.alt.join(', ')}</small>`}${e.en && html`<small lang="en">${e.en}</small>`}</div>`)}</div>
     ${r.avisos.map(a => html`<p class="aviso" key=${a}>${a}</p>`)}
     ${r.E.some(e => e.fm) && html`<button class="negro ancho" onClick=${() => practicar(r.E.map((e, i) => e.fm && 'w:' + r.tid + '.' + i).filter(Boolean), 'Mis frases', { prod: true })}>Practicar estos errores</button>`}
     ${r.E.length > 0 && html`<div class="nota"><b>Texto corregido</b><p lang="en">${r.bien}</p><${Voz} t=${r.bien} txt="Escuchar"/></div>`}<button class="blanco" onClick=${() => setR(null)}>Reescribirlo yo</button><button class="plano" onClick=${() => { setT(''); setR(null); }}>Escribir otro texto</button><p class="gris">Un corrector automático no lo ve todo, sobre todo el tono y las frases que son correctas pero suenan raras.</p>`;
