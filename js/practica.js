@@ -1,116 +1,171 @@
-// Sesión de práctica: una tarjeta por pantalla. Escuchar o leer, intentar, comparar y evaluarse.
-import { html, useState, useEffect, useRef, Ico, Voz, Barra, useDatos } from './ui.js';
+// Tarjeta (un ejercicio) y Practica (una sesión). feed.js y tarjetas.js reutilizan Tarjeta.
+import { html, useState, useEffect, useRef, Ico, Voz, Barra, useDatos, Sonido, Foto, avisar } from './ui.js';
 import { S, A } from './almacen.js';
-import { D, ficha, baraja } from './datos.js';
+import { D, ficha, baraja, aprox, NIV } from './datos.js';
 import { vacia, repasar, motivo, plazo } from './srs.js';
-import { igual, difer, hueco, limpio, plano } from './texto.js';
+import { igual, difer, hueco, valeES, plano } from './texto.js';
 import { TIEMPOS, VERBOS, PERSONAS, FORMAS, frase, valeTiempo } from './tiempos.js';
-import { decir, callar, oir, puedeOir } from './voz.js';
-const azar = a => a[Math.random() * a.length | 0], palabras = s => s.split(/\s+/);
+import { decir, suena, callar, oir, puedeOir, tono } from './voz.js';
+import { clasifica, TIPOS } from './errores.js';
+const azar = a => a[Math.random() * a.length | 0], palabras = s => s.split(/\s+/), un = s => s.split(',')[0];
 const desordena = w => { let b = baraja(w), n = 0; while (b.join() === w.join() && n++ < 5) b = baraja(w); return b; };
+const PIDE = { elige: '¿Cómo se dice en inglés?', eligeES: '¿Qué significa?', verdad: '¿Es verdad?', oye: '¿Qué has oído?', traduce: 'Escríbelo en español', escribe: 'Escríbelo en inglés', dicta: 'Escribe lo que oyes', dictaES: 'Escucha y escribe qué significa', letras: 'Forma la palabra', foto: '¿Qué ves? Escríbelo en inglés', di: 'Dilo en inglés', habla: 'Léelo en voz alta', hueco: '¿Qué falta?', ordena: 'Ordena la frase', caza: 'Tiene un error. Escríbela bien', cambia: '', entera: 'Escribe la forma completa', corrige: 'Arregla esta frase', tres: 'Escribe pasado y participio', par: '¿Cuál has oído?' };
+const CON_AUDIO = /^(oye|dicta|dictaES|par)$/, OPC = /^(elige|eligeES|verdad|oye|par)$/, INV = { traduce: 'escribe', eligeES: 'escribe', dictaES: 'dicta', oye: 'dicta' };
+export const inversa = m => INV[m] || 'traduce';
 
-// Decide el ejercicio según lo asentada que esté la tarjeta: reconocer, luego producir.
-function ejercicio(id) {
-  const c = ficha(id), r = S.rev[id], n = r?.reps || 0; if (!c) return null; const e = { ...c, motivo: motivo(r), r: r || vacia(id) };
+function modo(c, n, o) {
+  const son = S.pref.sonido, voz = puedeOir() && o.voz !== false, rota = L => L.filter(m => (son || !CON_AUDIO.test(m)) && (voz || (m !== 'di' && m !== 'habla'))), en = L => L[Math.max(0, n - (o.prod ? 0 : 1)) % L.length];
   if (c.k === 'v') {
-    const { p } = c, sig = o => o.ke.split(/, */), mio = sig(p), pool = (D.temas.find(t => t.id === p.tema)?.w || D.temas.at(-1).w).map(w => D.pal.get(w));
-    const vec = baraja(pool.filter(o => o.w !== p.w && o.es && (!o.em || o.em !== p.em) && !sig(o).some(x => mio.includes(x)))).slice(0, 3);
-    const m = n ? ['oye', 'escribe', 'dicta'][(n - 1) % 3] : 'elige';
-    return { ...e, modo: m, en: p.w, es: p.es, ops: baraja([p, ...vec]), pide: { elige: '¿Cómo se dice?', oye: '¿Qué has oído?', escribe: 'Escríbelo en inglés', dicta: 'Escribe lo que oyes' }[m] };
+    const dir = o.dir || S.pref.dir, L = rota(['traduce', 'escribe', 'dicta', 'letras', 'traduce', c.p.concreto && c.p.foto && S.pref.foto ? 'foto' : 'escribe', 'dictaES', 'di']).filter(m => dir === 'mix' || (dir === 'en-es') === /traduce|dictaES/.test(m));
+    return !n && !o.prod && S.pref.elegir ? (dir === 'es-en' ? 'elige' : 'eligeES') : en(L);
   }
-  if (c.k === 't') {
-    const v = azar(VERBOS), per = azar(PERSONAS), f = frase(c.T, c.f, per, v), m = n ? ['escribe', 'ordena'][(n - 1) % 2] : 'elige';
-    const otros = baraja(TIEMPOS.filter(t => t.id !== c.T.id)).sort((a, b) => (b.g === c.T.g) - (a.g === c.T.g)).slice(0, 3).map(t => { const x = frase(t, c.f, per, v, false).en; return x.slice(0, -1) + ' ' + c.T.t[0] + x.slice(-1); });
-    return { ...e, v, modo: m, ...f, ops: baraja([f.en, ...otros]), pide: { elige: 'Elige la traducción correcta', escribe: 'Tradúcela al inglés', ordena: 'Ordena la frase' }[m] };
-  }
-  if (c.k === 'i') return { ...e, modo: 'tres', en: [c.v.b, c.v.pas, c.v.par].join(', ').replace(/\//g, ' or '), es: c.v.es, pide: 'Escribe pasado y participio' };
-  if (c.k === 'p') { const a = Math.random() < .5; return { ...e, modo: 'par', en: a ? c.q.a : c.q.b, es: a ? c.q.ea : c.q.eb, ops: [c.q.a, c.q.b], pide: '¿Cuál has oído?' }; }
-  const m = ['hueco', 'dicta', 'ordena', 'escribe', 'habla'][n % 5];
-  return { ...e, modo: m, en: c.u.en, es: c.u.es, pide: { hueco: '¿Qué falta?', dicta: 'Escribe lo que oyes', ordena: 'Ordena la frase', escribe: 'Dilo en inglés', habla: 'Escucha y dila en voz alta' }[m] };
+  if (c.k === 't') return !n && !o.prod ? 'elige' : en(c.f === 'afi' ? ['escribe', 'ordena'] : ['cambia', 'escribe', 'ordena']);
+  if (c.k === 'i') return 'tres'; if (c.k === 'p') return son ? 'par' : 'habla'; if (c.k === 'w') return 'corrige';
+  if (c.k === 'j') return !n && !o.prod ? 'eligeES' : en(rota([c.j.tipo === 'corto' ? 'entera' : 'hueco', 'habla', c.j.tipo === 'corto' ? 'entera' : 'elige']));
+  return en(['hueco', ...rota([c.u.trap ? 'caza' : 'escribe', 'dicta', 'ordena', 'escribe', 'habla'])]);
 }
+export function ejercicio(id, o = {}) {
+  const c = ficha(id), r = S.rev[id]; if (!c) return null; const m = o.modo || modo(c, r?.reps || 0, o), e = { ...c, modo: m, mc: OPC.test(m), audio: CON_AUDIO.test(m), resp: /^(traduce|dictaES)$/.test(m) ? 'es' : 'en', pide: PIDE[m], motivo: motivo(r), r: r || vacia(id), o };
+  if (c.k === 'v') {
+    const { p } = c, sig = q => q.ke.split(/, */), mio = sig(p); e.en = p.w; e.es = p.es;
+    if (/^(elige|eligeES|oye|verdad)$/.test(m)) {
+      const vec = baraja((D.temas.find(t => t.id === p.tema)?.w || D.temas.at(-1).w).map(w => D.pal.get(w)).filter(q => q.w !== p.w && q.es && (!q.em || q.em !== p.em) && !sig(q).some(x => mio.includes(x)))).filter((q, i, L) => L.findIndex(x => un(x.es) === un(q.es)) === i && un(q.es) !== un(p.es)), a = q => m === 'elige' ? [q.w, q.w] : [q.w, un(q.es)];
+      if (m === 'verdad') { e.si = Math.random() < .5; e.prop = un((e.si ? p : vec[0]).es); e.ops = [['si', 'Sí'], ['no', 'No']]; e.bien = e.si ? 'si' : 'no'; } else { e.ops = baraja([p, ...vec.slice(0, 3)]).map(a); e.bien = p.w; }
+    }
+  } else if (c.k === 't') {
+    const v = azar(VERBOS), per = azar(PERSONAS), f = frase(c.T, c.f, per, v); Object.assign(e, { v }, f); e.bien = f.en;
+    if (m === 'cambia') { e.de = frase(c.T, 'afi', per, v).en; e.pide = c.f === 'neg' ? 'Pásala a negativa' : 'Conviértela en pregunta'; }
+    if (m === 'elige') { e.pide = 'Elige la traducción correcta'; e.ops = baraja([f.en, ...baraja(TIEMPOS.filter(t => t.id !== c.T.id)).sort((a, b) => (b.g === c.T.g) - (a.g === c.T.g)).slice(0, 3).map(t => { const x = frase(t, c.f, per, v, false).en; return x.slice(0, -1) + ' ' + c.T.t[0] + x.slice(-1); })]).map(x => [x, x]); }
+  } else if (c.k === 'i') { e.en = [c.v.b, c.v.pas, c.v.par].join(', ').replace(/\//g, ' or '); e.es = c.v.es; }
+  else if (c.k === 'p') { const a = Math.random() < .5; e.en = a ? c.q.a : c.q.b; e.es = a ? c.q.ea : c.q.eb; e.ops = [[c.q.a, c.q.a], [c.q.b, c.q.b]]; e.bien = e.en; }
+  else if (c.k === 'w') { e.en = c.w.fb; e.es = c.w.p; e.mal = c.w.fm; }
+  else if (c.k === 'j') {
+    const { j } = c, vec = baraja(D.calle.filter(x => x.w !== j.w && x.es !== j.es && (x.tipo === j.tipo))).filter((x, i, L) => L.findIndex(y => y.es === x.es) === i).slice(0, 3); e.en = m === 'habla' ? j.ex : m === 'entera' ? j.full : j.w; e.es = m === 'habla' ? j.exes : j.es;
+    if (m === 'hueco') { const h = new RegExp("(^|[^A-Za-z'])(" + j.w.replace(/[^\w ]/g, '.') + ')', 'i').exec(j.ex); if (h) { e.h = h; e.en = j.ex; e.es = j.exes; e.sol = h[2]; } else { e.modo = 'habla'; e.en = j.ex; e.es = j.exes; e.pide = PIDE.habla; } }
+    if (e.mc) { e.ops = baraja([j, ...vec]).map(x => [x.w, m === 'elige' ? x.w : x.es]); e.bien = j.w; }
+  } else { e.en = c.u.en; e.es = c.u.es; if (m === 'hueco') { e.h = hueco(c.u).exec(c.u.en); e.sol = c.u.answer; } if (m === 'caza') e.mal = c.u.trap.split('|')[0]; }
+  if (m === 'letras') e.trozos = desordena([...e.en]); if (m === 'ordena') e.trozos = desordena(palabras(e.en)); if (o.pide) e.pide = o.pide; return e;
+}
+const mejor = (en, L) => (Array.isArray(L) ? L : [L]).map(t => ({ t, ...difer(en, t) })).sort((a, b) => b.nota - a.nota)[0];
 function corrige(e, t) {
-  if (e.modo === 'elige' || e.modo === 'oye' || e.modo === 'par') return { ok: t === e.en, mc: e.modo !== 'par' };
-  if (e.k === 't') { const ok = valeTiempo(t, e.en, e.T); return { ok, partes: ok ? 0 : difer(e.en, t).partes }; }
-  if (e.k === 'v') { if (igual(t, e.en)) return { ok: true }; const o = D.pal.get(t.trim().toLowerCase()); return e.modo === 'escribe' && o?.es && plano(o.es.split(',')[0]) === plano(e.es.split(',')[0]) ? { ok: true, extra: 'También vale. La tarjeta pedía «' + e.en + '».' } : { ok: false, partes: difer(e.en, t).partes }; }
-  if (e.modo === 'hueco') { const ok = igual(t, e.u.answer); return { ok, partes: ok ? 0 : [[t, 'del'], [e.u.answer, 'ins']] }; }
-  const alt = [e.en, e.u.formal, e.u.colo, ...(e.u.par || '').split('|')].filter(Boolean), d = difer(e.en, t);
-  if (e.modo === 'escribe') return { ok: alt.some(a => igual(a, t)), partes: d.partes, libre: true };
-  return { ok: e.modo === 'habla' ? d.nota >= .75 : d.ok, partes: d.ok ? 0 : d.partes };
+  if (e.mc) return { ok: t === e.bien, mc: e.modo !== 'par' };
+  if (e.modo === 'di' || e.modo === 'habla') { const d = mejor(e.en, t); return { ok: d.nota >= .75, voz: d.nota, partes: d.partes, t: d.t }; }
+  if (e.resp === 'es') return valeES(t, e.es, S.pref.vale?.[e.id]);
+  if (e.modo === 'tres') { const [a, b] = t.split(', '), v = (x, y) => y.split('/').some(z => igual(z, x)); return { ok: v(a, e.v.pas) && v(b, e.v.par), partes: [[a, v(a, e.v.pas) ? 'ok' : 'del'], [b || '…', v(b || '', e.v.par) ? 'ok' : 'del']] }; }
+  if (e.modo === 'hueco') return { ok: igual(t, e.sol), partes: [[t, 'del'], [e.sol, 'ins']] };
+  const partes = difer(e.en, t).partes;
+  if (e.k === 't') return { ok: valeTiempo(t, e.en, e.T), partes };
+  if (e.k === 'v') { const q = D.pal.get(t.trim().toLowerCase()); return igual(t, e.en) ? { ok: true } : e.modo === 'escribe' && q?.es && plano(un(q.es)) === plano(un(e.es)) ? { ok: true, extra: 'También vale. La tarjeta pedía «' + e.en + '».' } : { ok: false, partes: e.modo === 'letras' ? 0 : partes }; }
+  if (e.k === 'f') return { ok: [e.en, ...(e.modo === 'dicta' || e.modo === 'ordena' ? [] : [e.u.formal, e.u.colo, ...(e.u.par || '').split('|')])].filter(Boolean).some(a => igual(a, t)), partes, libre: e.modo === 'escribe' };
+  if (e.modo === 'entera') return { ok: e.en.split(', ').some(a => igual(a, t)), partes }; return { ok: igual(t, e.en), partes };
+}
+// Guarda repaso e intento. Devuelve el id del intento por si luego se corrige la nota.
+export function anota(e, res, n) {
+  A.saveReview({ ...repasar(e.r, n), personal_note: S.rev[e.id]?.personal_note || '', saved_deep: !!S.rev[e.id]?.saved_deep }); const ok = res.ok === null ? n > 1 : !!res.ok;
+  return A.logAttempt({ card_id: e.id, mode: e.modo, correct: ok, self_score: n, user_input: res.t || '', response_ms: res.ms, expected: ok ? '' : e.resp === 'es' ? e.es : e.sol || e.en, error_type: ok ? '' : clasifica(e, res.t) });
 }
 export const Partes = ({ p }) => html`<p class="partes" lang="en">${p.map(([w, k], i) => html`<span key=${i}>${k === 'ok' ? w : k === 'del' ? html`<del>${w}</del>` : html`<ins>${w}</ins>`} </span>`)}</p>`;
+// Pronunciación: palabras no entendidas, cómo suenan y truco según el sonido.
+const TRUCO = [['θ', 'La «th» de think: lengua entre los dientes y sopla.'], ['ð', 'La «th» de this: lengua entre los dientes y con voz.'], ['dʒ', '«j» inglesa: empieza con una d, como en «dya».'], ['ʃ', '«sh»: como mandar callar.'], ['v', '«v»: dientes de arriba sobre el labio, no es una b.'], ['z', '«z»: una s que vibra, como un zumbido.'], ['ɪ', 'La «i» corta, relajada, casi una e.'], ['æ', '«a» con la boca muy abierta, entre a y e.'], ['ʌ', '«a» corta y seca.'], ['ŋ', '«ng»: por la nariz, sin marcar la g.'], ['h', '«h»: solo aire, más suave que la j.']];
+export function Pronuncia({ w }) { const p = D.pal.get(w.toLowerCase()); if (!p?.ipa) return null; const t = /^s[ptkmnlf]/i.test(w) ? 'Empieza directo en la s, sin «e» delante.' : TRUCO.find(([s]) => p.ipa.includes(s))?.[1]; return html`<div class="nota pron"><${Voz} t=${w} txt=${w}/><p><b>${aprox(p.ipa)}</b> <span class="gris">/${p.ipa}/</span></p>${t && html`<p>${t}</p>`}</div>`; }
+export const fonema = w => { const x = palabras(w).map(z => D.pal.get(z.replace(/[^\w'-]/g, '').toLowerCase())?.ipa || D.pal.get(z.replace(/[^\w'-]/g, ''))?.ipa); return x.length && x.length < 4 && x.every(Boolean) ? x.join(' ') : ''; };
+export const Fonema = ({ w }) => { const i = D.pal.get(w)?.ipa || fonema(w); return i ? html`<p class="fon"><b>${aprox(i)}</b> <span>/${i}/</span></p>` : null; };
 
-function Ordena({ e, listo }) {
-  const [fi] = useState(() => desordena(palabras(e.en))), [pu, setPu] = useState([]);
-  return html`<div class="frase-orden" lang="en">${pu.length ? pu.map((i, n) => html`<button key=${i} onClick=${() => setPu(pu.filter((_, k) => k !== n))}>${fi[i]}</button>`) : html`<span class="gris" lang="es">Toca las palabras en orden</span>`}</div>
-    <div class="fichas" lang="en">${fi.map((w, i) => html`<button key=${i} disabled=${pu.includes(i)} onClick=${() => { const q = [...pu, i]; setPu(q); if (q.length === fi.length) listo(q.map(j => fi[j]).join(' ')); }}>${w}</button>`)}</div>`;
+function Trozos({ e, listo }) {
+  const [pu, setPu] = useState([]), l = e.modo === 'letras', T = e.trozos;
+  return html`<div class="frase-orden" lang="en">${pu.length ? pu.map((i, n) => html`<button key=${i} onClick=${() => setPu(pu.filter((_, k) => k !== n))}>${T[i] === ' ' ? '␣' : T[i]}</button>`) : html`<span class="gris" lang="es">Toca ${l ? 'las letras' : 'las palabras'} en orden</span>`}</div>
+    <div class="fichas" lang="en">${T.map((w, i) => html`<button key=${i} disabled=${pu.includes(i)} onClick=${() => { const q = [...pu, i]; setPu(q); if (q.length === T.length) listo(q.map(j => T[j]).join(l ? '' : ' ')); }}>${w === ' ' ? '␣' : w}</button>`)}</div>`;
 }
 function Escribe({ e, listo }) {
-  const [t, setT] = useState(''), [u, setU] = useState(''), [pista, setP] = useState(false), r = useRef(), tres = e.modo === 'tres';
+  const [t, setT] = useState(e.modo === 'corrige' || e.modo === 'caza' ? e.mal : ''), [u, setU] = useState(''), [pista, setP] = useState(false), r = useRef(), tres = e.modo === 'tres', es = e.resp === 'es';
   const env = ev => { ev.preventDefault(); if (!t.trim() || (tres && !u.trim())) return r.current.focus(); listo(tres ? t + ', ' + u : t, pista); };
-  const at = { type: 'text', lang: 'en', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false, class: 'en' };
-  const op = e.modo === 'hueco' && e.u.opts ? e.u.opts.split('|') : 0, ayuda = tres ? e.v.pas[0] + '… / ' + e.v.par[0] + '…' : e.k === 't' ? e.T.f[Object.keys(FORMAS).indexOf(e.f)] : e.modo === 'dicta' ? e.es : e.k === 'f' ? 'Usa: ' + e.u.chunk : e.en[0] + ' ' + '· '.repeat(Math.max(0, e.en.length - 1));
+  const at = { type: 'text', lang: es ? 'es' : 'en', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false }, op = e.modo === 'hueco' && e.u?.opts ? e.u.opts.split('|') : 0, x = es ? un(e.es) : e.sol || e.en;
+  const ayuda = tres ? e.v.pas[0] + '… / ' + e.v.par[0] + '…' : e.k === 't' ? e.T.f[Object.keys(FORMAS).indexOf(e.f)] : e.k === 'w' ? e.w.p : e.k === 'f' && e.modo !== 'hueco' ? (e.modo === 'dicta' ? e.es : 'Usa: ' + e.u.chunk) : x[0] + ' ' + '· '.repeat(Math.max(0, x.length - 1));
   return html`<form onSubmit=${env}>
-    <label for="resp">${tres ? 'Pasado' : 'Tu respuesta'}</label><input id="resp" ref=${r} ...${at} value=${t} onInput=${x => setT(x.target.value)}/>
-    ${tres && html`<label for="resp2">Participio</label><input id="resp2" ...${at} value=${u} onInput=${x => setU(x.target.value)}/>`}
+    <label for=${'resp' + e.id}>${tres ? 'Pasado' : es ? 'En español' : 'En inglés'}</label><input id=${'resp' + e.id} class="resp" ref=${r} ...${at} value=${t} onInput=${x => setT(x.target.value)}/>
+    ${tres && html`<label for=${'resp2' + e.id}>Participio</label><input id=${'resp2' + e.id} class="resp2" ...${at} value=${u} onInput=${x => setU(x.target.value)}/>`}
     ${pista && (op ? html`<div class="fichas" lang="en">${op.map(o => html`<button type="button" key=${o} onClick=${() => listo(o, true)}>${o}</button>`)}</div>` : html`<p class="pista">${ayuda}</p>`)}
     <button class="negro">Comprobar</button>
-    <div class="dos"><button type="button" class="plano" disabled=${pista} onClick=${() => setP(true)}>${op ? 'Ver opciones' : 'Dame una pista'}</button><button type="button" class="plano" onClick=${() => listo('', true)}>No la sé</button></div></form>`;
+    <div class="dos">${e.o.pista !== false && html`<button type="button" class="plano" disabled=${pista} onClick=${() => setP(true)}>${op ? 'Ver opciones' : 'Pista'}</button>`}<button type="button" class="plano" onClick=${() => listo('', true)}>No la sé</button></div></form>`;
 }
-function Habla({ listo }) {
+export function Habla({ listo, txt = 'Hablar' }) {
   const [m, setM] = useState(''), [on, setOn] = useState(false), para = useRef();
-  const graba = () => { if (on) return para.current(); setOn(true); setM('Te escucho…'); para.current = oir(t => { setOn(false); listo(t); }, x => { setOn(false); setM(x); }); };
-  return html`<p role="status" class="gris">${m}</p>${puedeOir() && html`<button class="negro" onClick=${graba}>${on ? 'Parar' : 'Grabar mi voz'}</button>`}<button class=${puedeOir() ? 'plano' : 'negro'} onClick=${() => listo(null)}>Ya la he dicho</button>`;
+  useEffect(() => () => para.current?.(), []);
+  const graba = () => { if (on) return para.current(); setOn(true); setM('Te escucho…'); para.current = oir(t => { setOn(false); setM(''); listo(t); }, x => { setOn(false); setM(x); }); };
+  return html`${puedeOir() && html`<button class=${'negro micro' + (on ? ' on' : '')} onClick=${graba}><${Ico} n="mic"/>${on ? 'Parar' : txt}</button>`}${m && html`<p role="status" class="gris">${m}</p>`}<button class=${puedeOir() ? 'plano' : 'negro'} onClick=${() => listo(null)}>Ya la he dicho</button>`;
 }
-export function Diseccion({ e }) {
-  if (e.k === 'v') return html`${e.p.ipa && html`<p class="ipa">/${e.p.ipa}/</p>`}${e.p.auto && html`<p class="gris">Traducción automática: contrástala si algo no encaja.</p>`}`;
-  if (e.k === 't') return html`<div class="nota"><b>${e.T.i}</b><p>${e.T.f[Object.keys(FORMAS).indexOf(e.f)]}</p></div><div class="nota"><b>Cuándo</b><p>${e.T.uso}</p></div><div class="nota"><b>Ojo</b><p>${e.T.ojo}</p></div>`;
+function Diseccion({ e }) {
+  if (e.k === 'v') return e.p.auto && html`<p class="gris">Traducción automática: contrástala si algo no encaja.</p>`;
+  if (e.k === 't') return html`<div class="nota"><b>${e.T.n} (${e.T.i})</b><p>${e.T.f[Object.keys(FORMAS).indexOf(e.f)]}</p><p>${e.T.uso}</p></div><div class="nota"><b>Ojo</b><p>${e.T.ojo}</p></div>`;
   if (e.k === 'p') return html`<div class="dos">${[[e.q.a, e.q.ea], [e.q.b, e.q.eb]].map(([w, s]) => html`<div class="nota" key=${w}><${Voz} t=${w} txt=${w}/><p>${s}</p></div>`)}</div><p>${e.q.n}</p>`;
+  if (e.k === 'w') return html`<div class="nota"><b>${TIPOS[e.w.t]?.[0]}</b><p>${e.w.p}</p></div>`;
+  if (e.k === 'j') return html`<div class="nota"><b lang="en">${e.j.w}${e.j.tipo === 'corto' ? ' = ' + e.j.full : ''}</b><p>${e.j.es}. Se usa en: ${e.j.reg}.</p><p lang="en"><b>${e.j.ex}</b></p><p>${e.j.exes}</p></div>${e.j.tipo === 'corto' && html`<p class="gris">Para hablar y chatear. En un correo formal, escribe la forma completa.</p>`}`;
   if (e.k !== 'f') return null;
   const { u } = e, [mal, por] = u.trap.split('|'), [en, son] = u.link.split('|');
-  return html`${mal && html`<div class="nota"><b>Trampa desde el español</b><p class="mal" lang="en">${mal}</p><p>${por}</p></div>`}
-    ${u.nota && html`<div class="nota"><b>Uso (${u.reg})</b><p>${u.nota}</p></div>`}
-    ${son && html`<div class="nota"><b>Cómo suena</b><p class="enlace" lang="en">${en}</p><p>${son}</p></div>`}
-    ${(u.formal || u.colo) && html`<div class="nota"><b>Más formal</b><p lang="en">${u.formal}</p><b>Más coloquial</b><p lang="en">${u.colo}</p></div>`}`;
+  return html`${mal && html`<div class="nota"><b>Trampa desde el español</b><p class="mal" lang="en">${mal}</p><p>${por}</p></div>`}${u.nota && html`<div class="nota"><b>Uso (${u.reg})</b><p>${u.nota}</p></div>`}
+    ${son && html`<div class="nota"><b>Cómo suena</b><p class="enlace" lang="en">${en}</p><p>${son}</p></div>`}${(u.formal || u.colo) && html`<div class="nota"><b>Más formal</b><p lang="en">${u.formal}</p><b>Más coloquial</b><p lang="en">${u.colo}</p></div>`}`;
 }
-function Tarjeta({ id, evaluada }) {
-  const [e] = useState(() => ejercicio(id)), [res, setRes] = useState(null), t0 = useRef(Date.now()), fin = useRef(), audio = e.modo === 'oye' || e.modo === 'dicta' || e.modo === 'par' || e.modo === 'habla';
-  useEffect(() => { if (audio) decir(e.en); return callar; }, []);
+// Botones al lado de la tarjeta: guardar para luego y «ya la sé».
+export function Lado({ id, oye, sabida }) {
+  const r = S.rev[id] || {}; return html`<div class="lado">${oye && html`<button aria-label="Escuchar" onClick=${() => decir(oye)}><i><${Ico} n="voz"/></i>Oír</button>`}
+    <button aria-pressed=${!!r.saved_deep} onClick=${() => { A.marca(id, { saved_deep: !r.saved_deep }); avisar(r.saved_deep ? 'Quitada de Guardadas' : 'Guardada. La tienes en Mis listas'); }}><i><${Ico} n="marca"/></i>Guardar</button>
+    <button aria-pressed=${!!r.known} onClick=${() => { const v = !r.known; A.marca(id, { known: v }); if (v) { avisar('No volverá a salir', ['Deshacer', () => A.marca(id, { known: false })]); sabida?.(); } }}><i><${Ico} n="sabe"/></i>Ya la sé</button></div>`;
+}
+export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente }) {
+  const [e] = useState(() => typeof item === 'string' ? ejercicio(item) : ejercicio(item.id, item.o)), [res, setRes] = useState(null), t0 = useRef(0), fin = useRef(), at = useRef(), [seg, setSeg] = useState(0), lim = e?.o.reloj;
+  useEffect(() => { if (activa && !t0.current) t0.current = Date.now(); if (activa && !res && (e.audio || e.o.lee)) suena(e.en).then(v => v === false && S.pref.sonido && e.audio && decir(e.en)); if (!activa) return; return callar; }, [activa]);
+  useEffect(() => { if (!lim || res || !activa) return; const z = setInterval(() => setSeg(s => s + .1), 100); return () => clearInterval(z); }, [activa, !!res]);
+  useEffect(() => { if (lim && seg >= lim && !res) listo('', true); }, [seg]);
   const listo = (t, pista) => {
-    if (res) return; let c = t === null ? { ok: null } : t === '' ? { ok: false, nada: true } : e.modo === 'tres' ? tres(t) : corrige(e, t);
-    setRes({ ...c, t: t || '', pista, ms: Math.min(12e4, Date.now() - t0.current) }); if (e.modo !== 'par') decir(e.en, 0, true); setTimeout(() => fin.current?.focus(), 50);
+    if (res) return; let c = t === null ? { ok: null } : t === '' ? { ok: false, nada: true } : corrige(e, t); c = { t: typeof t === 'string' ? t : '', ...c, pista, ms: Math.min(12e4, Date.now() - (t0.current || Date.now())) };
+    if (c.ok !== null) tono(c.ok ? 1 : 0); if (e.modo !== 'par' && e.modo !== 'habla') setTimeout(() => suena(e.en), 0);
+    if (feed && c.ok !== null) at.current = evaluada(e, c, c.ok ? c.pista ? 2 : 3 : 1); setRes(c); setTimeout(() => fin.current?.focus({ preventScroll: !!feed }), 50);
   };
-  const tres = t => { const [a, b] = t.split(', '), v = (x, y) => y.split('/').some(z => igual(z, x)), ok = v(a, e.v.pas) && v(b, e.v.par); return { ok, partes: ok ? 0 : [[a, v(a, e.v.pas) ? 'ok' : 'del'], [b, v(b, e.v.par) ? 'ok' : 'del']] }; };
-  const sug = !res ? 0 : res.ok === false ? 1 : res.ok === null ? 0 : res.pista ? 2 : 3;
-  const nota = n => { callar(); evaluada(e, res, n); };
-  const img = e.k === 'v' ? e.p.em : e.k === 't' ? e.v.em : '';
-  const titulo = e.modo === 'hueco' && !res ? html`<h2 class="en" lang="en">${(m => html`${e.en.slice(0, m.index + m[1].length)}<span class="hueco"></span>${e.en.slice(m.index + m[1].length + m[2].length)}`)(hueco(e.u).exec(e.en))}</h2><p>${e.es}</p>`
-    : e.modo === 'tres' && !res ? html`<h2 class="en" lang="en">${e.v.b}</h2><p>${e.es}</p>` : res ? html`<h2 class="en" lang="en">${e.modo === 'tres' ? e.en.replace(/ or /g, '/') : e.en}</h2><p>${e.es}</p>`
-      : audio ? html`<button class="altavoz" aria-label="Escuchar otra vez" onClick=${() => decir(e.en)}><${Ico} n="voz"/></button>${e.modo === 'habla' && html`<h2 class="en" lang="en">${e.en}</h2>`}` : html`<h2>${e.es}</h2>`;
-  return html`<div class="tarjeta"><div class=${'cara k' + e.k}>
-      <p class="mot">${e.motivo}${e.k === 't' ? html`<b>${e.T.n}, ${FORMAS[e.f].toLowerCase()}</b>` : ''}</p>
-      ${img && !(audio && !res) && html`<div class="img" aria-hidden="true">${img}</div>`}${titulo}
-      ${res && html`<${Voz} t=${e.en} txt="Escuchar"/>`}</div>
-    <div class="abajo">${!res ? html`<h3>${e.pide}</h3>${e.modo === 'elige' || e.modo === 'oye' || e.modo === 'par'
-      ? html`<div class="opciones">${e.ops.map(o => { const w = o.w || o; return html`<button key=${w} lang=${e.modo === 'oye' ? 'es' : 'en'} onClick=${() => listo(w)}>${e.modo === 'oye' ? html`<span class="mini">${o.em}</span>${o.es}` : w}</button>`; })}</div><button class="plano" onClick=${() => listo('', true)}>No la sé</button>`
-      : e.modo === 'ordena' ? html`<${Ordena} e=${e} listo=${listo}/><button class="plano" onClick=${() => listo('', true)}>No la sé</button>` : e.modo === 'habla' ? html`<${Habla} listo=${listo}/>` : html`<${Escribe} e=${e} listo=${listo}/>`}`
-      : html`<h3 ref=${fin} tabindex="-1" class=${res.ok ? 'bien' : res.ok === false && !res.nada ? 'fallo' : ''}>${res.ok ? 'Correcto' : res.nada ? 'Así se dice' : res.ok === null ? 'Compárate con el modelo' : res.libre ? 'Compara tu versión' : res.mc || e.modo === 'par' ? 'No es esa' : 'Casi'}</h3>
-        ${res.extra && html`<p>${res.extra}</p>`}
-        ${!res.ok && !res.nada && (res.partes ? html`<${Partes} p=${res.partes}/>` : res.t && html`<p class="partes" lang="en"><del>${res.t}</del></p>`)}
-        ${res.libre && !res.ok && html`<button class="plano" onClick=${() => setRes({ ...res, ok: true })}>Mi versión también es válida</button>`}
+  const sug = !res ? 0 : res.ok === false ? 1 : res.ok === null ? 0 : res.pista ? 2 : 3, nota = n => { callar(); if (feed) { evaluada(e, res, n); siguiente(); } else evaluada(e, res, n); };
+  const vale = () => { if (e.k === 'v' && e.resp === 'es') A.savePref({ vale: { ...S.pref.vale, [e.id]: [...(S.pref.vale?.[e.id] || []), res.t] } }); if (feed) { A.saveReview(repasar(e.r, 3)); A.fixAttempt(at.current, { correct: true, self_score: 3, error_type: '' }); } setRes({ ...res, ok: true, partes: 0 }); };
+  useEffect(() => { // teclado: 1-4 elige o puntúa, Intro sigue
+    if (!activa) return; const f = ev => { if (ev.repeat || ev.metaKey || ev.ctrlKey || /INPUT|TEXTAREA|SUMMARY/.test(ev.target.tagName) || document.querySelector('dialog[open]')) return; const n = +ev.key;
+      if (!res && e.ops && n >= 1 && n <= e.ops.length) listo(e.ops[n - 1][0]); else if (res && !feed && n >= 1 && n <= 4 && !(n === 4 && res.mc)) nota(n); else if (res && ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') { ev.preventDefault(); feed ? res.ok !== null && siguiente() : sug && nota(sug); } };
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  });
+  if (!e) return html`<p class="carga">Esta tarjeta ya no existe.</p>`;
+  const v = e.k === 'v', muestra = e.o.foto === undefined ? e.resp === 'en' && e.modo !== 'eligeES' : e.o.foto, dib = v ? (res || e.modo === 'foto' || (muestra && !(e.audio)) ? html`<${Foto} p=${e.p}/>` : null) : e.k === 't' && !e.de ? html`<div class="img" aria-hidden="true">${e.v.em}</div>` : null;
+  const veEN = res || /^(traduce|eligeES|habla|verdad)$/.test(e.modo) || (e.k === 'i' && e.v.b), ing = e.k === 'j' && e.modo === 'eligeES' ? e.j.w : e.modo === 'tres' && !res ? e.v.b : e.en, H = t => html`<h2 class="en" lang="en">${t}</h2>`;
+  const cuerpo = res ? html`${H(e.modo === 'tres' ? e.en.replace(/ or /g, '/') : e.en)}${v && html`<${Fonema} w=${e.en}/>`}<p>${e.es}</p>`
+    : e.h ? html`${H(html`${e.en.slice(0, e.h.index + e.h[1].length)}<span class="hueco"></span>${e.en.slice(e.h.index + e.h[1].length + e.h[2].length)}`)}<p>${e.es}</p>`
+      : e.mal ? html`${H(e.mal)}<p>${e.k === 'f' ? e.es : ''}</p>` : e.de ? html`${H(e.de)}<p>${e.es}</p>` : e.modo === 'foto' ? null : e.modo === 'entera' ? html`${H(e.j.w)}<p lang="en">${e.j.ex}</p>`
+        : e.audio ? html`<button class="altavoz" aria-label="Escuchar otra vez" onClick=${() => decir(e.en)}><${Ico} n="voz"/></button>` : e.modo === 'verdad' ? html`${H(e.en)}<p class="prop">= ${e.prop}</p>`
+          : veEN ? html`${H(ing)}${e.o.ipa !== false && html`<${Fonema} w=${ing}/>`}${e.k === 'i' && html`<p>${e.es}</p>`}` : html`<h2>${e.es}</h2>`;
+  const oyeYa = res || e.audio ? e.en : veEN ? ing : '';
+  return html`<div class=${'tarjeta k' + e.k}>${!!lim && !res && html`<div class="reloj"><i style=${{ width: 100 - seg / lim * 100 + '%' }}></i></div>`}
+    <div class="cara"><p class="mot">${e.motivo}${e.k === 't' ? html`<b>${e.T.n}, ${FORMAS[e.f].toLowerCase()}</b>` : e.k === 'j' ? html`<b>${e.j.reg === 'todas' ? 'En todas partes' : e.j.reg}</b>` : ''}</p>${dib}${cuerpo}<${Lado} id=${e.id} oye=${oyeYa} sabida=${sabida}/></div>
+    <div class=${'abajo' + (res ? ' res' : '')}>${!res ? html`<h3>${e.pide}</h3>${e.mc ? html`<div class=${'opciones' + (e.modo === 'verdad' ? ' dos' : '')}>${e.ops.map(([w, t], i) => html`<button key=${w} lang=${e.modo === 'eligeES' || e.modo === 'oye' ? 'es' : 'en'} onClick=${() => listo(w)}><kbd>${i + 1}</kbd>${t}</button>`)}</div>${!feed && html`<button class="plano" onClick=${() => listo('', true)}>No la sé</button>`}`
+      : e.trozos ? html`<${Trozos} e=${e} listo=${listo}/><button class="plano" onClick=${() => listo('', true)}>No la sé</button>` : /^(habla|di)$/.test(e.modo) ? html`<${Habla} listo=${listo}/>` : html`<${Escribe} e=${e} listo=${listo}/>`}`
+      : html`<h3 ref=${fin} tabindex="-1" class=${res.ok ? 'bien' : res.ok === false && !res.nada ? 'fallo' : ''}>${res.ok ? azarFijo(e) : res.nada ? (lim && seg >= lim ? 'Se acabó el tiempo' : 'Así se dice') : res.ok === null ? 'Escucha el modelo y compárate' : res.libre ? 'Compara tu versión' : e.mc ? 'No es esa' : 'Casi'}</h3>
+        ${res.extra && html`<p>${res.extra}</p>`}${res.voz !== undefined && html`<p>Se ha entendido el ${Math.round(res.voz * 100)} %.</p>`}
+        ${!res.ok && !res.nada && (res.partes ? html`<${Partes} p=${res.partes}/>` : res.t && !e.mc && html`<p class="partes"><del>${res.t}</del></p>`)}
+        ${res.ok === false && e.mc && !res.nada && html`<p class="partes"><del>${e.ops.find(o => o[0] === res.t)?.[1]}</del></p>`}
+        ${!res.ok && res.voz !== undefined && res.partes.filter(x => x[1] === 'ins').slice(0, 2).map(x => html`<${Pronuncia} key=${x[0]} w=${x[0].replace(/[^\w'-]/g, '')}/>`)}
+        ${!res.ok && !res.nada && !e.mc && res.ok !== null && res.voz === undefined && e.k !== 'i' && html`<button class="plano izq" onClick=${vale}>Mi respuesta también vale</button>`}
+        ${feed && html`<div class="sigue">${res.ok === null ? html`<div class="dos"><button class="negro" onClick=${() => nota(1)}>Me ha costado</button><button class="negro" onClick=${() => nota(3)}>Me ha salido</button></div>` : html`<button class="negro ancho" onClick=${siguiente}>Siguiente</button>`}</div>`}
         <${Diseccion} e=${e}/>
-        <details class="nota"><summary>${e.r.personal_note ? 'Tu nota' : 'Añadir nota'}</summary><textarea id="nota" aria-label="Nota personal" rows="3" onChange=${x => { const n = x.target.value; e.r = { ...e.r, personal_note: n }; A.saveReview({ ...(S.rev[id] || vacia(id)), personal_note: n }); }}>${e.r.personal_note}</textarea></details>`}</div>
-    ${res && html`<div class="notas"><p>¿Cómo te ha salido?</p><div>${['Otra vez', 'Difícil', 'Bien', 'Dominado'].map((n, i) => { const tope = i === 3 && res.mc; return html`<button key=${n} class=${sug === i + 1 ? 'sug' : ''} disabled=${tope} onClick=${() => nota(i + 1)}>${n}<small>${tope ? 'escríbela antes' : plazo(repasar(e.r, i + 1).interval_days)}</small></button>`; })}</div></div>`}</div>`;
+        ${!feed && html`<details class="nota"><summary>${e.r.personal_note ? 'Tu nota' : 'Añadir nota'}</summary><textarea id="nota" aria-label="Nota personal" rows="3" onChange=${x => { e.r = { ...e.r, personal_note: x.target.value }; A.marca(e.id, { personal_note: x.target.value }); }}>${e.r.personal_note}</textarea></details>`}`}</div>
+    ${res && !feed && html`<div class="notas"><p>¿Cómo te ha salido?</p><div>${['Otra vez', 'Difícil', 'Bien', 'Dominado'].map((n, i) => { const tope = i === 3 && res.mc; return html`<button key=${n} class=${sug === i + 1 ? 'sug' : ''} disabled=${tope} onClick=${() => nota(i + 1)}>${n}<small>${tope ? 'escríbela antes' : plazo(repasar(e.r, i + 1).interval_days)}</small></button>`; })}</div></div>`}</div>`;
 }
-export function Practica({ lista, titulo, salir }) {
-  useDatos(); const [cola, setCola] = useState(() => lista.filter(ficha)), [i, setI] = useState(0), [hechas, setH] = useState([]);
+const azarFijo = e => e.bravo ||= azar(['¡Eso es!', '¡Clavado!', '¡Bien!', '¡Perfecto!', '¡Así se hace!']);
+const idDe = x => typeof x === 'string' ? x : x.id;
+export function Practica({ lista, titulo, o, salir }) {
+  useDatos(); const [cola, setCola] = useState(() => lista.filter(x => ficha(idDe(x))).map(x => typeof x === 'string' && o ? { id: x, o: typeof o === 'function' ? o(x) : o } : x)), [i, setI] = useState(0), [hechas, setH] = useState([]);
   const evaluada = (e, res, n) => {
-    A.saveReview(repasar(S.rev[e.id] || vacia(e.id), n));
-    A.logAttempt({ card_id: e.id, mode: e.modo, correct: res.ok === null ? n > 1 : !!res.ok, self_score: n, user_input: res.t, response_ms: res.ms });
-    setH([...hechas, { id: e.id, t: e.t, n }]); if (n === 1 && !cola.slice(i + 1).includes(e.id)) setCola([...cola, e.id]); setI(i + 1); document.querySelector('.practica').scrollTop = 0;
+    anota(e, res, n); if (res.ok) A.puntos(e.mc ? 5 : 10); setH([...hechas, { id: e.id, t: e.t, n }]); let q = [...cola]; const quedan = q.slice(i + 1).some(x => idDe(x) === e.id);
+    // Acertar eligiendo no basta: vuelve enseguida, escrita y al revés.
+    if (e.k === 'v' && res.mc && n > 1 && !quedan) q.splice(Math.min(q.length, i + 4), 0, { id: e.id, o: { ...e.o, modo: inversa(e.modo) } }); else if (n === 1 && !quedan) q.push(typeof cola[i] === 'string' ? e.id : cola[i]);
+    setCola(q); setI(i + 1); document.querySelector('.practica').scrollTop = 0;
   };
+  const sabida = () => { const id = idDe(cola[i]); setCola(cola.filter((x, k) => k <= i || idDe(x) !== id)); setI(i + 1); };
   const mal = [...new Map(hechas.filter(h => h.n < 3).map(h => [h.id, h])).values()];
-  return html`<div class="practica"><header><button class="redondo" aria-label="Salir de la práctica" onClick=${salir}><${Ico} n="x"/></button><div><span>${titulo}</span><${Barra} v=${i} de=${cola.length}/></div><b>${Math.min(i + 1, cola.length)}/${cola.length}</b></header>
-    ${i < cola.length ? html`<${Tarjeta} key=${i + cola[i]} id=${cola[i]} evaluada=${evaluada}/>` : html`<div class="final"><div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div><h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>
-      ${mal.length ? html`<p>Estas volverán antes:</p><ul>${mal.map(h => html`<li key=${h.id}>${h.t}</li>`)}</ul><button class="negro" onClick=${() => { setCola(mal.map(h => h.id)); setI(0); setH([]); }}>Repetir las difíciles</button>` : html`<p>Todas te han salido bien. Volverán cuando toque.</p>`}
+  return html`<div class="practica"><header><button class="redondo" aria-label="Salir de la práctica" onClick=${salir}><${Ico} n="x"/></button><div><span>${titulo}</span><${Barra} v=${i} de=${cola.length}/></div><b>${Math.min(i + 1, cola.length)}/${cola.length}</b><${Sonido}/></header>
+    ${i < cola.length ? html`<${Tarjeta} key=${i + idDe(cola[i])} item=${cola[i]} evaluada=${evaluada} sabida=${sabida}/>` : html`<div class="final"><div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div><h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>
+      ${mal.length ? html`<p>Estas volverán antes:</p><ul>${mal.map(h => html`<li key=${h.id}>${h.t}</li>`)}</ul><button class="negro" onClick=${() => { setCola(mal.map(h => ({ id: h.id, o: { prod: true } }))); setI(0); setH([]); }}>Repetir las difíciles</button>` : html`<p>Todas te han salido bien. Volverán cuando toque.</p>`}
       <button class=${mal.length ? 'plano' : 'negro'} onClick=${salir}>Terminar</button></div>`}</div>`;
 }

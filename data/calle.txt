@@ -1,0 +1,77 @@
+gonna|A2|corto|todas|going to|voy a, va a|I'm gonna call you later.|Te voy a llamar luego.
+wanna|A2|corto|todas|want to|querer (hacer algo)|Do you wanna come?|¿Quieres venir?
+gotta|B1|corto|todas|have got to|tener que|I gotta go now.|Me tengo que ir ya.
+gimme|B1|corto|todas|give me|dame|Gimme a second.|Dame un segundo.
+lemme|B1|corto|todas|let me|déjame|Lemme check.|Déjame mirar.
+dunno|B1|corto|todas|don't know|no sé|I dunno, ask Sam.|No sé, pregúntale a Sam.
+kinda|B1|corto|todas|kind of|un poco, más o menos|I'm kinda tired.|Estoy un poco cansado.
+sorta|B2|corto|todas|sort of|más o menos|It sorta works.|Funciona, más o menos.
+outta|B2|corto|todas|out of|fuera de|Let's get outta here.|Vámonos de aquí.
+lotta|B2|corto|todas|lot of|mucho|That's a lotta money.|Eso es mucho dinero.
+cuz|B1|corto|internet|because|porque|I left cuz I was bored.|Me fui porque me aburría.
+ain't|B2|corto|todas|am not, isn't, aren't, haven't|no es, no está, no ha|It ain't over yet.|Aún no ha terminado.
+y'all|B1|corto|EE. UU.|you all|vosotros, ustedes|Are y'all ready?|¿Estáis listos?
+shoulda|B2|corto|todas|should have|debería haber|You shoulda told me.|Deberías habérmelo dicho.
+coulda|B2|corto|todas|could have|podría haber|We coulda won.|Podríamos haber ganado.
+tryna|C1|corto|EE. UU.|trying to|intentando|I'm tryna sleep.|Intento dormir.
+finna|C1|corto|EE. UU.|about to|a punto de|We finna leave.|Estamos a punto de irnos.
+wassup|A2|corto|EE. UU.|what's up|qué pasa, qué tal|Hey, wassup?|Eh, ¿qué tal?
+innit|B2|corto|Reino Unido|isn't it|¿a que sí?, ¿no?|Cold today, innit?|Hace frío hoy, ¿no?
+ASAP|A2|corto|todas|as soon as possible|lo antes posible|Call me ASAP.|Llámame lo antes posible.
+FYI|B1|corto|todas|for your information|para que lo sepas|FYI, the shop is closed.|Para que lo sepas, la tienda está cerrada.
+BRB|A2|corto|internet|be right back|ahora vuelvo|BRB, someone's at the door.|Ahora vuelvo, llaman a la puerta.
+IMO|B1|corto|internet|in my opinion|en mi opinión|IMO, it's too expensive.|En mi opinión, es demasiado caro.
+TBH|B1|corto|internet|to be honest|la verdad|TBH, I didn't like it.|La verdad, no me gustó.
+IDK|A2|corto|internet|I don't know|no sé|IDK what to wear.|No sé qué ponerme.
+NGL|B2|corto|internet|not gonna lie|no te voy a mentir|NGL, that was scary.|No te voy a mentir, dio miedo.
+mate|A2|jerga|Reino Unido|friend|tío, colega|Cheers, mate!|¡Gracias, tío!
+cheers|A2|jerga|Reino Unido|thanks|gracias|Cheers for the lift.|Gracias por llevarme.
+dude|A2|jerga|EE. UU.|man, friend|tío|Dude, look at this!|¡Tío, mira esto!
+bucks|B1|jerga|EE. UU.|dollars|pavos, dólares|It cost me ten bucks.|Me costó diez pavos.
+quid|B1|jerga|Reino Unido|pound, pounds|libras|Can you lend me ten quid?|¿Me dejas diez libras?
+gutted|B2|jerga|Reino Unido|very disappointed|hecho polvo|I was gutted when we lost.|Me quedé hecho polvo cuando perdimos.
+knackered|B2|jerga|Reino Unido|exhausted|reventado, agotado|I'm knackered after work.|Estoy reventado después del trabajo.
+gobsmacked|C1|jerga|Reino Unido|astonished|alucinado, boquiabierto|She was gobsmacked by the news.|Se quedó alucinada con la noticia.
+dodgy|B2|jerga|Reino Unido|suspicious, unreliable|sospechoso, poco fiable|That website looks dodgy.|Esa web tiene mala pinta.
+skint|C1|jerga|Reino Unido|without money|sin blanca|I'm skint until Friday.|Estoy sin blanca hasta el viernes.
+reckon|B2|jerga|Reino Unido y Australia|think|creer, pensar|I reckon it'll rain.|Creo que va a llover.
+arvo|C1|jerga|Australia|afternoon|tarde|See you this arvo.|Nos vemos esta tarde.
+no worries|A2|jerga|Australia y todas|it's fine|no pasa nada|No worries, take your time.|No pasa nada, tómate tu tiempo.
+my bad|B1|jerga|EE. UU.|my mistake|culpa mía|My bad, I forgot.|Culpa mía, se me olvidó.
+hang out|B1|jerga|todas|spend time together|pasar el rato, quedar|Let's hang out on Friday.|Quedemos el viernes.
+chill|B1|jerga|todas|relax|relajarse|Let's just chill at home.|Relajémonos en casa.
+awesome|A2|jerga|EE. UU.|great|genial|Your house is awesome.|Tu casa es genial.
+legit|C1|jerga|todas|real, honest|de verdad, legal|Is this offer legit?|¿Esta oferta es de verdad?
+lowkey|C1|jerga|internet|a little, secretly|un poco, en el fondo|I lowkey love this song.|En el fondo me encanta esta canción.
+salty|C1|jerga|internet|bitter, annoyed|picado, resentido|He's still salty about losing.|Sigue picado por haber perdido.
+ghost|B2|jerga|todas|stop replying|dejar de responder a alguien|He ghosted me after two dates.|Dejó de responderme después de dos citas.
+flex|C1|jerga|internet|show off|presumir|He's flexing his new watch.|Está presumiendo de reloj nuevo.
+sus|B2|jerga|internet|suspicious|sospechoso|That message is a bit sus.|Ese mensaje es un poco sospechoso.
+cringe|B2|jerga|internet|embarrassing|que da vergüenza ajena|That speech was so cringe.|Ese discurso dio mucha vergüenza ajena.
+wrap up|B2|modismo|todas|finish|ir terminando, cerrar|Let's wrap up the meeting.|Vamos cerrando la reunión.
+a piece of cake|B1|modismo|todas|very easy|pan comido|The exam was a piece of cake.|El examen fue pan comido.
+break a leg|B1|modismo|todas|good luck|mucha suerte, mucha mierda|Break a leg tonight!|¡Mucha suerte esta noche!
+under the weather|B2|modismo|todas|slightly ill|pachucho|I'm feeling under the weather.|Estoy un poco pachucho.
+cost an arm and a leg|B2|modismo|todas|be very expensive|costar un ojo de la cara|The repairs cost an arm and a leg.|La reparación costó un ojo de la cara.
+once in a blue moon|B2|modismo|todas|very rarely|de higos a brevas|We eat out once in a blue moon.|Comemos fuera de higos a brevas.
+hit the sack|B2|modismo|todas|go to bed|irse al sobre|I'm going to hit the sack.|Me voy al sobre.
+spill the beans|B2|modismo|todas|reveal a secret|irse de la lengua|Who spilled the beans?|¿Quién se fue de la lengua?
+call it a day|B2|modismo|todas|stop working|dejarlo por hoy|It's late, let's call it a day.|Es tarde, dejémoslo por hoy.
+get cold feet|B2|modismo|todas|become too afraid|echarse atrás, rajarse|He got cold feet before the wedding.|Se echó atrás antes de la boda.
+beat around the bush|C1|modismo|todas|avoid the point|andarse por las ramas|Stop beating around the bush.|Deja de andarte por las ramas.
+bite the bullet|C1|modismo|todas|accept something hard|hacer de tripas corazón|I bit the bullet and paid.|Hice de tripas corazón y pagué.
+the last straw|C1|modismo|todas|the final problem|la gota que colma el vaso|That comment was the last straw.|Ese comentario fue la gota que colmó el vaso.
+cut corners|C1|modismo|todas|do it cheaply and badly|hacer chapuzas para ahorrar|They cut corners on the roof.|Hicieron chapuzas en el tejado para ahorrar.
+back to square one|C1|modismo|todas|start again|vuelta a empezar|The client said no, so we're back to square one.|El cliente dijo que no, así que vuelta a empezar.
+get the hang of it|B2|modismo|todas|learn how to do it|cogerle el truco|You'll soon get the hang of it.|Pronto le cogerás el truco.
+speak of the devil|B2|modismo|todas|here comes that person|hablando del rey de Roma|Speak of the devil, here she is.|Hablando del rey de Roma, aquí está.
+touch base|C1|modismo|todas|make brief contact|ponerse en contacto|Let's touch base next week.|Hablemos la semana que viene.
+throw someone under the bus|C1|modismo|todas|blame someone to save yourself|vender a alguien|He threw me under the bus.|Me vendió para salvarse él.
+read between the lines|C1|modismo|todas|find the hidden meaning|leer entre líneas|You have to read between the lines.|Hay que leer entre líneas.
+the elephant in the room|C1|modismo|todas|the obvious problem nobody mentions|el tema que nadie se atreve a mencionar|Let's talk about the elephant in the room.|Hablemos de lo que nadie se atreve a mencionar.
+a storm in a teacup|C2|modismo|Reino Unido|a lot of fuss about nothing|una tormenta en un vaso de agua|It was just a storm in a teacup.|Solo fue una tormenta en un vaso de agua.
+take it with a grain of salt|C1|modismo|todas|don't believe it completely|cogerlo con pinzas|Take his story with a grain of salt.|Coge su historia con pinzas.
+bend over backwards|C1|modismo|todas|try very hard to help|desvivirse|They bent over backwards to help us.|Se desvivieron por ayudarnos.
+let sleeping dogs lie|C2|modismo|todas|don't bring up an old problem|mejor no remover el asunto|I'd let sleeping dogs lie.|Yo no removería el asunto.
+have a chip on your shoulder|C2|modismo|todas|feel resentful|estar resentido, tener complejo|He's got a chip on his shoulder.|Está resentido con el mundo.
+steal someone's thunder|C2|modismo|todas|take the attention from someone|quitarle el protagonismo a alguien|I didn't want to steal her thunder.|No quería quitarle el protagonismo.

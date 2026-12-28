@@ -1,8 +1,11 @@
 // CurriculumEngine: carga data/, crea tarjetas a partir de su id y arma sesiones.
-// Ids: v:palabra · t:tiempo-forma · i:verbo · f:C001 · p:ship-sheep
+// Ids: v:palabra · t:tiempo-forma · i:verbo · f:C001 · p:ship-sheep · j:gonna (calle) · w:texto.n (error de un texto)
 import { plano } from './texto.js';
 import { TIEMPOS, FORMAS } from './tiempos.js';
 import { vence, recuerdo } from './srs.js';
+export const vinculo = {}; // almacen.js deja aquí el estado para las fichas de textos
+export const foto = w => 'img/' + w.toLowerCase().replace(/ /g, '-').replace(/[',]/g, '').replace(/é/g, 'e') + '.webp';
+const CONCRETO = /^(comida|fruta|bebida|casa|ropa|cuerpo|animales|naturaleza|transporte|cocina)$/;
 export const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 export const PILARES = ['', 'Fonética y escucha', 'Léxico y chunks', 'Gramática', 'Trampas del español', 'Cortesía y registro', 'Producción', 'Cultura y subtexto'];
 const NS = [['Supervivencia guiada', 1000, 'saludar|pedir|deletrear', 'Entender frases cortas y lentas.', 'Dar tus datos y pedir cosas simples.', 'Rellenar un formulario o una nota breve.', '«I have 25 years», «I am agree».'],
@@ -13,17 +16,22 @@ const NS = [['Supervivencia guiada', 1000, 'saludar|pedir|deletrear', 'Entender 
 ['Cerca de nativo', 16000, 'subtexto|humor|reformular al instante', 'Escuchar sin esfuerzo, incluso con ruido.', 'Calibrar cortesía, dureza e ironía.', 'Escribir con el tono exacto.', 'Forzar jerga fuera de lugar. «Nativo» aquí significa C2 funcional, no borrar tu acento.']];
 export const D = {
   niveles: NIV.map((c, i) => Object.fromEntries('level_code,level_num,title_es,target_vocab_est,core_competencies_pipe,listening_goal_es,speaking_goal_es,writing_goal_es,native_gap_note_es'.split(',').map((k, j) => [k, [c, i + 1, ...NS[i]][j]]))),
-  temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], base: [], frases: [],
+  temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], calle: [], historias: [], datos: [], prueba: [], base: [], frases: [],
   une(propias) { const m = new Map(D.base.map(u => [u.id, u])); propias.forEach(u => m.set(u.id, u)); D.frases = [...m.values()].sort((a, b) => NIV.indexOf(a.level) - NIV.indexOf(b.level)); }
 };
 const F = 'id,level,pilar,reg,chunk,en,es,trap,nota,link,opts,answer,formal,colo'.split(',');
 export async function cargar() {
-  const [te, di, ir, pa, fr] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
+  const [te, di, ir, pa, fr, ca, hi, da, pr, sf] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
   let t; for (const l of te.split('\n')) {
     if (l[0] === '#') { const [id, n, e] = l.slice(1).split('|'); D.temas.push(t = { id, n, e, w: [] }); }
     else for (const x of l.split(';')) { const [w, es, em] = x.split('='); if (!D.pal.has(w)) { D.pal.set(w, { w, es, em: em || '', tema: t.id }); t.w.push(w); } }
   }
   for (const l of di.split('\n')) { const [w, es, lv, ipa, cat, fam, auto] = l.split('\t'), o = D.pal.get(w) || { w, es, em: '', tema: '' }; Object.assign(o, { lv, ipa: ipa || '', cat: cat || '', fam: fam ? fam.split(',') : [], auto: !!auto }); D.pal.set(w, o); }
+  const sin = new Set(sf.split('|')); for (const o of D.pal.values()) if (o.tema && !sin.has('*') && !sin.has(o.w)) { o.foto = foto(o.w); o.concreto = CONCRETO.test(o.tema); }
+  D.calle = ca.split('\n').map(l => { const [w, lv, tipo, reg, full, es, ex, exes] = l.split('|'); return { w, lv, tipo, reg, full, es, ex, exes }; });
+  D.historias = hi.split('\n').map(l => { const [a, q] = l.split('|?'), [lv, t, e, ...f] = a.split('|'), [pr, ...ops] = q.split('|'); return { lv, t, e, f: f.map(x => x.split('=')), q: pr, ops }; });
+  D.datos = da.split('\n').map(l => { const [e, t, en] = l.split('|'); return { e, t, en }; });
+  D.prueba = pr.split('\n').map(l => { const [lv, q, ...ops] = l.split('|'); return { lv, q, ops }; });
   for (const o of D.pal.values()) { o.k = o.w.toLowerCase(); o.ke = plano(o.es || ''); }
   ir.split('\n').forEach((l, n) => l.replace('*', '').split(';').forEach(x => { const [b, pas, par, es] = x.split('|'); D.irr[b] = { b, pas, par, es, extra: n > 0 }; if (!n) D.irrL.push(b); }));
   D.pares = pa.split('\n').map(l => { const [a, b, n, ea, eb] = l.split('|'); return { a, b, n, ea, eb }; });
@@ -40,6 +48,8 @@ export function ficha(id) { // datos comunes de una tarjeta, o null si ya no exi
   if (k === 'i') { const v = D.irr[x]; return v && { id, k, t: v.b, s: v.es, lv: 'A2', pilar: 3, v }; }
   if (k === 'f') { const u = D.frases.find(z => z.id === x); return u && { id, k, t: u.chunk, s: u.es, lv: u.level, pilar: +u.pilar, u }; }
   if (k === 'p') { const q = D.pares.find(z => z.a + '-' + z.b === x); return q && { id, k, t: q.a + ' / ' + q.b, s: q.ea + ' / ' + q.eb, lv: 'A2', pilar: 1, q }; }
+  if (k === 'j') { const j = D.calle.find(z => z.w === x); return j && { id, k, t: j.w, s: j.es, lv: j.lv, pilar: 7, j }; }
+  if (k === 'w') { const [a, n] = x.split('.'), t = vinculo.S?.textos.find(z => z.text_id === a), w = t && JSON.parse(t.errors_json || '[]')[n]; return w && w.fm ? { id, k, t: w.b, s: w.p, lv: t.level_code || 'B1', pilar: 6, w } : null; }
   return null;
 }
 export const ids = {
@@ -47,13 +57,14 @@ export const ids = {
   t: (g, lv) => TIEMPOS.filter(t => (!g || t.g === g || t.id === g) && (!lv || nl(t.l) <= nl(lv))).flatMap(t => Object.keys(FORMAS).map(f => 't:' + t.id + '-' + f)),
   i: () => D.irrL.map(b => 'i:' + b), p: () => D.pares.map(q => 'p:' + q.a + '-' + q.b),
   f: (lv, pi, reg) => D.frases.filter(u => (!lv || u.level === lv) && (!pi || u.pilar === String(pi)) && (!reg || u.reg === reg)).map(u => 'f:' + u.id),
-  todas: () => [...ids.v(), ...ids.t(), ...ids.i(), ...ids.f(), ...ids.p()]
+  j: (tipo, lv) => D.calle.filter(j => (!tipo || j.tipo === tipo) && (!lv || nl(j.lv) <= nl(lv))).map(j => 'j:' + j.w),
+  todas: () => [...ids.j(), ...ids.v(), ...ids.t(), ...ids.i(), ...ids.f(), ...ids.p()]
 };
 export const baraja = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const vencidas = rev => Object.values(rev).filter(r => vence(r) && ficha(r.card_id)).sort((a, b) => recuerdo(a) - recuerdo(b)).map(r => r.card_id);
 // Primero lo vencido, luego lo nuevo y, si no queda, lo más débil.
 export function sesion(lista, rev, n = 10) {
-  const l = baraja(lista), due = l.filter(i => vence(rev[i])), nue = l.filter(i => !rev[i]?.reps).sort((a, b) => nl(ficha(a).lv) - nl(ficha(b).lv)), resto = l.filter(i => rev[i]?.reps && !vence(rev[i])).sort((a, b) => rev[a].stability_days - rev[b].stability_days);
+  const l = baraja(lista.filter(i => !rev[i]?.known)), due = l.filter(i => vence(rev[i])), nue = l.filter(i => !rev[i]?.reps).sort((a, b) => nl(ficha(a).lv) - nl(ficha(b).lv)), resto = l.filter(i => rev[i]?.reps && !vence(rev[i])).sort((a, b) => rev[a].stability_days - rev[b].stability_days);
   return baraja([...due, ...nue, ...resto].slice(0, n));
 }
 export function aleatoria(rev, nivel, n = 12) {
@@ -69,4 +80,19 @@ export function buscar(q, lv, max = 60) {
     const es = o.ke.split(/[,;]\s*/); const p = o.k === q ? 0 : es.includes(q) ? 1 : o.k.startsWith(q) ? 2 : es.some(x => x.startsWith(q)) ? 3 : q.length > 2 && (o.k.includes(q) || o.ke.includes(q)) ? 4 : -1; if (p >= 0) r.push([p, o]);
   }
   r.sort((a, b) => a[0] - b[0] || a[1].k.length * !!q - b[1].k.length * !!q || (a[1].k < b[1].k ? -1 : 1)); return { n: r.length, l: r.slice(0, max).map(x => x[1]) };
+}
+
+// Lectura aproximada para hispanohablantes a partir de la IPA: bɪˈhaɪnd -> bi-JÁIND
+const AP = [['tʃ', 'ch'], ['dʒ', 'dy'], ['aɪ', 'ai*'], ['aʊ', 'au*'], ['eɪ', 'ei*'], ['oʊ', 'ou*'], ['ɔɪ', 'oi*'], ['ɝ', 'er*'], ['ɚ', 'er*'], ['æ', 'a*'], ['ʌ', 'a*'], ['ə', 'a*'], ['ɑ', 'a*'], ['ɛ', 'e*'], ['e', 'e*'], ['ɪ', 'i*'], ['i', 'i*'], ['ɔ', 'o*'], ['o', 'o*'], ['ʊ', 'u*'], ['u', 'u*'], ['a', 'a*'], ['θ', 'z'], ['ð', 'd'], ['ʃ', 'sh'], ['ʒ', 'y'], ['ŋ', 'ng'], ['ɡ', 'g'], ['h', 'j'], ['j', 'y'], ['w', 'u'], ['z', 's'], ['ˌ', '']];
+export function aprox(ipa) {
+  if (!ipa) return ''; const T = []; let i = 0, ac = 0;
+  while (i < ipa.length) { if (ipa[i] === 'ˈ') { ac = 1; i++; continue; } if (ipa[i] === ' ') { T.push([' ', 0]); i++; continue; } const m = AP.find(([a]) => ipa.startsWith(a, i)); T.push([m ? m[1] : ipa[i], ac]); ac = 0; i += m ? m[0].length : 1; }
+  const V = T.map(x => x[0].includes('*')); let s = ''; const nv = V.filter(Boolean).length;
+  for (let k = 0; k < T.length; k++) {
+    if (!T[k][1] || nv < 2) { s += T[k][0]; continue; }
+    let v = k; while (v < T.length && !V[v]) v++; let f = v + 1; while (f < T.length && !V[f] && T[f][0] !== ' ') f++; if (f < T.length && V[f] && f > v + 1) f -= f - v > 2 ? 1 : f - v - 1;
+    let b = ''; for (let q = k; q < f; q++) b += q === v ? T[q][0].replace(/[aeiou]/, c => 'áéíóú'['aeiou'.indexOf(c)]) : T[q][0];
+    s += (s && !s.endsWith(' ') ? '-' : '') + b.toUpperCase() + (f < T.length && T[f][0] !== ' ' ? '-' : ''); k = f - 1;
+  }
+  return s.replace(/\*/g, '').replace(/g(?=[eiéí])/g, 'gu').replace(/G(?=[EIÉÍ])/g, 'GU');
 }

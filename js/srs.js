@@ -14,9 +14,9 @@ export function repasar(r, nota, t = Date.now()) {
   S = Math.min(365, S); const dias = nota === 1 ? 0 : Math.max(1, Math.round(S));
   return { ...r, reps: r.reps + 1, lapses: r.lapses + (nota === 1 ? 1 : 0), interval_days: dias, stability_days: +S.toFixed(2), ease_or_difficulty: +lim(e, 1.3, 2.8).toFixed(2), due_at: new Date(dias ? mas(t, dias) : t + 6e5).toISOString(), last_seen_at: new Date(t).toISOString(), last_grade: nota };
 }
-export const vence = (r, t = Date.now()) => !!r && r.reps > 0 && Date.parse(r.due_at) <= finDia(t);
+export const vence = (r, t = Date.now()) => !!r && !r.known && r.reps > 0 && Date.parse(r.due_at) <= finDia(t);
 export const recuerdo = (r, t = Date.now()) => Math.pow(.9, Math.max(0, t - Date.parse(r.last_seen_at)) / DIA / Math.max(.5, r.stability_days));
-export const dominada = r => !!r && r.stability_days >= 21;
+export const dominada = r => !!r && (r.known || r.stability_days >= 21);
 export const plazo = n => n < 1 ? 'en 10 min' : n === 1 ? 'mañana' : n < 60 ? 'en ' + n + ' días' : 'en ' + Math.round(n / 30) + ' meses';
 export function motivo(r, t = Date.now()) {
   if (!r || !r.reps) return 'Nueva';

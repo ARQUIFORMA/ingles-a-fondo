@@ -48,3 +48,12 @@ export function formas(w, cat, irr) {
   }
   return out;
 }
+export function lev(a, b) { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; }
+const nes = s => plano(s).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las|un|una|unos|unas|lo|yo) (?=.)/, '');
+const raizEs = s => s.replace(/(se)$/, '').replace(/(os|as|es|o|a|s)$/, '');
+// Respuesta en español: admite cualquiera de los significados, género, número, artículos y una errata.
+export function valeES(t, es, extra = []) {
+  const x = nes(t); if (!x) return { ok: false }; const L = [...es.split(/[,;/]/), ...extra].map(nes).filter(Boolean), sg = es.split(/[,;/]/)[0].trim();
+  if (L.includes(x)) return { ok: true }; if (x.length > 3 && L.some(o => raizEs(o) === raizEs(x) && raizEs(x).length > 2)) return { ok: true };
+  if (x.length > 4 && L.some(o => lev(o, x) === 1)) return { ok: true, extra: 'Ojo con la ortografía: «' + sg + '».' }; return { ok: false };
+}

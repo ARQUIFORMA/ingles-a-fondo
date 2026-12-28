@@ -5,16 +5,21 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | Archivo | Qué hay |
 |---|---|
 | js/app.js | arranque, rutas `#hash`, barra inferior |
-| js/almacen.js | StorageAdapter `A`, estado `S`, tablas, CSV/JSON. Único que toca localStorage |
-| js/datos.js | carga `data/`, ids de tarjeta (`v: t: i: f: p:`), sesiones, buscador |
+| js/almacen.js | StorageAdapter `A`, estado `S`, tablas, CSV/JSON. Único que toca localStorage. Varios usuarios: clave `ingles.v2.<uid>.<k>`; `yo` va sin prefijo |
+| js/datos.js | carga `data/`, ids de tarjeta (`v: t: i: f: p: j: w:`), sesiones, buscador |
 | js/srs.js | repetición espaciada |
 | js/tiempos.js | 14 tiempos × 3 formas × 6 personas × 28 verbos, EN y ES |
 | js/texto.js | corregir respuestas, plurales, comparativos, -ing/-ed |
 | js/voz.js | voz y micrófono, con alternativa visual |
 | js/ui.js | desplegable, hoja, iconos |
-| js/practica.js | la sesión de tarjetas |
+| js/practica.js | `ejercicio(id,{modo})`, `Tarjeta`, corrección, sesión |
+| js/feed.js | «Para ti»: tira infinita, parejas, historias |
+| js/juegos.js | tarjetas a medida, contrarreloj, historias, calle, pantalla Errores |
+| js/errores.js | clasifica fallos y los agrupa |
+| js/crear.js · corrector.js | escribir y hablar; reglas propias + LanguageTool |
+| js/nivel.js | entrada, usuarios, usuarios de prueba, prueba de nivel |
 | js/pantallas.js · diccionario.js · progreso.js | pantallas |
 | css/app.css | todo el estilo; colores en `:root` |
 
 Datos: `temas.txt` (vocabulario con emoji: `en=es=emoji`), `mas.txt` (correcciones `en=es`), `frases.tsv`, `irregulares.txt`, `pares.txt`. `dic.tsv` se genera con `tools/dic.py`; la última columna `1` marca traducción automática.
-Probar: `python3 -m http.server` (los módulos no cargan con file://). Las imágenes son emoji: no añadas fotos. No subas progreso ni datos personales: el repo es público.
+Probar: `python3 -m http.server` (los módulos no cargan con file://). Otros datos: `prueba.txt` (la 1.ª opción es la correcta), `calle.txt`, `historias.txt`, `datos.txt`. Fotos: `img/<palabra>.webp` (256 px, unos 5 KB), autores en `creditos.tsv`, palabras sin foto en `sinfoto.txt`; si falta, sale el emoji. No subas progreso ni datos personales: el repo es público.

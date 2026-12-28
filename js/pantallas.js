@@ -1,30 +1,28 @@
 // Entrada, inicio y materias.
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar, Sonido, Foto, avisar } from './ui.js';
 import { S, A } from './almacen.js';
 import { D, ids, NIV, PILARES, sesion, aleatoria, vencidas } from './datos.js';
-import { dominada } from './srs.js';
+import { dominada, diaDe } from './srs.js';
+import { errores } from './errores.js';
 import { TIEMPOS, VERBOS, PERSONAS, FORMAS, frase, tiempo } from './tiempos.js';
-import { decir, callar, oir, puedeOir } from './voz.js';
+import { decir, suena, callar, oir, puedeOir } from './voz.js';
 import { Partes } from './practica.js';
 import { difer } from './texto.js';
 export const nivel = () => NIV[S.perfil.current_level_num - 1];
 export const opNiv = todos => [...(todos ? [['', 'Todos']] : []), ...D.niveles.map(n => [n.level_code, n.level_code, n.title_es])];
 const cuenta = l => [l.filter(i => S.rev[i]?.reps).length, l.length];
 
-export function Entrada() {
-  const [n, setN] = useState(S.perfil.display_name || 'Arquiforma'), [l, setL] = useState(nivel());
-  return html`<main class="entrada"><div class="portada" aria-hidden="true"><span>☕</span><span>🏠</span><span>✈️</span><span>🐘</span><span>🎸</span><span>🌧️</span></div>
-    <form onSubmit=${e => { e.preventDefault(); A.savePerfil({ display_name: n.trim() || 'Arquiforma', current_level_num: NIV.indexOf(l) + 1 }); A.entrar(true); ir('inicio'); }}>
-      <h1>Tu inglés</h1><label for="usuario">Usuario</label><input id="usuario" type="text" autocomplete="username" value=${n} onInput=${e => setN(e.target.value)}/>
-      <${Elige} id="nivel" etiqueta="Tu nivel" valor=${l} ops=${opNiv()} cambia=${setL}/><button class="negro">Entrar</button>
-      <p class="gris">Tu perfil vive en este dispositivo, por eso no hace falta contraseña.</p></form></main>`;
-}
+export function hoy() { const h = diaDe(Date.now()), L = S.log.filter(a => diaDe(Date.parse(a.created_at)) === h); return { L, min: Math.round(L.reduce((s, a) => s + Math.min(6e4, a.response_ms) + 5000, 0) / 6e4), bien: L.filter(a => a.correct).length, voz: L.filter(a => /^(habla|di|sombra)$/.test(a.mode)).length, txt: L.filter(a => a.mode === 'texto' && a.correct).length }; }
 export function Inicio() {
-  const due = vencidas(S.rev), n = nivel();
-  const M = [['vocabulario', 'Vocabulario', '🍎', ids.v()], ['tiempos', 'Tiempos verbales', '⏳', ids.t()], ['irregulares', 'Verbos irregulares', '🔀', ids.i()], ['frases', 'Frases y trampas', '💬', ids.f()], ['escucha', 'Escucha y pronunciación', '👂', ids.p()], ['listas', 'Mis listas', '⭐', null]];
-  return html`<header class="hola"><h1>Hola, ${S.perfil.display_name}</h1><p>${due.length ? due.length === 1 ? 'Tienes 1 repaso para hoy.' : `Tienes ${due.length} repasos para hoy.` : 'Sin repasos pendientes. Buen momento para algo nuevo.'}</p>
-      <div class="dos">${due.length > 0 && html`<button class="negro" onClick=${() => practicar(due.slice(0, 20), 'Repaso de hoy')}>Repasar</button>`}<button class=${due.length ? 'blanco' : 'negro'} onClick=${() => practicar(aleatoria(S.rev, n), 'Aleatorio')}>Aleatorio</button></div></header>
-    <h2>Elige materia</h2><div class="mats">${M.map(([h, t, e, l]) => { const c = l && cuenta(l); return html`<button key=${h} class=${'mat m-' + h} onClick=${() => ir(h)}><span aria-hidden="true">${e}</span><b>${t}</b><small>${c ? `${c[0]} de ${c[1]}` : S.listas.length === 1 ? '1 lista' : S.listas.length + ' listas'}</small></button>`; })}</div>`;
+  const due = vencidas(S.rev), n = nivel(), h = hoy(), pend = errores().pend, p = S.perfil;
+  const M = [['vocabulario', 'Vocabulario', '🍎', 'Por tema y nivel'], ['tarjetas', 'Tarjetas a medida', '🎴', 'Tú decides qué ves'], ['tiempos', 'Tiempos verbales', '⏳', 'Presente, pasado, futuro'], ['irregulares', 'Verbos irregulares', '🔀', 'Go, went, gone'], ['escribir', 'Escribir', '✍️', 'Textos corregidos'], ['hablar', 'Hablar', '🎤', 'Pronunciación'], ['calle', 'Inglés de la calle', '🛹', 'Gonna, mate, my bad'], ['reloj', 'Contrarreloj', '⏱️', 'Marca: ' + (p.best_rush || 0)], ['frases', 'Frases y trampas', '🪤', 'Lo que calcamos'], ['escucha', 'Escucha', '👂', 'Eco y sonidos'], ['historias', 'Historias', '📖', 'Con final'], ['listas', 'Mis listas', '⭐', S.listas.length === 1 ? '1 lista' : S.listas.length + ' listas']];
+  const X = [['Aciertos', h.bien, p.daily_goal_min * 2, 'feed'], ['Hablar', h.voz, 3, 'hablar'], ['Escribir', h.txt, 1, 'escribir']];
+  return html`<header class="hola"><div class="tit"><h1>${p.emoji} ${p.display_name}</h1><div class="iconos"><${Sonido}/><button class="redondo" aria-label="Ajustes" onClick=${() => ir('ajustes')}><${Ico} n="rueda"/></button></div></div><p>Nivel ${n}, ${(p.xp || 0).toLocaleString('es')} puntos${p.streak_days > 1 ? `, ${p.streak_days} días seguidos` : ''}</p>
+      <button class="grande" onClick=${() => ir('feed')}><span aria-hidden="true">🔥</span><b>Para ti</b><small>Desliza y aprende sin parar</small></button>
+      <div class="dos">${due.length > 0 && html`<button class="blanco" onClick=${() => practicar(due.slice(0, 20), 'Repaso de hoy')}>Repasar (${due.length})</button>`}<button class="blanco" onClick=${() => practicar(aleatoria(S.rev, n), 'Aleatorio')}>Aleatorio</button></div></header>
+    ${!p.placed && html`<button class="nota ancho prueba-ya" onClick=${() => ir('prueba')}><b>Descubre tu nivel</b><p>Una prueba de 3 minutos para que salga lo que te toca.</p></button>`}
+    <section><h2>Retos de hoy</h2><div class="retos">${X.map(([t, v, de, a]) => html`<button key=${t} onClick=${() => ir(a)}><b>${v >= de ? '✅ ' : ''}${t}</b><${Barra} v=${Math.min(v, de)} de=${de}/><small>${Math.min(v, de)} de ${de}</small></button>`)}</div>${pend.length > 0 && html`<button class="blanco" onClick=${() => ir('errores')}>Tienes ${pend.length} ${pend.length === 1 ? 'error' : 'errores'} por superar</button>`}</section>
+    <h2>Elige materia</h2><div class="mats">${M.map(([a, t, e, d]) => html`<button key=${a} class=${'mat m-' + a} onClick=${() => ir(a)}><span aria-hidden="true">${e}</span><b>${t}</b><small>${d}</small></button>`)}</div>`;
 }
 export function Vocabulario() {
   const [l, setL] = useState(S.pref.nivel || ''), pon = v => { setL(v); A.savePref({ nivel: v }); };
@@ -35,7 +33,7 @@ export function Tema({ id }) {
   const t = D.temas.find(x => x.id === id), [l, setL] = useState(S.pref.nivel || ''), [vuelta, setV] = useState({}); if (!t) return html`<${Cab} t="Tema no encontrado" atras="vocabulario"/>`;
   const x = ids.v(id, l);
   return html`<${Cab} t=${t.n} atras="vocabulario" clase="m-vocabulario"/><div class="fila"><${Elige} id="tn" etiqueta="Nivel" valor=${l} ops=${opNiv(1)} cambia=${setL}/><button class="negro" onClick=${() => practicar(sesion(x, S.rev), t.n)}>Practicar</button></div>
-    ${x.length ? html`<p class="gris">Toca una tarjeta para oírla y ver la traducción.</p><div class="cartas">${x.map(i => { const p = D.pal.get(i.slice(2)), v = vuelta[p.w]; return html`<button key=${i} class=${(v ? 'vuelta ' : '') + (dominada(S.rev[i]) ? 'dom' : '')} onClick=${() => { decir(p.w); setV({ ...vuelta, [p.w]: !v }); }}><span aria-hidden="true">${p.em || p.w[0].toUpperCase()}</span><b lang="en">${p.w}</b><small>${v ? p.es : p.lv}</small></button>`; })}</div>`
+    ${x.length ? html`<p class="gris">Toca una tarjeta para oírla y ver la traducción.</p><div class="cartas">${x.map(i => { const p = D.pal.get(i.slice(2)), v = vuelta[p.w]; return html`<button key=${i} class=${(v ? 'vuelta ' : '') + (dominada(S.rev[i]) ? 'dom' : '')} onClick=${() => { suena(p.w); setV({ ...vuelta, [p.w]: !v }); }}><${Foto} p=${p} mini/><b lang="en">${p.w}</b><small>${v ? p.es : S.rev[i]?.known ? 'La sabes' : p.lv}</small></button>`; })}</div>`
       : html`<p>No hay palabras ${l} en este tema. Elige otro nivel.</p>`}`;
 }
 const GR = [['Presente', 'Presente'], ['Pasado', 'Pasado'], ['Futuro', 'Futuro']];
@@ -77,7 +75,7 @@ export function Escucha() {
   const sombra = async () => {
     setRes(null); const t0 = Date.now(); setSt('Escucha'); await decir(u.en); let q = Math.max(3, Math.ceil((Date.now() - t0) / 1000) + 1); setSt('Repite: ' + q); clearInterval(tm.current);
     tm.current = setInterval(() => { q--; if (q > 0) setSt('Repite: ' + q); else { clearInterval(tm.current); setSt('eval'); } }, 1000);
-    if (puedeOir()) oir(t => { clearInterval(tm.current); setRes({ t, ...difer(u.en, t) }); setSt('eval'); }, () => { });
+    if (puedeOir()) oir(L => { clearInterval(tm.current); setRes(L.map(t => ({ t, ...difer(u.en, t) })).sort((a, b) => b.nota - a.nota)[0]); setSt('eval'); }, () => { });
   };
   const eva = n => { A.logAttempt({ card_id: 'f:' + u.id, mode: 'sombra', correct: n > 1, self_score: n, user_input: res?.t || '', response_ms: 8000 }); setSt(''); setRes(null); if (n > 1) setI((i + 1) % fr.length); };
   return html`<${Cab} t="Escucha y pronunciación" atras="inicio" clase="m-escucha"/>
