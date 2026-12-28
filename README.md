@@ -1,10 +1,16 @@
 # Inglés a fondo
 
-Herramienta personal para aprender inglés desde español con repetición espaciada: escuchar, intentar, comparar y evaluarse.
+App personal para aprender inglés desde el español, de A1 a C2: https://arquiforma.github.io/ingles-a-fondo/
 
-**Abrir:** https://arquiforma.github.io/ingles-a-fondo/
+Vocabulario con tarjetas visuales, 14 tiempos verbales en afirmativa, negativa y pregunta, verbos irregulares, frases y trampas, escucha, diccionario de más de 6.000 palabras y listas propias. Repetición espaciada, sin servidor: el progreso se guarda solo en tu dispositivo (Ajustes, Copia de seguridad).
 
-- `index.html`: toda la aplicación (React sin compilación).
-- `units.csv`: las 30 tarjetas iniciales. Edítalas en Google Sheets e impórtalas desde Ajustes. El mismo `card_id` actualiza una tarjeta; uno nuevo la añade.
+## Llevar los datos a Google Sheets
+1. Ajustes, Tablas para Google Sheets: exporta los CSV.
+2. En Sheets, importa cada CSV en una pestaña (Archivo, Importar).
+3. Para volver, descarga la pestaña como CSV e impórtala en Ajustes.
 
-El progreso y las notas se guardan solo en el navegador. Este repositorio es público: no subas aquí `progress.json`, porque contiene tus notas personales.
+## Créditos
+- Niveles: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS) y Octanove C1/C2 (CC BY-SA 4.0). `data/dic.tsv` se comparte con esa misma licencia.
+- Traducciones automáticas: Open Multilingual Wordnet / Multilingual Central Repository (CC BY 3.0) y Princeton WordNet.
+- Pronunciación: CMU Pronouncing Dictionary.
+- Código de terceros: Preact (MIT) y htm (Apache-2.0).

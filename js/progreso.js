@@ -1,0 +1,48 @@
+// Mapa de dominio, bitácora y ajustes (con importar y exportar).
+import { html, useState, useEffect, useRef, Elige, Seg, Cab, Barra, ir, practicar, avisar } from './ui.js';
+import { S, A, COLS } from './almacen.js';
+import { D, NIV, PILARES, ids, ficha, vencidas } from './datos.js';
+import { dominada, diaDe, mas } from './srs.js';
+import { voces, decir } from './voz.js';
+import { opNiv, nivel } from './pantallas.js';
+export function Progreso() {
+  const [ab, setAb] = useState(''), [pi, setPi] = useState('3'), [tx, setTx] = useState('');
+  const todas = ids.todas().map(ficha), dom = c => dominada(S.rev[c.id]), hoy = diaDe(Date.now()), log = S.log.filter(a => diaDe(Date.parse(a.created_at)) === hoy);
+  const min = Math.round(log.reduce((s, a) => s + Math.min(6e4, a.response_ms) + 5000, 0) / 6e4), due = vencidas(S.rev), p = S.perfil, viva = p.last_active_date === hoy || p.last_active_date === diaDe(mas(Date.now(), -1));
+  const nd = todas.filter(dom).length, vis = todas.filter(c => S.rev[c.id]?.reps).length, fallos = Object.values(S.rev).filter(r => r.reps && (r.lapses >= 2 || r.last_grade === 1) && ficha(r.card_id)).map(r => r.card_id);
+  return html`<${Cab} t="Tu progreso" sub=${vis ? `${vis} tarjetas vistas, ${nd} asentadas` : 'Aquí verás qué se te queda de verdad.'}/>
+    <dl class="cifras"><div><dt>Repasos hoy</dt><dd>${due.length}</dd></div><div><dt>Minutos hoy</dt><dd>${min}<small> de ${p.daily_goal_min}</small></dd></div><div><dt>Días seguidos</dt><dd>${viva ? p.streak_days : 0}</dd></div></dl>
+    ${fallos.length > 0 && html`<button class="negro ancho" onClick=${() => practicar(fallos.slice(0, 15), 'Mis puntos débiles')}>Practicar mis puntos débiles (${fallos.length})</button>`}
+    <section><h2>Ruta por niveles</h2><div class="lista">${D.niveles.map(n => { const c = todas.filter(x => x.lv === n.level_code), v = c.filter(x => S.rev[x.id]?.reps).length, o = ab === n.level_code; return html`<div key=${n.level_code}><button aria-expanded=${o} onClick=${() => setAb(o ? '' : n.level_code)}><b class="niv">${n.level_code}</b><span><b>${n.title_es}</b><${Barra} v=${v} de=${c.length}/></span><small>${v}/${c.length}</small></button>
+      ${o && html`<div class="abierto"><p><b>Escuchar.</b> ${n.listening_goal_es}</p><p><b>Hablar.</b> ${n.speaking_goal_es}</p><p><b>Escribir.</b> ${n.writing_goal_es}</p><p><b>Tropiezo típico.</b> ${n.native_gap_note_es}</p><p class="gris">Vocabulario orientativo: unas ${n.target_vocab_est.toLocaleString('es')} palabras.</p></div>`}</div>`; })}</div></section>
+    <section><h2>Los 7 pilares</h2>${PILARES.slice(1).map((t, i) => { const c = todas.filter(x => x.pilar === i + 1), id = new Set(c.map(x => x.id)), a = S.log.filter(x => id.has(x.card_id)).slice(-20); return html`<div class="pilar" key=${t}><b>${t}</b><small>${a.length ? Math.round(a.filter(x => x.correct).length / a.length * 100) + ' % de aciertos' : 'sin practicar'}</small><${Barra} v=${c.filter(x => S.rev[x.id]?.reps).length} de=${c.length}/></div>`; })}</section>
+    <section><h2>Bitácora</h2><form onSubmit=${e => { e.preventDefault(); if (!tx.trim()) return; A.saveJournal({ level_code: nivel(), strand: pi, reflection_es: tx.trim() }); setTx(''); }}><${Elige} id="bp" etiqueta="Sobre" valor=${pi} ops=${PILARES.slice(1).map((t, i) => [String(i + 1), t])} cambia=${setPi}/><label for="bt">Qué has notado</label><textarea id="bt" rows="3" placeholder="Sigo olvidando la -s con he y she" value=${tx} onInput=${e => setTx(e.target.value)}></textarea><button class="blanco">Anotar</button></form>
+      <div class="lista">${S.dia.map(e => html`<div class="par" key=${e.entry_id}><p>${e.reflection_es}</p><div class="tit"><small>${e.date_iso}, ${PILARES[e.strand]}</small><button class="plano" onClick=${() => A.delJournal(e.entry_id)}>Borrar</button></div></div>`)}</div></section>`;
+}
+const NU = { chunk_en: 'Expresión en inglés', example_en: 'Frase de ejemplo en inglés', example_es: 'Traducción natural', answer_key: 'Palabra del ejemplo que se tapa', trampa: 'Error típico (opcional)' };
+export function Ajustes() {
+  const p = S.perfil, [vs, setVs] = useState(voces()), [copia, setC] = useState(null), [seg, setSeg] = useState(false), arch = useRef(), [u, setU] = useState({}), [nv, setNv] = useState(nivel()), [mal, setMal] = useState('');
+  useEffect(() => { const s = window.speechSynthesis; if (!s?.addEventListener) return; const f = () => setVs(voces()); f(); s.addEventListener('voiceschanged', f); return () => s.removeEventListener('voiceschanged', f); }, []);
+  const baja = (n, d) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d])); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { } if (self !== top) setC({ n, d }); else avisar(n + ' exportado'); };
+  const sube = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const t = await f.text(), r = /^\s*\{/.test(t) ? A.importJSON(t) : A.importCSV(t); avisar(`${r.ok} filas importadas${r.mal ? ', ' + r.mal + ' descartadas por datos incompletos' : ''}`); } catch (x) { avisar('No se pudo leer ' + f.name + '. Usa un archivo exportado desde aquí.'); } };
+  const crea = e => {
+    e.preventDefault(); const id = 'M' + Date.now().toString(36), o = { ...u, unit_id: 'P2', card_id: id, level_code: nv, strand: '2', register: 'neutro', literal_trap_es: u.trampa ? u.trampa + '|' : '' }, r = A.importJSON(JSON.stringify({ Units: [o] }));
+    if (r.ok) { setU({}); setMal(''); avisar('Tarjeta creada en Frases y trampas'); } else setMal('Rellena los cuatro primeros campos. La palabra que se tapa debe aparecer tal cual en la frase de ejemplo.');
+  };
+  return html`<${Cab} t="Ajustes"/><section class="campos"><label for="nombre">Tu nombre</label><input id="nombre" type="text" value=${p.display_name} onChange=${e => e.target.value.trim() && A.savePerfil({ display_name: e.target.value.trim() })}/>
+      <${Elige} id="an" etiqueta="Tu nivel" valor=${nivel()} ops=${opNiv()} cambia=${v => A.savePerfil({ current_level_num: NIV.indexOf(v) + 1 })}/>
+      <${Elige} id="am" etiqueta="Objetivo diario" valor=${p.daily_goal_min} ops=${[5, 10, 15, 20, 30, 45, 60].map(n => [n, n + ' minutos'])} cambia=${v => A.savePerfil({ daily_goal_min: v })}/></section>
+    <section class="campos"><h2>Voz</h2><${Seg} etiqueta="Acento" ops=${[['US', 'Americano'], ['UK', 'Británico']]} valor=${p.primary_accent} cambia=${v => { A.savePerfil({ primary_accent: v }); A.savePref({ voz: '' }); }}/>
+      <${Seg} etiqueta="Velocidad" ops=${[.65, .85, 1, 1.2].map(r => [r, r + 'x'])} valor=${S.pref.ritmo} cambia=${v => A.savePref({ ritmo: v })}/>
+      ${vs.length ? html`<${Elige} id="av" etiqueta="Voz" valor=${S.pref.voz} ops=${[['', 'Automática'], ...vs.map(v => [v.voiceURI, v.name, v.lang])]} cambia=${v => A.savePref({ voz: v })}/>` : html`<p class="gris">Este navegador no ofrece voces en inglés. Verás las palabras a ritmo de habla.</p>`}
+      <button class="blanco" onClick=${() => decir('This is how I will sound in your lessons.')}>Probar voz</button></section>
+    <section class="campos"><h2>Copia de seguridad</h2><p>Todo se guarda solo en este dispositivo. Exporta de vez en cuando.</p><button class="negro" onClick=${() => baja('workspace.json', A.exportJSON())}>Exportar todo</button>
+      <button class="blanco" onClick=${() => arch.current.click()}>Importar JSON o CSV</button><input ref=${arch} id="archivo" type="file" accept=".json,.csv,text/csv,application/json" hidden onChange=${sube}/>
+      <details class="nota"><summary>Tablas para Google Sheets</summary><div class="fichas">${[['units.csv', 'Units'], ['review_state.csv', 'ReviewState'], ['attempt_log.csv', 'AttemptLog'], ['levels_spec.csv', 'LevelsSpec'], ['skill_journal.csv', 'SkillJournal'], ['lists.csv', 'Lists']].map(([n, t]) => html`<button key=${n} onClick=${() => baja(n, A.exportCSV(t))}>${n}</button>`)}</div>
+        <p>Columnas de units.csv:</p><p class="gris">${COLS.Units.join(', ')}</p></details>
+      ${copia && html`<label for="copia">${copia.n}</label><textarea id="copia" readonly rows="5">${copia.d}</textarea><div class="dos"><button class="negro" onClick=${() => navigator.clipboard.writeText(copia.d).then(() => avisar('Copiado'), () => avisar('Selecciona el texto y cópialo a mano'))}>Copiar</button><button class="blanco" onClick=${() => setC(null)}>Cerrar</button></div>`}</section>
+    <section><details class="nota"><summary>Crear una tarjeta propia</summary><form class="campos" onSubmit=${crea}>${Object.entries(NU).map(([k, t]) => html`<label key=${k} for=${'n' + k}>${t}</label><input id=${'n' + k} type="text" value=${u[k] || ''} onInput=${e => setU({ ...u, [k]: e.target.value })}/>`)}<${Elige} id="nn" etiqueta="Nivel" valor=${nv} ops=${opNiv()} cambia=${setNv}/>${mal && html`<p class="fallo" role="alert">${mal}</p>`}<button class="negro">Crear tarjeta</button></form></details></section>
+    <section class="campos"><button class="blanco" onClick=${() => { A.entrar(false); }}>Cerrar sesión</button>
+      ${seg ? html`<p>Se borran repasos, listas, bitácora y tarjetas propias.</p><div class="dos"><button class="rojo" onClick=${() => { A.resetDemo(); setSeg(false); avisar('Progreso borrado'); }}>Borrar mi progreso</button><button class="blanco" onClick=${() => setSeg(false)}>Conservarlo</button></div>` : html`<button class="plano" onClick=${() => setSeg(true)}>Borrar progreso…</button>`}
+      <p class="gris">Niveles: CEFR-J 1.5 y Octanove C1/C2 (CC BY-SA 4.0). Traducciones automáticas: Multilingual Central Repository (CC BY 3.0) y WordNet. Pronunciación: CMUdict.</p></section>`;
+}
