@@ -24,7 +24,7 @@ async function dentro(r, traer) {
   if (!d && traer) { A.usuario(uid, A.vuelca(traer)); } else if (!d && !S.usuarios.includes(uid)) A.usuario(uid, { perfil: { ...A.perfilDe(uid), placed: false } });
   A.ponCuenta({ token: r.token, id: uid, usuario: r.usuario, correo: r.correo, version: r.version }); await A.loadAll(uid); if (d && pend) A.fusiona(d);
   if (S.perfil.display_name !== r.usuario && (nuevo || !S.perfil.display_name)) A.savePerfil({ display_name: r.usuario }); if (S.perfil.profile_id !== uid) A.savePerfil({ profile_id: uid });
-  A.entrar(true); if (nuevo || pend) await sube().catch(() => { }); else { A.ponSucio(false); estado.t = Date.now(); } avisa(); return S.perfil.placed ? 'inicio' : 'prueba';
+  A.entrar(true); if (nuevo || pend) { A.ponSucio(true); sube().catch(() => { }); } else { A.ponSucio(false); estado.t = Date.now(); } avisa(); return S.perfil.placed ? 'inicio' : 'prueba';
 }
 export const registro = async (correo, usuario, c, traer) => dentro(await pide('registro', { correo, usuario, clave: await deriva(c) }), traer);
 export const entra = async (quien, c, traer) => dentro(await pide('entrar', { quien, clave: await deriva(c) }), traer);
