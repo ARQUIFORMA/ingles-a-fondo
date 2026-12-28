@@ -39,6 +39,14 @@ export function oir(listo, error) {
   try { R.start(); } catch (e) { S.sinMicro = true; error('Aquí no hay reconocimiento de voz. Dila en voz alta y compárate tú.'); }
   return () => { try { R.stop(); } catch (e) { } };
 }
+// Varias frases seguidas: escucha hasta que se pulsa parar y une lo reconocido.
+export function oirLargo(listo, error) {
+  callar(); let t = '', mal = ''; const R = new Oido(); R.lang = S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; R.continuous = true; R.interimResults = true;
+  R.onresult = e => { t = [...e.results].map(x => x[0].transcript).join(' '); }; R.onerror = e => { mal = e.error; };
+  R.onend = () => { if (t.trim()) return listo([t]); if (mal === 'aborted') return; if (mal && mal !== 'no-speech') S.sinMicro = true; error(mal && mal !== 'no-speech' ? 'Aquí no hay reconocimiento de voz. Léelo en voz alta y compárate tú.' : 'No se oyó nada. Prueba otra vez.'); };
+  try { R.start(); } catch (e) { S.sinMicro = true; error('Aquí no hay reconocimiento de voz. Léelo en voz alta y compárate tú.'); }
+  return () => { try { R.stop(); } catch (e) { } };
+}
 // Grabarse para compararse con el modelo. Devuelve una función que para y entrega la URL del audio.
 export async function grabar() {
   callar(); const st = await navigator.mediaDevices.getUserMedia({ audio: true }), R = new MediaRecorder(st), tr = []; R.ondataavailable = e => tr.push(e.data); R.start();

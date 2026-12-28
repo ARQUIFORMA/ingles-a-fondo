@@ -6,6 +6,7 @@ import { diaDe, DIA } from './srs.js';
 import { prueba } from './reglas.js';
 import { Historia, nuevas } from './feed.js';
 import { tono } from './voz.js';
+import { aMedias, propuesta } from './leer.js';
 export const nDia = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / DIA);
 const con = (L, ...M) => L.map((id, i) => ({ id, o: { modo: M[i % M.length] } })), nl = l => NIV.indexOf(l), niv = () => S.perfil.current_level_num - 1;
 const mias = n => { const v = baraja(Object.keys(S.rev).filter(i => i[0] === 'v' && S.rev[i].reps && !S.rev[i].known && ficha(i))); return [...v, ...nuevas('').filter(i => !v.includes(i))].slice(0, n); }, cerca = L => { const c = L.filter(i => nl(ficha(i).lv) <= niv() + 1); return sesion(c.length > 5 ? c : L, S.rev, 8); };
@@ -27,10 +28,12 @@ function gana() { if (hechoHoy()) return; const n = (S.pref.retos || 0) + 1; A.s
 export const Hallazgo = ({ d }) => d ? html`<div class="nota hallazgo"><small>${adulto() ? 'Curiosidad nueva para tu colección' : '🎁 ¡Curiosidad nueva!'}</small><p>${d.t}</p><${Voz} t=${d.en} txt=${d.en}/></div>` : null;
 export function Hoy() {
   const [t, e, s, f] = reto(), ok = hechoHoy(), n = S.pref.serie?.n || 0, leido = S.pref.serie?.d === diaDe(Date.now()), ep = D.serie[n], fuera = S.perfil.last_active_date ? nDia() - nDia(Date.parse(S.perfil.last_active_date + 'T12:00')) : 0, man = reto(nDia() + 1), tt = x => typeof x === 'function' ? x() : x;
+  const med = aMedias(), lec = med?.l || propuesta();
   const corto = () => practicar(prueba(5).length > 2 ? prueba(5) : (vencidas(S.rev).length ? vencidas(S.rev) : nuevas('')).slice(0, 5), 'Cinco y ya está');
   return html`${fuera > 3 && html`<button class="nota ancho prueba-ya" onClick=${corto}><b>Qué bien verte</b><p>Lo aprendido sigue aquí. Para volver, cinco preguntas y ya está.</p></button>`}
     <section class="plan"><h2>Hoy, distinto</h2><div class="lista"><button onClick=${() => practicar(f(), tt(t), ok ? undefined : { fin: gana, reto: true })}>${!adulto() && html`<i class="emo" aria-hidden="true">${e}</i>`}<span><b>${tt(t)}</b><small>${ok ? 'Superado. Mañana: ' + (typeof man[0] === 'function' ? 'tema sorpresa' : man[0].toLowerCase()) : s}</small></span>${ok ? html`<small>Hecho</small>` : html`<${Ico} n="sigue"/>`}</button>
-      <button onClick=${() => ir('serie' + (leido || !ep ? '' : '-' + n))}>${!adulto() && html`<i class="emo" aria-hidden="true">🗝️</i>`}<span><b>${leido || !ep ? 'La llave número siete' : `Episodio ${n + 1}: ${ep.t}`}</b><small>${!ep ? 'Serie completa. Vuelve a leerla cuando quieras' : leido ? 'Mañana, el siguiente episodio' : n ? 'La historia sigue' : 'Una serie de misterio, un episodio al día'}</small></span><${Ico} n="sigue"/></button></div></section>`;
+      <button onClick=${() => ir('serie' + (leido || !ep ? '' : '-' + n))}>${!adulto() && html`<i class="emo" aria-hidden="true">🗝️</i>`}<span><b>${leido || !ep ? 'La llave número siete' : `Episodio ${n + 1}: ${ep.t}`}</b><small>${!ep ? 'Serie completa. Vuelve a leerla cuando quieras' : leido ? 'Mañana, el siguiente episodio' : n ? 'La historia sigue' : 'Una serie de misterio, un episodio al día'}</small></span><${Ico} n="sigue"/></button>
+      ${lec && html`<button onClick=${() => ir('leer-' + lec.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">📚</i>`}<span><b>${med ? 'Seguir leyendo' : 'Leer en voz alta'}: ${lec.t}</b><small>${med ? `Vas por la frase ${med.n + 1} de ${lec.f.length}` : lec.tes}</small></span><${Ico} n="sigue"/></button>`}</div></section>`;
 }
 export function Serie({ id }) {
   const n = S.pref.serie?.n || 0, leido = S.pref.serie?.d === diaDe(Date.now()), abre = i => i < n || (i === n && !leido), h = id !== '' && abre(+id) || (id !== '' && +id < n) ? D.serie[id] : null, [fin, setFin] = useState(false);

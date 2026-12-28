@@ -16,10 +16,10 @@ export function avance() {
   return memo = { log: S.log, rev: S.rev, dos, dias, pri, antes, total: dos.size + antes, sem: n => { const b = mas(hoyMs(), -7 * n), a = mas(b, -7); let k = 0; dos.forEach(t => { if (t > a + DIA / 2 && t <= b + DIA / 2) k++; }); return k; } };
 }
 // Escalones de cada hito: [clave, nombre, emoji, valor, escalones, unidad]
-const ESC = { p: [5, 10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000], e: [1, 5, 15, 30, 60, 120, 250], c: [1, 3, 6, 10, 17], t: [1, 5, 10, 25, 50, 100], d: [2, 5, 10, 20, 40, 75, 120, 200, 365], i: [5, 15, 30, 60, 90], r: [1, 3, 7, 14, 25, 40] };
+const ESC = { p: [5, 10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000], e: [1, 5, 15, 30, 60, 120, 250], c: [1, 3, 6, 10, 17], t: [1, 5, 10, 25, 50, 100], d: [2, 5, 10, 20, 40, 75, 120, 200, 365], i: [5, 15, 30, 60, 90], l: [1, 3, 7, 15, 30, 45], r: [1, 3, 7, 14, 25, 40] };
 export function hitos() {
   const a = avance(), dist = p => new Set(S.log.filter(x => x.card_id.startsWith(p) && x.correct).map(x => x.card_id)).size;
-  return [['p', 'Palabras y estructuras aprendidas', '🧠', a.total], ['e', 'Errores superados', '💪', errores().ok.length], ['c', 'Conversaciones distintas', '💬', dist('c:')], ['t', 'Textos escritos', '✍️', S.textos.length], ['d', 'Días practicados', '📅', a.dias.size], ['i', 'Verbos irregulares aprendidos', '🔀', [...a.dos.keys()].filter(k => k[0] === 'i').length], ['r', 'Retos del día', '🎲', S.pref.retos || 0]]
+  return [['p', 'Palabras y estructuras aprendidas', '🧠', a.total], ['e', 'Errores superados', '💪', errores().ok.length], ['c', 'Conversaciones distintas', '💬', dist('c:')], ['l', 'Lecturas terminadas', '📚', dist('b:')], ['t', 'Textos escritos', '✍️', S.textos.length], ['d', 'Días practicados', '📅', a.dias.size], ['i', 'Verbos irregulares aprendidos', '🔀', [...a.dos.keys()].filter(k => k[0] === 'i').length], ['r', 'Retos del día', '🎲', S.pref.retos || 0]]
     .map(([k, t, e, v]) => { const L = ESC[k], n = L.filter(x => x <= v).length; return { k, t, e, v, n, de: L[n - 1] || 0, a: L[n] || L[L.length - 1], fin: n === L.length }; });
 }
 // Hitos alcanzados desde la última vez que se celebraron. La primera vez toma nota sin celebrar.

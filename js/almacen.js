@@ -6,7 +6,8 @@ const NS = 'ingles.v2.', mem = {}, CL = ['perfil', 'rev', 'log', 'dia', 'listas'
 // Cada usuario tiene sus claves; 'yo' es el original y no lleva prefijo.
 const K = (k, u = S.uid) => CL.includes(k) && u !== 'yo' ? u + '.' + k : k;
 const lee = (k, d, u) => { k = K(k, u); try { const v = localStorage.getItem(NS + k); if (v != null) return JSON.parse(v); } catch (e) { } return mem[k] ?? d; };
-const pon = (k, v, u) => { k = K(k, u); mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { if (/log$/.test(k) && v.length > 400) return pon('log', S.log = v.slice(-v.length >> 1), u); S.sinDisco = true; } };
+const VAN = CL.filter(k => k !== 'clave'); let guarda = () => { }; export const alGuardar = f => { guarda = f; };
+const pon = (k, v, u) => { if (VAN.includes(k) && (!u || u === S.uid)) guarda(k); k = K(k, u); mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { if (/log$/.test(k) && v.length > 400) return pon('log', S.log = v.slice(-v.length >> 1), u); S.sinDisco = true; } };
 // Clave de usuario: se guarda su huella (PBKDF2), nunca la clave. Separa perfiles en un aparato compartido; no cifra los datos.
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const huella = async (c, sal) => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(sal), iterations: 150000 }, k, 256)); };
@@ -73,6 +74,18 @@ export const A = {
   perfilDe: u => ({ ...PERFIL, ...lee('perfil', {}, u) }),
   usuario(u, datos) { for (const k in datos) pon(k, datos[k], u); if (!S.usuarios.includes(u)) { S.usuarios = [...S.usuarios, u]; pon('usuarios', S.usuarios); } avisa(); },
   borraUsuario(u) { CL.forEach(k => { delete mem[K(k, u)]; try { localStorage.removeItem(NS + K(k, u)); } catch (e) { } }); S.usuarios = S.usuarios.filter(x => x !== u); pon('usuarios', S.usuarios); avisa(); },
+  // Para la cuenta en línea (nube.js): todo el progreso de un usuario en un objeto, y cómo juntar dos copias.
+  cuenta: () => lee('cuenta', null), ponCuenta(c) { pon('cuenta', c); avisa(); }, sucio: (u = S.uid) => !!lee('sucio', {})[u], ponSucio(si, u = S.uid) { const s = lee('sucio', {}); if (!!s[u] !== !!si) { pon('sucio', { ...s, [u]: !!si }); } },
+  tieneDatos: u => (lee('log', [], u) || []).length > 0,
+  vuelca: (u = S.uid) => Object.fromEntries(VAN.map(k => [k, lee(k, null, u)]).filter(x => x[1] != null)),
+  fusiona(d) {
+    const une = (a, b, k, f) => { const m = new Map((b || []).map(x => [x[k], x])); (a || []).forEach(x => m.set(x[k], x)); const L = [...m.values()]; return f ? L.sort((x, y) => String(x[f]) < String(y[f]) ? -1 : 1) : L; }, rev = { ...d.rev }, cu = r => r.mod || Date.parse(r.last_seen_at) || 0;
+    for (const i in S.rev) if (!rev[i] || cu(S.rev[i]) >= cu(rev[i])) rev[i] = S.rev[i];
+    const p = d.perfil || {}, q = S.perfil, may = (p.xp || 0) > (q.xp || 0) ? { ...q, ...p } : { ...p, ...q }, u = d.pref || {};
+    for (const k of ['xp', 'best_combo', 'best_rush']) may[k] = Math.max(p[k] || 0, q[k] || 0); const lec = { ...u.lec }; for (const i in S.pref.lec) if (!lec[i] || (S.pref.lec[i].t || 0) >= (lec[i].t || 0)) lec[i] = S.pref.lec[i];
+    Object.assign(S, { rev, perfil: may, log: une(S.log, d.log, 'attempt_id', 'created_at').slice(-5000), textos: une(S.textos, d.textos, 'text_id', 'created_at').reverse().slice(0, 200), dia: une(S.dia, d.dia, 'entry_id', 'date_iso').reverse(), listas: une(S.listas, d.listas, 'list_id'), propias: une(S.propias, d.propias, 'id'), pref: { ...u, ...S.pref, lec, retos: Math.max(u.retos || 0, S.pref.retos || 0), serie: (u.serie?.n || 0) > (S.pref.serie?.n || 0) ? u.serie : S.pref.serie } });
+    VAN.forEach(k => pon(k, S[k])); D.une(S.propias); avisa();
+  },
   conClave: u => lee('clave', null, u),
   async ponClave(c, pista = '', u = S.uid) { if (!c) return pon('clave', null, u), avisa(); const sal = hex(crypto.getRandomValues(new Uint8Array(12))); pon('clave', { sal, h: await huella(c, sal), pista }, u); avisa(); },
   async abre(u, c) { const k = lee('clave', null, u); return !k || k.h === await huella(c, k.sal); },
@@ -82,7 +95,7 @@ export const A = {
   saveTexto(t) { S.textos = [t, ...S.textos.filter(x => x.text_id !== t.text_id)].slice(0, 200); pon('textos', S.textos); avisa(); },
   puntos(n, combo) { this.savePerfil({ xp: (S.perfil.xp || 0) + n, best_combo: Math.max(S.perfil.best_combo || 0, combo || 0) }); },
   fixAttempt(id, x) { S.log = S.log.map(a => a.attempt_id === id ? { ...a, ...x } : a); pon('log', S.log); avisa(); },
-  saveReview(r) { S.rev = { ...S.rev, [r.card_id]: r }; pon('rev', S.rev); avisa(); },
+  saveReview(r) { S.rev = { ...S.rev, [r.card_id]: { ...r, mod: Date.now() } }; pon('rev', S.rev); avisa(); },
   logAttempt(a) {
     const id = uid(); S.log = [...S.log, { attempt_id: id, self_score: 0, expected: '', error_type: '', user_input: '', response_ms: 0, created_at: new Date().toISOString(), ...a }].slice(-5000); pon('log', S.log);
     const h = diaDe(Date.now()), p = S.perfil; if (p.last_active_date !== h) this.savePerfil({ last_active_date: h, streak_days: p.last_active_date === diaDe(mas(Date.now(), -1)) ? p.streak_days + 1 : 1 }); else avisa(); return id;

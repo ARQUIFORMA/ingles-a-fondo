@@ -12,7 +12,7 @@ const desde = t => new Set(S.log.filter(a => Date.parse(a.created_at) >= t).map(
 export function arma() {
   const p = S.perfil, niv = p.current_level_num - 1, min = p.daily_goal_min, m = meta(), n = Math.max(3, Math.round(min * .6)), due = vencidas(S.rev);
   const pru = prueba(Math.max(5, Math.min(12, Math.round(min * .6)))), rep = due.filter(i => !pru.some(x => x.id === i)).slice(0, Math.max(5, min - pru.length));
-  const T = META[m][1].split('|').filter(Boolean), pal = [...new Set([...baraja(T.flatMap(t => nuevas(t).filter(i => { const d = nl(ficha(i).lv) - niv; return d <= 0 && d >= -1; }))), ...nuevas('')])].slice(0, n);
+  const T = META[m][1].split('|').filter(Boolean), pal = [...new Set([...nuevas('').filter(i => S.rev[i]?.saved_deep), ...baraja(T.flatMap(t => nuevas(t).filter(i => { const d = nl(ficha(i).lv) - niv; return d <= 0 && d >= -1; }))), ...nuevas('')])].slice(0, n);
   // Regla: la más alta de tu nivel que aún no has visto; si las has visto todas, la que menos dominas.
   const vista = r => ids.r(r.id).reduce((s, i) => s + (S.rev[i]?.stability_days || 0), 0), R = D.reglas.filter(r => nl(r.lv) <= niv).sort((a, b) => !!vista(a) - !!vista(b) || (vista(a) ? vista(a) - vista(b) : nl(b.lv) - nl(a.lv)))[0];
   const ult = c => { for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].card_id === 'c:' + c.id) return i; return -1; };

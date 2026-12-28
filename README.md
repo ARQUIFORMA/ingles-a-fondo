@@ -2,7 +2,7 @@
 
 App personal para aprender inglés desde el español, de A1 a C2: https://arquiforma.github.io/ingles-a-fondo/
 
-Vocabulario con tarjetas visuales, 14 tiempos verbales en afirmativa, negativa y pregunta, verbos irregulares, frases y trampas, escucha, diccionario de más de 6.000 palabras y listas propias. Además: feed «Para ti», tarjetas a medida en las dos direcciones, textos corregidos, pronunciación, inglés de la calle, prueba de nivel, errores ordenados y varios usuarios. Repetición espaciada, sin servidor: el progreso se guarda solo en tu dispositivo (Ajustes, Copia de seguridad).
+Vocabulario con tarjetas visuales, 14 tiempos verbales en afirmativa, negativa y pregunta, verbos irregulares, frases y trampas, escucha, diccionario de más de 6.000 palabras y listas propias. Además: feed «Para ti», tarjetas a medida en las dos direcciones, textos corregidos, 45 lecturas y libros cortos para leer en voz alta con corrección palabra a palabra, inglés de la calle, prueba de nivel, errores ordenados y varios usuarios. Repetición espaciada. El progreso se guarda en tu dispositivo y, si se activan las cuentas, también en una hoja de Google.
 
 ## Compartirla
 Envía https://arquiforma.github.io/ingles-a-fondo/#nuevo: quien lo abra crea su usuario en su propio dispositivo. Los progresos no se mezclan ni se ven entre personas.
@@ -23,13 +23,13 @@ Es una web estática: no necesita compilación, servidor propio ni claves.
 | Alojamiento (hoy GitHub Pages) | servir los archivos | tras la primera visita abre sin conexión con lo ya cargado |
 | LanguageTool, API pública | corregir textos | siguen las reglas propias de `js/corrector.js`. Es software libre: puedes alojarlo y cambiar la URL en ese archivo |
 | MyMemory, API pública | traducir al español lo que escribes, si el navegador no trae traductor propio | se ve la explicación del tiempo verbal y el significado palabra a palabra. Tiene cupo diario gratuito; se puede desactivar |
+| Google Apps Script y Sheets, opcional | cuentas y progreso en varios dispositivos | se sigue con la copia local y se sube al volver |
 | Voz y reconocimiento del navegador | escuchar y hablar | se ven las palabras a ritmo de voz; se puede autoevaluar |
 
-## Añadir una base de datos
-Todo el guardado pasa por `js/almacen.js` (funciones `lee` y `pon`); ninguna pantalla toca el almacenamiento. Plan recomendado: mantener la copia local para que siga funcionando sin conexión y sincronizar por detrás.
-- Tablas, una por entrada de `COLS`, más una columna `user_id`: `ReviewState` (clave `card_id`), `AttemptLog` (`attempt_id`), `SkillJournal` (`entry_id`), `Lists` (`list_id`), `TextLog` (`text_id`), `Units` (`card_id`) y el perfil.
-- Hará falta inicio de sesión real y permisos por usuario en el servidor. El usuario actual es un perfil local; su clave es opcional, solo separa perfiles en un mismo dispositivo y no cifra los datos.
-- Los CSV exportados tienen esas mismas columnas: sirven para la carga inicial.
+## Cuentas y base de datos
+Se activan poniendo en `config.json` la URL del servidor; con `"api": ""` la app funciona sin cuentas. El servidor es un programa de Google Apps Script sobre una hoja de cálculo: [guía paso a paso](google/LEEME.md).
+
+Todo el guardado local pasa por `js/almacen.js` y todo lo que habla con el servidor por `js/nube.js`. Para cambiar a Firebase, Supabase u otro, basta con otro servidor que entienda las mismas acciones (`registro`, `entrar`, `cargar`, `guardar`, `salir`, `cambiar`, `olvido`, `restablecer`, `borrar`) o con reescribir `pide()` en ese archivo.
 
 ## Créditos
 - Niveles: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS) y Octanove C1/C2 (CC BY-SA 4.0). `data/dic.tsv` se comparte con esa misma licencia.

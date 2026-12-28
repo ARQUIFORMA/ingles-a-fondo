@@ -36,7 +36,15 @@ export function Matiz({ en, es, tid, cambia }) {
       : html`<p class=${el === x.T ? 'bien' : 'fallo'} role="status">${el === x.T ? 'Entonces está bien elegido.' : html`Entonces es: <b lang="en">${sel.en}</b>`}</p>${el !== x.T && html`<p class="gris">Guardado en Errores: te lo volveré a preguntar.</p>`}`}</div>`;
 }
 // Frase en la que se puede tocar cada palabra para ver qué significa.
+// Palabra del diccionario que hay detrás de una forma: moved, cities, better, slowly…
+const RARAS = { better: 'good', best: 'good', worse: 'bad', worst: 'bad', children: 'child', men: 'man', women: 'woman', people: 'people', found: 'find', lay: 'lie', feet: 'foot', teeth: 'tooth', had: 'have', did: 'do', am: 'be', is: 'be', are: 'be', was: 'be', were: 'be', been: 'be', has: 'have', "i'm": 'I', me: 'I', an: 'a', shelves: 'shelf', lives: 'life', knives: 'knife' };
+export function busca(x) {
+  mapas(); const k = x.replace(/[’]/g, "'").replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '').toLowerCase(), q = k.replace(/'(s|ll|ve|re|d|m)$/, ''), c = [RARAS[k], k, G[k], Pa[k], Pt[k], Es[k], q, RARAS[q], Es[q], k.replace(/ies$/, 'y'), k.replace(/s$/, ''), k.replace(/es$/, ''), k.replace(/i(er|est|ly)$/, 'y'), k.replace(/(er|est|ly)$/, ''), k.replace(/(r|st)$/, ''), k.replace(/(.)\1(er|est)$/, '$1'), k.replace(/ly$/, 'le'), k[0]?.toUpperCase() + k.slice(1)];
+  const b = c.map(z => z && D.pal.get(z)).find(o => o?.es), g = D.glosa[k], us = k.replace(/is(e|ed|es|ing)$/, 'iz$1').replace(/our/, 'or').replace(/ll(ed|ing)$/, 'l$1');
+  if (g) return /'/.test(k) || !b ? { k, es: g } : { k, b: b.w, es: g }; if (b) return { k, b: b.w, es: b.es, auto: b.auto };
+  if (us !== k) return { ...busca(us), k }; return { k, es: /^[^\w]*[A-Z]/.test(x) ? 'Nombre propio' : '' };
+}
 export function Tocable({ t }) {
-  const [w, setW] = useState(null); mapas(); const busca = x => { const k = x.replace(/[^\w'-]/g, '').toLowerCase(), b = [k, G[k], Pa[k], Pt[k], Es[k], k.replace(/s$/, '')].map(z => z && D.pal.get(z)).find(o => o?.es); return b ? { k, b: b.w, es: b.es } : { k, es: '' }; };
+  const [w, setW] = useState(null);
   return html`<p lang="en" class="tocable">${t.split(/(\s+)/).map((x, i) => /\w/.test(x) ? html`<button key=${i} type="button" aria-pressed=${w?.i === i} onClick=${() => setW(w?.i === i ? null : { i, ...busca(x) })}>${x}</button>` : x)}</p>${w && html`<p role="status"><b lang="en">${w.k}</b>${w.b && w.b !== w.k ? html` (de <span lang="en">${w.b}</span>)` : ''}: ${w.es || 'no está en el diccionario'}</p>`}`;
 }
