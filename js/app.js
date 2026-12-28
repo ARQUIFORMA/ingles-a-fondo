@@ -32,4 +32,4 @@ function App() {
 }
 cargar().then(() => A.loadAll()).then(() => { if (!A.sembrado()) siembra(); const a = document.getElementById('app'); a.textContent = ''; render(html`<${App}/>`, a); })
   .catch(() => { document.getElementById('app').innerHTML = '<p class="carga">No se pudo cargar el contenido. Revisa la conexión y <a href="">vuelve a intentarlo</a>.</p>'; });
-if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && isSecureContext && self === top) navigator.serviceWorker.register('sw.js');
