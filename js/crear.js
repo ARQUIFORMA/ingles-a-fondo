@@ -10,7 +10,7 @@ import { Matiz, Tocable } from './matiz.js';
 import { reglaDe } from './reglas.js';
 import { compara } from './oido.js';
 import { Partes, Pronuncia, Fonema, Habla } from './practica.js';
-import { decir, grabar, puedeGrabar, puedeOir, tono } from './voz.js';
+import { decir, grabar, puedeGrabar, tono } from './voz.js';
 const TEMAS = { A1: ['Preséntate: nombre, edad, trabajo.', 'Describe tu casa.', '¿Qué haces un día normal?', 'Tu comida favorita.', 'Describe a tu mejor amigo o amiga.'], A2: ['¿Qué hiciste el fin de semana?', 'Tus planes para el próximo viaje.', 'Escribe a un hotel para reservar.', 'Compara tu ciudad con otra.', 'Cuenta un día que salió mal.'], B1: ['Una decisión que cambió tu vida.', 'Reclama por un pedido que llegó roto.', '¿Vivir en el campo o en la ciudad?', 'Cuenta una película sin decir el título.', 'Si te tocara la lotería…'], B2: ['Convence a tu jefe de teletrabajar.', '¿Las redes sociales nos unen o nos aíslan?', 'Explica un proyecto a un cliente que duda.', 'Rechaza una invitación sin quedar mal.'], C1: ['Critica con tacto el trabajo de un compañero.', 'Defiende una idea en la que no crees.', 'Una columna de opinión sobre tu barrio.'], C2: ['Una reseña demoledora pero educadísima.', 'Describe un silencio incómodo.', 'Escribe con ironía sobre el progreso.'] };
 // Corrige un texto, lo guarda y manda los fallos a Errores.
 export async function revisa(t, tm, lv, quita) {
@@ -50,7 +50,7 @@ export function Hablar() {
   return html`<${Cab} t="Hablar" atras="inicio" clase="m-hablar"/><${Seg} etiqueta="Qué practicar" ops=${[['palabras', 'Palabras'], ['frases', 'Frases'], ['calle', 'Calle'], ['traba', 'Difícil']]} valor=${q} cambia=${otra}/>
     <div class="sombra"><p class="en" lang="en"><b>${x.en}</b></p><${Fonema} w=${x.en}/><p>${x.es}</p><${Voz} t=${x.en} txt="Escuchar"/></div>
     ${r && html`<div role="status"><h2 class=${r.nota >= .75 ? 'bien' : 'fallo'}>${r.nota >= .95 ? 'Se te entiende perfecto' : r.nota >= .75 ? 'Se te entiende bien' : 'Aún no se entiende todo'}</h2><p>El teléfono ha oído: <b lang="en">${r.t}</b></p></div>${r.nota < 1 && html`<${Partes} p=${r.partes}/>`}${mal.map(p => html`<${Pronuncia} key=${p.w} w=${p.w.replace(/[^\w'-]/g, '')} oyo=${p.oyo}/>`)}`}
-    <div class="campos">${puedeOir() ? html`<${Habla} key=${x.en + !!r} listo=${oido} txt=${r ? 'Repetir' : 'Hablar'}/>` : html`<p class="aviso">Este navegador no reconoce la voz. Grábate y compárate con el modelo.</p>`}
+    <div class="campos"><${Habla} key=${x.en + !!r} listo=${oido} txt=${r ? 'Repetir' : 'Hablar'}/>
       ${puedeGrabar() && html`<button class="blanco" onClick=${graba}>${g ? 'Parar y escuchar' : 'Grabarme y comparar'}</button>`}${url && html`<div class="dos"><${Voz} t=${x.en} txt="Modelo"/><button class="voz" onClick=${() => new Audio(url).play()}><${Ico} n="voz"/>Yo</button></div>`}<button class="blanco" onClick=${() => otra()}>Otra</button></div>
     <p class="gris">Mide si se te entiende, no tu acento. La grabación no sale de aquí; el reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p>`;
 }

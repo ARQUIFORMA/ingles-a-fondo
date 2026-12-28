@@ -42,10 +42,17 @@ export function sube() {
   };
   subiendo = va().finally(() => { subiendo = null; avisa(); }); avisa(); return subiendo;
 }
+// Reportes de errores: primero a la cola de este dispositivo y de ahí a la hoja. Un servidor sin actualizar responde «accion»: se quedan en cola.
+let vaciando = null; export const enCola = () => A.reportes().length;
+export const reporta = async x => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); A.ponReportes([...A.reportes(), { ...x, id, uid: cuenta()?.id || '', fecha: new Date().toISOString() }]); if (vaciando) await vaciando; await envia(); return !A.reportes().some(r => r.id === id); };
+export function envia() {
+  const c = cuenta(); if (!api || !c || vaciando) return vaciando || Promise.resolve();
+  return vaciando = (async () => { for (const r of A.reportes().filter(r => !r.uid || r.uid === c.id)) { try { await pide('reporte', { ...r, token: c.token }); } catch (e) { return; } A.ponReportes(A.reportes().filter(x => x.id !== r.id)); } })().finally(() => { vaciando = null; });
+}
 function caduca() { A.ponCuenta(null); A.entrar(false); estado.mal = 'sesion'; }
 // Al abrir: trae lo hecho en otro dispositivo. Si aquí hay algo sin subir, se juntan los dos.
 export async function sincroniza() {
-  const c = cuenta(); if (!c || !api || c.id !== S.uid) return; if (A.sucio()) return sube().catch(() => { });
+  const c = cuenta(); if (!c || !api || c.id !== S.uid) return; envia(); if (A.sucio()) return sube().catch(() => { });
   try { const r = await pide('cargar', { token: c.token, version: c.version }), d = await abre(r.datos); if (cuenta()?.id !== c.id) return; if (d) { if (A.sucio()) A.fusiona(d); else { A.usuario(c.id, d); await A.loadAll(c.id); A.ponSucio(false); } } A.ponCuenta({ ...cuenta(), version: r.version }); estado.t = Date.now(); estado.mal = ''; if (A.sucio()) return sube().catch(() => { }); }
   catch (e) { if (e.cod === 'sesion') caduca(); else estado.mal = e.cod || 'interno'; } avisa();
 }

@@ -7,11 +7,12 @@
 5. **Implementar > Nueva implementación**, rueda dentada, **Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario** (no «cualquier usuario con cuenta de Google»). Pulsa **Implementar**.
 6. Copia la **URL de la aplicación web**, que acaba en `/exec`, y ponla en `config.json`: `{ "api": "https://script.google.com/macros/s/…/exec" }`. Al subir ese cambio, la app empieza a pedir cuenta.
 
-Si cambias el código: **Implementar > Gestionar implementaciones**, lápiz, Versión: **Nueva versión**. Así la URL no cambia.
+Para actualizar `Codigo.gs`: pégalo entero otra vez, guarda y ve a **Implementar > Gestionar implementaciones**, lápiz, Versión: **Nueva versión**. Así la URL no cambia.
 
 ## Qué guarda
 - **Usuarios**: usuario, correo, contraseña transformada de forma irreversible, último guardado, nivel, puntos, días y palabras aprendidas. Puedes mirarla; no edites las demás columnas.
 - **Datos**: el progreso de cada persona, comprimido. No lo toques.
+- **Reportes**: errores que cuentan los usuarios desde la app. Escribe «Hecho» en `estado` cuando los resuelvas.
 - **Sesiones**: dispositivos conectados. Borrar una fila cierra esa sesión.
 
 ## Límites

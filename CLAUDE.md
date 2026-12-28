@@ -20,6 +20,8 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | js/avance.js | aprendidas por fecha (`avance()`), hitos, pantalla de evolución, invitar |
 | js/sorpresa.js | reto del día (8 formatos en rotación), serie por episodios, colección de curiosidades |
 | js/leer.js · oido.js | lector en voz alta y biblioteca · comparar lo oído con el modelo (`compara`), consejos por fallo, enlaces |
+| js/micro.js | botón de hablar: estados, explicación de cada fallo, dictado con el teclado |
+| js/reporte.js | reportar errores → pestaña Reportes; en cola si no se puede enviar |
 | js/nube.js · cuenta.js | cuentas y sincronización (`config.json` → `google/Codigo.gs`) · sus pantallas. Sin URL la app va en local. `sucio` = falta subir |
 | js/feed.js | «Para ti»: tira infinita, parejas, historias |
 | js/juegos.js | tarjetas a medida, contrarreloj, historias, calle, pantalla Errores |
@@ -33,3 +35,5 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 Datos: `temas.txt` (vocabulario con emoji: `en=es=emoji`), `mas.txt` (correcciones `en=es`), `frases.tsv`, `irregulares.txt` (`base|pasado|participio|es|es pasado|es participio`), `pares.txt`. `dic.tsv` se genera con `tools/dic.py`; la última columna `1` marca traducción automática.
 Probar: `python3 -m http.server` (los módulos no cargan con file://). Otros datos: `charlas.txt` (`<` la otra persona, `>` tu turno: qué decir | modelos | pista | ideas clave), `reglas.txt` (`#id|nivel|tipo|título|regla|ejemplo|regex`; ejercicios `[hueco]` o `mal>bien`), `elige.txt` (elegir tiempo; añade solo al final, el id es la posición), `prueba.txt` (la 1.ª opción es la correcta), `calle.txt`, `historias.txt`, `serie.txt` (mismo formato), `datos.txt` (curiosidades; añade al final). Fotos: `img/<palabra>.webp` (256 px, unos 5 KB), autores en `creditos.tsv`, palabras sin foto en `sinfoto.txt`; si falta, sale el emoji. No subas progreso ni datos personales: el repo es público.
 `lecturas.txt`: 1ª línea glosario `%palabra=es;…`; `#id|nivel|tema|título|título es|emoji|origen`; `##Capítulo=es` (libros); una frase `en=es` por línea, sin otro `=` y de 17 palabras como mucho. Si cambias `google/Codigo.gs`, el usuario tiene que volver a pegarlo y publicar versión nueva.
+Claro/oscuro: `tema()` en index.html pone `data-theme`; se elige con `A.ponTema`. Prueba siempre los dos modos en los dos aspectos.
+**Al publicar cualquier cambio sube `V` en `js/version.js`** (fecha.n): es lo que hace salir el botón «Actualizar» a todos.

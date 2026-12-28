@@ -4,8 +4,10 @@ import { S, A, adulto, emo } from './almacen.js';
 import { D, NIV, aprox } from './datos.js';
 import { nivel, opNiv } from './pantallas.js';
 import { busca } from './matiz.js';
+import { BotonReporte } from './reporte.js';
+import { Micro } from './micro.js';
 import { compara, consejo, dicha, enlaces, debil, sonido } from './oido.js';
-import { decir, callar, oir, oirLargo, puedeOir, puedeGrabar, grabar, tono } from './voz.js';
+import { decir, callar, hayOido, puedeGrabar, grabar, tono } from './voz.js';
 export const TEM = { dia: 'Día a día', trabajo: 'Trabajo', obra: 'Obra y casas', viajes: 'Viajes', huespedes: 'Huéspedes', comida: 'Comida', salud: 'Salud', social: 'Gente', ideas: 'Ideas y ciencia' };
 const est = id => S.pref.lec?.[id] || { n: 0, mal: [] }, pon = (id, x) => A.savePref({ lec: { ...S.pref.lec, [id]: { ...est(id), ...x, t: Date.now() } }, leyendo: id }), pc = x => Math.round(x * 100) + ' %';
 export const aMedias = () => { const l = D.lecturas.find(x => x.id === S.pref.leyendo), e = l && est(l.id); return l && e.n > 0 && e.n < l.f.length ? { l, n: e.n } : null; };
@@ -23,11 +25,11 @@ export function Leer({ id }) {
 }
 // Una palabra que no se ha entendido: cómo suena, consejo y repetición suelta.
 function Suelta({ w, oyo }) {
-  const k = w.replace(/^[^\w]+|[^\w]+$/g, ''), i = sonido(k), [r, setR] = useState(null), [on, setOn] = useState(false), para = useRef(); useEffect(() => () => para.current?.(), []);
-  const di = () => { if (on) return para.current(); setR(null); setOn(true); para.current = oir(L => { setOn(false); const ok = dicha(k, L); setR(ok ? { ok } : { t: L[0] }); tono(ok ? 1 : 0); }, m => { setOn(false); setR({ m }); }); };
+  const k = w.replace(/^[^\w]+|[^\w]+$/g, ''), i = sonido(k), [r, setR] = useState(null);
+  const di = L => { const ok = dicha(k, L); setR(ok ? { ok } : { t: L[0] }); tono(ok ? 1 : 0); };
   return html`<div class=${'nota suelta' + (r?.ok ? ' ya' : '')}><p><b lang="en">${k}</b>${i && html` <span>${aprox(i)}</span> <span class="gris">/${i}/</span>`}</p>${oyo && html`<p class="gris">Ha sonado como «<span lang="en">${oyo}</span>».</p>`}<p>${consejo(k, oyo)}</p>
-    <div class="botones"><${Voz} t=${k} txt="Oír"/><button class="voz" onClick=${() => decir(k, .55)}>Despacio</button>${puedeOir() && html`<button class=${'voz' + (on ? ' on' : '')} onClick=${di}><${Ico} n="mic"/>${on ? 'Parar' : 'Repetir'}</button>`}</div>
-    ${r && html`<p role="status" class=${r.ok ? 'bien' : r.m ? 'gris' : 'fallo'}>${r.ok ? 'Ahora sí se entiende.' : r.m || html`Aún no: se ha oído «<span lang="en">${r.t}</span>».`}</p>`}</div>`;
+    <div class="botones"><${Voz} t=${k} txt="Oír"/><button class="voz" onClick=${() => decir(k, .55)}>Despacio</button>${hayOido && html`<${Micro} listo=${di} txt="Repetir" fin="Parar" mini solo/>`}</div>
+    ${r && html`<p role="status" class=${r.ok ? 'bien' : 'fallo'}>${r.ok ? 'Ahora sí se entiende.' : html`Aún no: se ha oído «<span lang="en">${r.t}</span>».`}</p>`}</div>`;
 }
 // Significado de una palabra tocada y guardarla para estudiarla.
 function Significado({ w, f, l, cierra }) {
@@ -41,18 +43,17 @@ function Significado({ w, f, l, cierra }) {
     <div class="botones"><${Voz} t=${k} txt="Oír"/>${g ? html`<b class="bien">Guardada</b>` : html`<button class="negro" onClick=${guarda}>No la sé: guardar</button>`}${id && !g && html`<button class="blanco" onClick=${() => { A.marca(id, { known: true }); avisar('Anotado: ya la sabes'); cierra(); }}>Ya la sé</button>`}</div></div>`;
 }
 function Lector({ l }) {
-  const N = l.f.length, ini = est(l.id), [i, setI] = useState(ini.n >= N ? 0 : ini.n), [r, setR] = useState(null), [ant, setAnt] = useState(null), [on, setOn] = useState(false), [m, setM] = useState(''), [w, setW] = useState(null), [fin, setFin] = useState(false), [ay, setAy] = useState(false), [g, setG] = useState(null), [url, setUrl] = useState(''), para = useRef(), arriba = useRef(), notas = useRef([]);
-  const largo = !!S.pref.corrido, dos = S.pref.dos !== false, cap = l.caps.filter(c => c.i <= i).pop(), tope = Math.min(N, l.caps.find(c => c.i > i)?.i ?? N), F = l.f.slice(i, largo ? Math.min(tope, i + 3) : i + 1), en = F.map(x => x[0]).join(' '), es = F.map(x => x[1]).join(' '), oye = puedeOir();
-  useEffect(() => () => { para.current?.(); callar(); }, []); useEffect(() => () => { url && URL.revokeObjectURL(url); }, [url]);
-  const limpia = () => { para.current?.(); setOn(false); setR(null); setAnt(null); setM(''); setW(null); setUrl(''); };
+  const N = l.f.length, ini = est(l.id), [i, setI] = useState(ini.n >= N ? 0 : ini.n), [r, setR] = useState(null), [ant, setAnt] = useState(null), [w, setW] = useState(null), [fin, setFin] = useState(false), [ay, setAy] = useState(false), [g, setG] = useState(null), [url, setUrl] = useState(''), arriba = useRef(), notas = useRef([]);
+  const largo = !!S.pref.corrido, dos = S.pref.dos !== false, cap = l.caps.filter(c => c.i <= i).pop(), tope = Math.min(N, l.caps.find(c => c.i > i)?.i ?? N), F = l.f.slice(i, largo ? Math.min(tope, i + 3) : i + 1), en = F.map(x => x[0]).join(' '), es = F.map(x => x[1]).join(' '), oye = hayOido;
+  useEffect(() => () => { callar(); }, []); useEffect(() => () => { url && URL.revokeObjectURL(url); }, [url]);
+  const limpia = () => { setR(null); setAnt(null); setW(null); setUrl(''); };
   const va = n => { callar(); limpia(); if (n >= N) { pon(l.id, { n: N, fin: true }); if (!ini.fin && !fin) { A.logAttempt({ card_id: 'b:' + l.id, mode: 'lectura', correct: true, self_score: 3, response_ms: 5000 }); A.puntos(30); } tono(2); setFin(true); } else { setI(n); pon(l.id, { n }); } arriba.current?.closest('.pagina')?.scrollTo(0, 0); };
   const oido = L => {
-    setOn(false); setM(''); const x = compara(en, L); if (r) setAnt(r.nota); setR(x); setW(null); tono(x.nota >= .8 ? 1 : 0); if (!r && x.nota >= .8) A.puntos(10); notas.current = [...notas.current.filter(q => q[0] !== i), [i, x.nota]];
+    const x = compara(en, L); if (r) setAnt(r.nota); setR(x); setW(null); tono(x.nota >= .8 ? 1 : 0); if (!r && x.nota >= .8) A.puntos(10); notas.current = [...notas.current.filter(q => q[0] !== i), [i, x.nota]];
     // Cada frase cuenta por separado: la que no se entiende vuelve en Errores hasta que salga dos veces.
     let p = 0; F.forEach(([e], k) => { const n = e.split(/\s+/).length, W = x.W.slice(p, p + n), no = W.filter(q => q.ok).length / n; p += n; const ok = no >= .8; A.logAttempt({ card_id: `l:${l.id}.${i + k}`, mode: 'habla', correct: ok, self_score: ok ? 3 : 1, user_input: ok ? '' : F.length > 1 ? W.filter(q => q.ok).map(q => q.w).join(' ') : x.t, expected: ok ? '' : e, error_type: ok ? '' : 'pron', response_ms: 1500 + n * 400 }); });
     const mal = x.W.filter(q => !q.ok).map(q => busca(q.w).b).filter(Boolean); if (mal.length) pon(l.id, { mal: [...new Set([...mal, ...est(l.id).mal || []])].slice(0, 20) });
   };
-  const lee = () => { if (on) return para.current(); setM('Te escucho…'); setOn(true); para.current = (largo ? oirLargo : oir)(oido, x => { setOn(false); setM(x); }); };
   const graba = async () => { try { if (g) { setUrl(await g()); setG(null); } else { const f = await grabar(); setG(() => f); } } catch (e) { avisar('No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador.'); } };
   if (fin) {
     const med = notas.current.length ? notas.current.reduce((s, x) => s + x[1], 0) / notas.current.length : null, mal = (est(l.id).mal || []).filter(x => D.pal.get(x)), gu = D.lecturas.filter(x => x.tema === l.tema && x.id !== l.id && !est(x.id).fin).sort((a, b) => Math.abs(NIV.indexOf(a.lv) - NIV.indexOf(l.lv)) - Math.abs(NIV.indexOf(b.lv) - NIV.indexOf(l.lv)))[0];
@@ -68,10 +69,11 @@ function Lector({ l }) {
     ${w != null && html`<${Significado} w=${pals[w].w} f=${fw} l=${l} cierra=${() => setW(null)}/>`}
     <div class="botones"><button class="voz" onClick=${() => decir(en)}><${Ico} n="voz"/>Escuchar</button><button class="voz" onClick=${() => decir(en, .6)}>Despacio</button><button class="voz" aria-pressed=${ay} onClick=${() => setAy(!ay)}>Cómo suena</button></div>
     ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras de abajo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>${mal.map(x => html`<${Suelta} key=${i + x.w} w=${x.w} oyo=${x.oyo}/>`)}`}
-    <div class="campos">${oye ? html`<button class=${'negro micro' + (on ? ' on' : '')} onClick=${lee}><${Ico} n="mic"/>${on ? 'He terminado' : r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'}</button>` : html`<p class="aviso">Este navegador no reconoce la voz. Escucha, lee en voz alta y grábate para comparar.</p>`}${m && html`<p role="status" class="gris">${m}</p>`}
+    <div class="campos"><${Micro} key=${i + '-' + largo} listo=${oido} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/>
       ${puedeGrabar() && (!oye || r) && html`<button class="blanco" onClick=${graba}>${g ? 'Parar y escuchar' : 'Grabarme y comparar'}</button>`}${url && html`<div class="dos"><${Voz} t=${en} txt="Modelo"/><button class="voz" onClick=${() => new Audio(url).play()}><${Ico} n="voz"/>Yo</button></div>`}
       <div class="dos"><button class="blanco" disabled=${!i} onClick=${() => va(Math.max(0, i - (largo ? 3 : 1)))}>Anterior</button><button class=${r?.nota >= .8 || !oye ? 'negro' : 'blanco'} onClick=${() => va(i + F.length)}>${i + F.length >= N ? 'Terminar' : 'Siguiente'}</button></div></div>
     <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Ver el español" sub="Si lo quitas, sale después de leer" on=${dos} cambia=${v => A.savePref({ dos: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
+    <${BotonReporte} que=${`Lectura ${l.id}, frase ${i + 1}. ${r ? 'Oído: ' + r.t : ''}`}/>
     <p class="gris">Toca una palabra para ver qué significa y guardarla. Mide si se te entiende, no tu acento. El reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p>`;
 }
 const suenaPal = w => S.pref.sonido && decir(w.replace(/[^\w'-]/g, ''), undefined, true);

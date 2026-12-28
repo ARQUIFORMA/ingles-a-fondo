@@ -10,6 +10,8 @@ import { clasifica, TIPOS } from './errores.js';
 import { explica } from './reglas.js';
 import { traduce } from './traduce.js';
 import { compara, consejo } from './oido.js';
+import { BotonReporte } from './reporte.js';
+import { Micro } from './micro.js';
 import { nuevosHitos, Logrados } from './avance.js';
 import { Hallazgo } from './sorpresa.js';
 const azar = a => a[Math.random() * a.length | 0], palabras = s => s.split(/\s+/), un = s => s.split(',')[0];
@@ -100,12 +102,7 @@ function Escribe({ e, listo }) {
     <button class="negro">Comprobar</button>
     <div class="dos">${e.o.pista !== false && html`<button type="button" class="plano" disabled=${pista} onClick=${() => setP(true)}>${op ? 'Ver opciones' : 'Pista'}</button>`}<button type="button" class="plano" onClick=${() => listo('', true)}>No la sé</button></div></form>`;
 }
-export function Habla({ listo, txt = 'Hablar', solo }) {
-  const [m, setM] = useState(''), [on, setOn] = useState(false), para = useRef();
-  useEffect(() => () => para.current?.(), []);
-  const graba = () => { if (on) return para.current(); setOn(true); setM('Te escucho…'); para.current = oir(t => { setOn(false); setM(''); listo(t); }, x => { setOn(false); setM(x); }); };
-  return html`${puedeOir() && html`<button class=${'negro micro' + (on ? ' on' : '')} onClick=${graba}><${Ico} n="mic"/>${on ? 'Parar' : txt}</button>`}${m && html`<p role="status" class="gris">${m}</p>`}${!solo && html`<button class=${puedeOir() ? 'plano' : 'negro'} onClick=${() => listo(null)}>Ya la he dicho</button>`}`;
-}
+export const Habla = ({ listo, txt, solo }) => html`<${Micro} listo=${listo} txt=${txt} solo=${solo}/>${!solo && html`<button class="plano" onClick=${() => listo(null)}>Ya la he dicho</button>`}`;
 export const Regla = ({ r }) => html`<div class="nota regla"><b>${r.t}</b><p>${r.p}</p><p lang="en"><b>${r.ej}</b></p><p>${r.ejes}</p></div>`;
 // Las opciones que había, en los dos idiomas: lo que creías decir y lo que se dice.
 const Tabla = ({ L }) => html`<div class="nota tabla"><b>Qué significa cada opción</b>${L.map(([en, es, ok]) => html`<p key=${en} class=${ok ? 'si' : ''}><b lang="en">${en}</b><span>${es}</span></p>`)}</div>`;
@@ -171,7 +168,8 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
         ${porque?.p && html`<div class="nota"><b>${porque.t || 'Por qué'}</b><p>${porque.p}</p>${porque.x && html`<p lang="en"><b>${porque.x}</b></p>`}${porque.xes && html`<p>${porque.xes}</p>`}</div>`}${porque?.ej?.length > 0 && refuerza && html`<button class="blanco ancho" onClick=${() => { callar(); refuerza(e, res, porque.ej); }}>Fijarlo ahora con ${porque.ej.length} ejercicios</button>`}
         ${feed && html`<div class="sigue">${res.ok === null ? html`<div class="dos"><button class="negro" onClick=${() => nota(1)}>Me ha costado</button><button class="negro" onClick=${() => nota(3)}>Me ha salido</button></div>` : html`<button class="negro ancho" onClick=${siguiente}>Siguiente</button>`}</div>`}
         <${Diseccion} e=${e}/>
-        ${!feed && html`<details class="nota"><summary>${e.r.personal_note ? 'Tu nota' : 'Añadir nota'}</summary><textarea id="nota" aria-label="Nota personal" rows="3" onChange=${x => { e.r = { ...e.r, personal_note: x.target.value }; A.marca(e.id, { personal_note: x.target.value }); }}>${e.r.personal_note}</textarea></details>`}`}</div>
+        ${!feed && html`<details class="nota"><summary>${e.r.personal_note ? 'Tu nota' : 'Añadir nota'}</summary><textarea id="nota" aria-label="Nota personal" rows="3" onChange=${x => { e.r = { ...e.r, personal_note: x.target.value }; A.marca(e.id, { personal_note: x.target.value }); }}>${e.r.personal_note}</textarea></details>`}
+        <${BotonReporte} que=${`Tarjeta ${e.id}, modo ${e.modo}. Correcta: ${e.en || ''}. Respuesta: ${res.t || ''}`}/>`}</div>
     ${res && !feed && html`<div class="notas"><p>¿Cómo te ha salido?</p><div>${['Otra vez', 'Difícil', 'Bien', 'Dominado'].map((n, i) => { const tope = i === 3 && res.mc; return html`<button key=${n} class=${sug === i + 1 ? 'sug' : ''} disabled=${tope} onClick=${() => nota(i + 1)}>${n}<small>${tope ? 'escríbela antes' : plazo(repasar(e.r, i + 1).interval_days)}</small></button>`; })}</div></div>`}</div>`;
 }
 const azarFijo = e => e.bravo ||= adulto() ? 'Correcto' : azar(['¡Eso es!', '¡Clavado!', '¡Bien!', '¡Perfecto!', '¡Así se hace!']);

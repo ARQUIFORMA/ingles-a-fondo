@@ -7,6 +7,9 @@
 <meta name="claude:search" content="A personal app for learning English from Spanish, A1 to C2. Pick a subject or go random: picture vocabulary cards by topic and level, every present, past and future tense, irregular verbs, real phrases, listening, and a searchable dictionary for building your own word lists. Sober look for adults by default, with an optional playful one for children. Also: flashcards, spaced repetition, verb trainer.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inglés">
+<meta name="theme-color" content="#ffffff">
+<script>// Claro u oscuro antes de pintar nada: lo elegido en este dispositivo o, si no, lo del sistema.
+function tema(){var v='',q=matchMedia('(prefers-color-scheme:dark)');try{v=JSON.parse(localStorage.getItem('ingles.v2.tema'))||''}catch(e){}var o=v?v==='dark':q.matches;document.documentElement.dataset.theme=o?'dark':'light';document.querySelector('meta[name=theme-color]').content=o?'#10181e':'#ffffff';if(!tema.q){tema.q=q;q.addEventListener&&q.addEventListener('change',tema)}}tema()</script>
 <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/adulto.css">
 </head>
 <body><div id="app"><p class="carga">Preparando tus tarjetas…</p></div><script type="module" src="js/app.js"></script></body>

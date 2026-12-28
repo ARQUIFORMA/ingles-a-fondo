@@ -7,7 +7,8 @@ var MAX_USUARIOS = 100, MAX_DATOS = 3000000, TROZO = 45000, DIAS_SESION = 180;
 var HOJAS = {
   Usuarios: ['id', 'usuario', 'correo', 'sal', 'huella', 'alta', 'ultimo_guardado', 'nivel', 'puntos', 'dias_practicados', 'aprendidas', 'version'],
   Datos: ['id', 'partes', 'parte_1'],
-  Sesiones: ['huella', 'id', 'caduca']
+  Sesiones: ['huella', 'id', 'caduca'],
+  Reportes: ['fecha', 'usuario', 'tipo', 'texto', 'pantalla', 'detalle', 'dispositivo', 'estado', 'ref']
 };
 
 function doGet() { return salida({ ok: true, servicio: 'ingles-a-fondo' }); }
@@ -94,6 +95,13 @@ var ACCIONES = {
   restablecer: function (d) {
     var u = usuarioPor(d.quien); if (!u) falla('codigo'); cuenta('r:' + u.v[0], 6, 900); var c = CacheService.getScriptCache(), h = c.get('cod:' + u.v[0]);
     if (!h || h !== huella(String(d.codigo || ''), u.v[0])) falla('codigo'); pon_clave(u, d.nueva); c.removeAll(['cod:' + u.v[0], 'f:' + u.v[0], 'r:' + u.v[0]]); cierraSesiones(u.v[0]); var r = cuerpo(u, true); r.token = sesion(u.v[0]); return r;
+  },
+  // Errores que cuentan los usuarios. La columna «estado» es para ti: escribe ahí «Hecho» cuando lo resuelvas.
+  reporte: function (d) {
+    var u = quien(d); cuenta('rep:' + u.v[0], 20, 3600); var ref = String(d.id || '').slice(0, 30), L = filas('Reportes');
+    if (ref && L.some(function (f) { return f.v[8] === ref; })) return { ok: true }; if (L.length >= 2000) falla('lleno'); if (!String(d.texto || '').trim()) falla('vacio');
+    var t = function (x, n) { x = String(x || '').slice(0, n); return /^[=+\-@]/.test(x) ? ' ' + x : x; }; // que la hoja no lo lea como fórmula
+    anade('Reportes', [new Date().toISOString(), u.v[1], t(d.tipo, 20), t(d.texto, 1000), t(d.pantalla, 80), t(d.detalle, 1000), t(d.dispositivo, 300), 'Pendiente', ref]); return { ok: true };
   },
   borrar: function (d) {
     var u = quien(d), id = u.v[0]; comprueba(u, d.clave); cierraSesiones(id); var f = filas('Datos').filter(function (x) { return x.v[0] === id; })[0]; if (f) hoja('Datos').deleteRow(f.fila); hoja('Usuarios').deleteRow(u.fila); return { ok: true };

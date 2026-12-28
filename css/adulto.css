@@ -1,6 +1,6 @@
 /* Aspecto para adultos (por defecto). app.css queda como aspecto infantil. Todo lo inglés va en serif, como en un diccionario. */
 .adulto{--bg:#fff;--ink:#17212b;--soft:#55616d;--line:#d9dfe4;--fill:#f0f3f5;--btn:#124559;--onbtn:#fff;--ok:#1c6b48;--mal:#b3292e;--sol:#d5e4e9;--tin:#17212b;--sup:#f0f3f5;--serif:ui-serif,"New York",Charter,Georgia,"Times New Roman",serif}
-@media(prefers-color-scheme:dark){:root.adulto.adulto{color-scheme:dark;--bg:#10181e;--ink:#e7ecf0;--soft:#a5b1bb;--line:#2d3943;--fill:#1b262e;--btn:#93c5d4;--onbtn:#0c1a20;--ok:#7fcfa6;--mal:#f39a9a;--sol:#23434f;--tin:#e7ecf0;--sup:#1b262e}}
+:root[data-theme=dark].adulto{color-scheme:dark;--bg:#10181e;--ink:#e7ecf0;--soft:#a5b1bb;--line:#2d3943;--fill:#1b262e;--btn:#93c5d4;--onbtn:#0c1a20;--ok:#7fcfa6;--mal:#f39a9a;--sol:#23434f;--tin:#e7ecf0;--sup:#1b262e}
 .adulto{--rojo:var(--sup);--mar:var(--sup);--menta:var(--sup);--uva:var(--sup);--rosa:var(--sup)}
 .adulto body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
 .adulto [lang=en]:not(small){font-family:var(--serif)}.adulto [lang=es]{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

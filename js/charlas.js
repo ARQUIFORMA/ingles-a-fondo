@@ -8,7 +8,7 @@ import { revisa } from './crear.js';
 import { Habla } from './practica.js';
 import { faltan, igual, limpio } from './texto.js';
 import { prepara } from './traduce.js';
-import { suena, callar, puedeOir, tono } from './voz.js';
+import { suena, callar, hayOido, tono } from './voz.js';
 const frase = t => { t = t.trim(); t = t[0].toUpperCase() + t.slice(1); return /[.!?]$/.test(t) ? t : t + '.'; };
 const PERDON = [['Sorry, I didn\'t quite get that. Could you say it again?', 'Perdona, no lo he entendido bien. ¿Me lo repites?'], ['Sorry, what do you mean exactly?', 'Perdona, ¿qué quieres decir exactamente?']];
 export function Charlas({ id }) {
@@ -56,7 +56,7 @@ function Charla({ c, repetir }) {
     ${fin ? html`<div class="turno"><button class="negro ancho" onClick=${acaba}>Ver cómo ha ido</button></div>` : html`<div class="turno"><p class="gris">Te toca (${i + 1} de ${c.yo.length})</p><p><b>${q.es}</b></p>
       ${mal && html`<p class="fallo" role="status">${mal.oido ? 'He oído lo de abajo. ' : ''}Falta: ${mal.f.join(', ')}.</p>`}${ay === 1 && html`<p class="pista" lang="en">${q.pista}</p>`}${ay > 1 && html`<div class="modelo"><p><small>Puedes decir</small><b lang="en">${q.m[0]}</b></p><${Voz} t=${q.m[0]}/></div>`}
       <form onSubmit=${e => { e.preventDefault(); di(t); }}><input id="ct" class="resp" type="text" lang="en" aria-label="Tu respuesta en inglés" placeholder="Tu respuesta en inglés" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck=${false} enterkeyhint="send" value=${t} onInput=${e => setT(e.target.value)}/><button class="negro">Enviar</button></form>
-      ${puedeOir() && html`<div class="oral"><${Habla} key=${i + '-' + (mal?.n || 0)} listo=${oido} solo/></div>`}
+      ${hayOido && html`<div class="oral"><${Habla} key=${i + '-' + (mal?.n || 0)} listo=${oido} solo/></div>`}
       <button class="plano" onClick=${() => ay < 2 ? setAy(ay + 1) : avanza(mal?.t || '', mal?.voz, false, M)}>${ay === 0 ? 'Pista' : ay === 1 ? 'Ver una respuesta' : 'Seguir sin contestar'}</button></div>`}`;
 }
 const corr = (z, E) => E.filter(e => e.o >= z.a && e.o < z.a + z.s.length + 1).reverse().reduce((s, e) => s.slice(0, e.o - z.a) + e.b + s.slice(e.o - z.a + e.l), z.s);

@@ -30,22 +30,31 @@ export function decir(texto, ritmo, sinTexto) {
   });
 }
 const Oido = window.SpeechRecognition || window.webkitSpeechRecognition;
-export const puedeOir = () => !!Oido && !S.sinMicro;
-export function oir(listo, error) {
-  callar(); let hecho = false; const R = new Oido(); R.lang = S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; R.maxAlternatives = 5;
-  R.onresult = e => { hecho = true; listo([...e.results[0]].map(x => x.transcript)); };
-  R.onerror = e => { hecho = true; if (e.error === 'aborted') return; if (e.error !== 'no-speech') S.sinMicro = true; error(e.error === 'no-speech' ? 'No se oyó nada. Prueba otra vez.' : 'Aquí no hay reconocimiento de voz. Dila en voz alta y compárate tú.'); };
-  R.onend = () => { if (!hecho) error('No se oyó nada. Prueba otra vez.'); };
-  try { R.start(); } catch (e) { S.sinMicro = true; error('Aquí no hay reconocimiento de voz. Dila en voz alta y compárate tú.'); }
-  return () => { try { R.stop(); } catch (e) { } };
-}
-// Varias frases seguidas: escucha hasta que se pulsa parar y une lo reconocido.
-export function oirLargo(listo, error) {
-  callar(); let t = '', mal = ''; const R = new Oido(); R.lang = S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; R.continuous = true; R.interimResults = true;
-  R.onresult = e => { t = [...e.results].map(x => x[0].transcript).join(' '); }; R.onerror = e => { mal = e.error; };
-  R.onend = () => { if (t.trim()) return listo([t]); if (mal === 'aborted') return; if (mal && mal !== 'no-speech') S.sinMicro = true; error(mal && mal !== 'no-speech' ? 'Aquí no hay reconocimiento de voz. Léelo en voz alta y compárate tú.' : 'No se oyó nada. Prueba otra vez.'); };
-  try { R.start(); } catch (e) { S.sinMicro = true; error('Aquí no hay reconocimiento de voz. Léelo en voz alta y compárate tú.'); }
-  return () => { try { R.stop(); } catch (e) { } };
+export const hayOido = !!Oido, esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), enPantalla = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+// Para elegir ejercicios: si el micrófono ha fallado del todo en esta sesión, no se proponen de hablar. El botón sigue ahí para reintentar.
+export const puedeOir = () => hayOido && !S.sinMicro;
+// listo(alternativas) o error(código). Devuelve la función que termina; con true, cancela sin avisar.
+// En iPhone el resultado final o el aviso de fin a veces no llegan: se guarda lo parcial y hay relojes de seguridad.
+export function oir(listo, error, { largo, oyendo } = {}) {
+  callar(); try { ctx?.state === 'running' && ctx.suspend(); } catch (e) { }
+  let R, L = [], mal = '', fin = false, pide = false, n = 0, calla, tope; const limpia = () => { clearTimeout(calla); clearTimeout(tope); };
+  const acaba = () => { if (fin) return; fin = true; limpia(); try { R.abort(); } catch (e) { } if (L[0]?.trim()) { S.sinMicro = false; return listo(L); } if (/not-allowed|language/.test(mal)) S.sinMicro = true; error(mal === 'aborted' ? 'mudo' : mal || 'no-speech'); };
+  const para = () => { pide = true; clearTimeout(tope); tope = setTimeout(acaba, 1500); try { R.stop(); } catch (e) { acaba(); } };
+  const arranca = () => {
+    const yo = R = new Oido(); mal = ''; R.lang = S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; R.maxAlternatives = 5; R.interimResults = true; R.continuous = !!largo; let vivo = false;
+    const oye = () => { if (fin || yo !== R || vivo) return; vivo = true; clearTimeout(tope); tope = setTimeout(para, largo ? 9e4 : 15e3); oyendo?.(''); };
+    R.onstart = R.onaudiostart = oye;
+    R.onresult = e => {
+      if (fin || yo !== R) return; oye(); const T = [...e.results], p = []; // Android repite en cada trozo lo anterior: se queda el más largo
+      T.forEach(x => { const t = x[0].transcript.trim(), u = p.at(-1); if (!t) return; if (u && t.toLowerCase().startsWith(u.toLowerCase())) p[p.length - 1] = t; else p.push(t); });
+      const t = p.join(' '); L = T.length === 1 ? [...T[0]].map(x => x.transcript) : [t]; oyendo?.(t); clearTimeout(calla); if (!largo) { if (T.at(-1).isFinal) return acaba(); calla = setTimeout(para, 1800); }
+    };
+    R.onerror = e => { if (fin || yo !== R) return; mal = e.error || 'mudo'; clearTimeout(tope); tope = setTimeout(termina, 400); }; R.onend = () => { if (!fin && yo === R) termina(); };
+    try { R.start(); } catch (e) { mal = 'mudo'; setTimeout(termina); } tope = setTimeout(() => { mal = 'mudo'; acaba(); }, 25e3); // incluye el rato de aceptar permisos
+  };
+  // Si el audio estaba ocupado (acababa de sonar una voz), se intenta una segunda vez.
+  const termina = () => { if (fin) return; limpia(); if (!L.length && !pide && !n && /aborted|audio-capture|mudo/.test(mal)) { n++; R = null; tope = setTimeout(arranca, 350); return; } acaba(); };
+  arranca(); return cancela => { if (cancela) { fin = true; limpia(); try { R?.abort(); } catch (e) { } } else para(); };
 }
 // Grabarse para compararse con el modelo. Devuelve una función que para y entrega la URL del audio.
 export async function grabar() {

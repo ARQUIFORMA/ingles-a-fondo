@@ -75,6 +75,8 @@ export const A = {
   usuario(u, datos) { for (const k in datos) pon(k, datos[k], u); if (!S.usuarios.includes(u)) { S.usuarios = [...S.usuarios, u]; pon('usuarios', S.usuarios); } avisa(); },
   borraUsuario(u) { CL.forEach(k => { delete mem[K(k, u)]; try { localStorage.removeItem(NS + K(k, u)); } catch (e) { } }); S.usuarios = S.usuarios.filter(x => x !== u); pon('usuarios', S.usuarios); avisa(); },
   // Para la cuenta en línea (nube.js): todo el progreso de un usuario en un objeto, y cómo juntar dos copias.
+  // Claro u oscuro: es del dispositivo, no de la cuenta. '' = como el sistema. Lo aplica `tema()` en index.html.
+  tema: () => lee('tema', ''), ponTema(v) { pon('tema', v); window.tema?.(); avisa(); }, reportes: () => lee('reportes', []), ponReportes(L) { pon('reportes', L.slice(-30)); },
   cuenta: () => lee('cuenta', null), ponCuenta(c) { pon('cuenta', c); avisa(); }, sucio: (u = S.uid) => !!lee('sucio', {})[u], ponSucio(si, u = S.uid) { const s = lee('sucio', {}); if (!!s[u] !== !!si) { pon('sucio', { ...s, [u]: !!si }); } },
   tieneDatos: u => (lee('log', [], u) || []).length > 0,
   vuelca: (u = S.uid) => Object.fromEntries(VAN.map(k => [k, lee(k, null, u)]).filter(x => x[1] != null)),
