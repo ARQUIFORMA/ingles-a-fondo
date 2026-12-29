@@ -40,3 +40,8 @@ export function Foto({ p, clase = 'img', mini }) { // foto ligera; si no hay o n
   return p.em && !adulto() ? html`<span class=${clase} aria-hidden="true">${p.em}</span>` : mini ? html`<span class=${clase} aria-hidden="true">${p.w[0].toUpperCase()}</span>` : null;
 }
 export const Avatar = ({ p }) => adulto() ? html`<i class="inicial" aria-hidden="true">${(p.display_name || 'A')[0].toUpperCase()}</i>` : html`<i aria-hidden="true">${p.emoji}</i>`;
+
+// Traducción que se abre solo si se quiere.
+export const Trad = ({ children, t = 'Ver traducción', abierta, cambia }) => html`<details class="trad" open=${abierta} onToggle=${e => cambia?.(e.target.open)}><summary>${t}</summary>${children}</details>`;
+// Practicar una sola palabra hasta fijarla, y volver a donde se estaba.
+let _de = ''; export const dominar = id => { const h = location.hash.slice(1); if (!/^(dominar|practica)/.test(h)) _de = h; ir('dominar-' + encodeURIComponent(id)); }; export const volver = () => ir(_de || 'fijar');

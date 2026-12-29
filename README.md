@@ -35,6 +35,7 @@ Todo el guardado local pasa por `js/almacen.js` y todo lo que habla con el servi
 - Niveles: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS) y Octanove C1/C2 (CC BY-SA 4.0). `data/dic.tsv` se comparte con esa misma licencia.
 - Traducciones automáticas: Open Multilingual Wordnet / Multilingual Central Repository (CC BY 3.0) y Princeton WordNet.
 - Pronunciación: CMU Pronouncing Dictionary.
+- Tu voz: se graba al hablar para compararte, se borra al seguir y solo se guarda, en el dispositivo, si lo pides.
 - Corrección de textos: [LanguageTool](https://languagetool.org) (el texto se envía a su API solo al pulsar Corregir; se puede desactivar) más reglas propias.
 - Fotos: Open Images, licencia CC BY 2.0, recortadas; autores en `data/creditos.tsv`.
 - Código de terceros: Preact (MIT) y htm (Apache-2.0).

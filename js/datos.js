@@ -16,12 +16,12 @@ const NS = [['Supervivencia guiada', 1000, 'saludar|pedir|deletrear', 'Entender 
 ['Cerca de nativo', 16000, 'subtexto|humor|reformular al instante', 'Escuchar sin esfuerzo, incluso con ruido.', 'Calibrar cortesía, dureza e ironía.', 'Escribir con el tono exacto.', 'Forzar jerga fuera de lugar. «Nativo» aquí significa C2 funcional, no borrar tu acento.']];
 export const D = {
   niveles: NIV.map((c, i) => Object.fromEntries('level_code,level_num,title_es,target_vocab_est,core_competencies_pipe,listening_goal_es,speaking_goal_es,writing_goal_es,native_gap_note_es'.split(',').map((k, j) => [k, [c, i + 1, ...NS[i]][j]]))),
-  elige: [], charlas: [], reglas: [], temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], calle: [], historias: [], serie: [], lecturas: [], glosa: {}, datos: [], prueba: [], base: [], frases: [],
+  elige: [], charlas: [], reglas: [], temas: [], pal: new Map(), irr: {}, irrL: [], pares: [], calle: [], historias: [], serie: [], lecturas: [], glosa: {}, pistas: {}, ipa: {}, datos: [], prueba: [], base: [], frases: [],
   une(propias) { const m = new Map(D.base.map(u => [u.id, u])); propias.forEach(u => m.set(u.id, u)); D.frases = [...m.values()].sort((a, b) => NIV.indexOf(a.level) - NIV.indexOf(b.level)); }
 };
 const F = 'id,level,pilar,reg,chunk,en,es,trap,nota,link,opts,answer,formal,colo'.split(',');
 export async function cargar() {
-  const [te, di, ir, pa, fr, ca, hi, da, pr, sf, ch, rg, el, se, le] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt', 'charlas.txt', 'reglas.txt', 'elige.txt', 'serie.txt', 'lecturas.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
+  const [te, di, ir, pa, fr, ca, hi, da, pr, sf, ch, rg, el, se, le, ip] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt', 'charlas.txt', 'reglas.txt', 'elige.txt', 'serie.txt', 'lecturas.txt', 'ipa.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
   let t; for (const l of te.split('\n')) {
     if (l[0] === '#') { const [id, n, e] = l.slice(1).split('|'); D.temas.push(t = { id, n, e, w: [] }); }
     else for (const x of l.split(';')) { const [w, es, em] = x.split('='); if (!D.pal.has(w)) { D.pal.set(w, { w, es, em: em || '', tema: t.id }); t.w.push(w); } }
@@ -33,6 +33,7 @@ export async function cargar() {
   D.datos = da.split('\n').map(l => { const [e, t, en] = l.split('|'); return { e, t, en }; });
   // Conversaciones: «<» habla la otra persona, «>» te toca: qué decir | modelos | pista | ideas clave.
   for (const l of ch.split('\n')) {
+    if (l[0] === '%') { D.pistas = Object.fromEntries(l.slice(1).split(';').map(x => x.split('='))); continue; }
     if (l[0] === '#') { const [id, lv, t, me, sit, em] = l.slice(1).split('|'); D.charlas.push({ id, lv, t, me: me.split(','), sit, em, el: [], yo: [] }); continue; }
     const c = D.charlas.at(-1); if (l[0] === '<') c.el.push(l.slice(2).split(' = ')); else { const [es, m, pista, k] = l.slice(2).split(' | '); c.yo.push({ es, m: m.split(' / '), pista, k: k.split(';').map(x => { const [n, a] = x.split(':'); return [n, a.split(',')]; }) }); }
   }
@@ -45,6 +46,7 @@ export async function cargar() {
   }
   // Lecturas: primera línea, glosario «%palabra=es;…» (manda sobre el diccionario). «#id|nivel|tema|título|título en español|emoji|nota», «##capítulo=es» y una frase por línea.
   for (const l of le.split('\n')) { if (l[0] === '%') D.glosa = Object.fromEntries(l.slice(1).split(';').map(x => x.split('='))); else if (l.startsWith('##')) { const [t, es] = l.slice(2).split('='); D.lecturas.at(-1).caps.push({ t, es, i: D.lecturas.at(-1).f.length }); } else if (l[0] === '#') { const [id, lv, tema, t, tes, e, nota] = l.slice(1).split('|'); D.lecturas.push({ id, lv, tema, t, tes, e, nota, caps: [], f: [] }); } else D.lecturas.at(-1).f.push(l.split('=')); }
+  D.ipa = Object.fromEntries(ip.split('\n').map(l => l.split('='))); // formas que no son entrada del diccionario
   D.prueba = pr.split('\n').map(l => { const [lv, q, ...ops] = l.split('|'); return { lv, q, ops }; });
   for (const o of D.pal.values()) { o.k = o.w.toLowerCase(); o.ke = plano(o.es || ''); }
   ir.split('\n').forEach((l, n) => l.replace('*', '').split(';').forEach(x => { const [b, pas, par, es, esPas, esPar] = x.split('|'); D.irr[b] = { b, pas, par, es, esPas, esPar, extra: n > 0 }; if (!n) D.irrL.push(b); }));
@@ -116,3 +118,6 @@ export function aprox(ipa) {
   }
   return s.replace(/\*/g, '').replace(/g(?=[eiéí])/g, 'gu').replace(/G(?=[EIÉÍ])/g, 'GU');
 }
+
+// Frases reales con esa palabra, cortas primero: [en, es]. Para verla y completarla en contexto.
+export function frasesCon(w) { const h = new RegExp("(^|[^A-Za-z'-])(" + w.replace(/[^\w ]/g, '.') + ")(?![A-Za-z'-])", 'i'), L = []; for (const u of D.frases) L.push([u.en, u.es]); for (const l of D.lecturas) L.push(...l.f); for (const c of D.charlas) L.push(...c.el); return L.filter(x => x[1] && h.test(x[0])).sort((a, b) => a[0].length - b[0].length).slice(0, 6).map(([en, es]) => ({ en, es, h: h.exec(en) })); }

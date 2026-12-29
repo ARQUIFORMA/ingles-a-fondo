@@ -1,13 +1,15 @@
 // Leer en voz alta: biblioteca por tema y nivel, corrección palabra a palabra y vocabulario desde el texto.
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar, Trad } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, NIV, aprox } from './datos.js';
 import { nivel, opNiv } from './pantallas.js';
 import { busca } from './matiz.js';
 import { BotonReporte } from './reporte.js';
+import { MiVoz } from './graba.js';
+import { PorPartes, Una } from './frase.js';
 import { Micro } from './micro.js';
 import { compara, consejo, dicha, enlaces, debil, sonido } from './oido.js';
-import { decir, callar, hayOido, puedeGrabar, grabar, tono } from './voz.js';
+import { decir, callar, hayOido, tono } from './voz.js';
 export const TEM = { dia: 'Día a día', trabajo: 'Trabajo', obra: 'Obra y casas', viajes: 'Viajes', huespedes: 'Huéspedes', comida: 'Comida', salud: 'Salud', social: 'Gente', ideas: 'Ideas y ciencia' };
 const est = id => S.pref.lec?.[id] || { n: 0, mal: [] }, pon = (id, x) => A.savePref({ lec: { ...S.pref.lec, [id]: { ...est(id), ...x, t: Date.now() } }, leyendo: id }), pc = x => Math.round(x * 100) + ' %';
 export const aMedias = () => { const l = D.lecturas.find(x => x.id === S.pref.leyendo), e = l && est(l.id); return l && e.n > 0 && e.n < l.f.length ? { l, n: e.n } : null; };
@@ -23,14 +25,6 @@ export function Leer({ id }) {
     ${T.length ? html`<section><h2>Textos cortos</h2><div class="lista">${T.map(x => html`<${Fila} key=${x.id} l=${x}/>`)}</div></section>` : html`<p>No hay textos con ese tema y nivel. <button class="plano" onClick=${() => cam({ lv: '', tema: c.tema })}>Ver todos los niveles</button></p>`}
     <section><h2>Libros cortos</h2>${B.length ? html`<div class="lista">${B.map(x => html`<${Fila} key=${x.id} l=${x}/>`)}</div>` : html`<p>No hay libros de ${c.lv}. <button class="plano" onClick=${() => cam({ lv: '' })}>Ver todos los niveles</button></p>`}</section>`;
 }
-// Una palabra que no se ha entendido: cómo suena, consejo y repetición suelta.
-function Suelta({ w, oyo }) {
-  const k = w.replace(/^[^\w]+|[^\w]+$/g, ''), i = sonido(k), [r, setR] = useState(null);
-  const di = L => { const ok = dicha(k, L); setR(ok ? { ok } : { t: L[0] }); tono(ok ? 1 : 0); };
-  return html`<div class=${'nota suelta' + (r?.ok ? ' ya' : '')}><p><b lang="en">${k}</b>${i && html` <span>${aprox(i)}</span> <span class="gris">/${i}/</span>`}</p>${oyo && html`<p class="gris">Ha sonado como «<span lang="en">${oyo}</span>».</p>`}<p>${consejo(k, oyo)}</p>
-    <div class="botones"><${Voz} t=${k} txt="Oír"/><button class="voz" onClick=${() => decir(k, .55)}>Despacio</button>${hayOido && html`<${Micro} listo=${di} txt="Repetir" fin="Parar" mini solo/>`}</div>
-    ${r && html`<p role="status" class=${r.ok ? 'bien' : 'fallo'}>${r.ok ? 'Ahora sí se entiende.' : html`Aún no: se ha oído «<span lang="en">${r.t}</span>».`}</p>`}</div>`;
-}
 // Significado de una palabra tocada y guardarla para estudiarla.
 function Significado({ w, f, l, cierra }) {
   const b = busca(w), id = b.b && 'v:' + b.b, r = id && S.rev[id], propia = !id && S.propias.find(u => u.chunk.toLowerCase() === b.k), g = r?.saved_deep || propia, k = w.replace(/^[^\w]+|[^\w]+$/g, '');
@@ -43,10 +37,10 @@ function Significado({ w, f, l, cierra }) {
     <div class="botones"><${Voz} t=${k} txt="Oír"/>${g ? html`<b class="bien">Guardada</b>` : html`<button class="negro" onClick=${guarda}>No la sé: guardar</button>`}${id && !g && html`<button class="blanco" onClick=${() => { A.marca(id, { known: true }); avisar('Anotado: ya la sabes'); cierra(); }}>Ya la sé</button>`}</div></div>`;
 }
 function Lector({ l }) {
-  const N = l.f.length, ini = est(l.id), [i, setI] = useState(ini.n >= N ? 0 : ini.n), [r, setR] = useState(null), [ant, setAnt] = useState(null), [w, setW] = useState(null), [fin, setFin] = useState(false), [ay, setAy] = useState(false), [g, setG] = useState(null), [url, setUrl] = useState(''), arriba = useRef(), notas = useRef([]);
+  const N = l.f.length, ini = est(l.id), [i, setI] = useState(ini.n >= N ? 0 : ini.n), [r, setR] = useState(null), [ant, setAnt] = useState(null), [w, setW] = useState(null), [fin, setFin] = useState(false), [ay, setAy] = useState(false), arriba = useRef(), notas = useRef([]);
   const largo = !!S.pref.corrido, dos = S.pref.dos !== false, cap = l.caps.filter(c => c.i <= i).pop(), tope = Math.min(N, l.caps.find(c => c.i > i)?.i ?? N), F = l.f.slice(i, largo ? Math.min(tope, i + 3) : i + 1), en = F.map(x => x[0]).join(' '), es = F.map(x => x[1]).join(' '), oye = hayOido;
-  useEffect(() => () => { callar(); }, []); useEffect(() => () => { url && URL.revokeObjectURL(url); }, [url]);
-  const limpia = () => { setR(null); setAnt(null); setW(null); setUrl(''); };
+  useEffect(() => () => { callar(); }, []);
+  const limpia = () => { setR(null); setAnt(null); setW(null); };
   const va = n => { callar(); limpia(); if (n >= N) { pon(l.id, { n: N, fin: true }); if (!ini.fin && !fin) { A.logAttempt({ card_id: 'b:' + l.id, mode: 'lectura', correct: true, self_score: 3, response_ms: 5000 }); A.puntos(30); } tono(2); setFin(true); } else { setI(n); pon(l.id, { n }); } arriba.current?.closest('.pagina')?.scrollTo(0, 0); };
   const oido = L => {
     const x = compara(en, L); if (r) setAnt(r.nota); setR(x); setW(null); tono(x.nota >= .8 ? 1 : 0); if (!r && x.nota >= .8) A.puntos(10); notas.current = [...notas.current.filter(q => q[0] !== i), [i, x.nota]];
@@ -54,7 +48,6 @@ function Lector({ l }) {
     let p = 0; F.forEach(([e], k) => { const n = e.split(/\s+/).length, W = x.W.slice(p, p + n), no = W.filter(q => q.ok).length / n; p += n; const ok = no >= .8; A.logAttempt({ card_id: `l:${l.id}.${i + k}`, mode: 'habla', correct: ok, self_score: ok ? 3 : 1, user_input: ok ? '' : F.length > 1 ? W.filter(q => q.ok).map(q => q.w).join(' ') : x.t, expected: ok ? '' : e, error_type: ok ? '' : 'pron', response_ms: 1500 + n * 400 }); });
     const mal = x.W.filter(q => !q.ok).map(q => busca(q.w).b).filter(Boolean); if (mal.length) pon(l.id, { mal: [...new Set([...mal, ...est(l.id).mal || []])].slice(0, 20) });
   };
-  const graba = async () => { try { if (g) { setUrl(await g()); setG(null); } else { const f = await grabar(); setG(() => f); } } catch (e) { avisar('No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador.'); } };
   if (fin) {
     const med = notas.current.length ? notas.current.reduce((s, x) => s + x[1], 0) / notas.current.length : null, mal = (est(l.id).mal || []).filter(x => D.pal.get(x)), gu = D.lecturas.filter(x => x.tema === l.tema && x.id !== l.id && !est(x.id).fin).sort((a, b) => Math.abs(NIV.indexOf(a.lv) - NIV.indexOf(l.lv)) - Math.abs(NIV.indexOf(b.lv) - NIV.indexOf(l.lv)))[0];
     return html`<div ref=${arriba}><${Cab} t="Texto terminado" sub=${l.t} atras="leer" clase="m-historias"/></div>${med != null && html`<p>Se te ha entendido el <b>${pc(med)}</b> de media${notas.current.length < N ? ' en lo que has leído en voz alta' : ''}.</p>`}
@@ -65,14 +58,15 @@ function Lector({ l }) {
   return html`<div ref=${arriba}><${Cab} t=${l.t} sub=${cap ? html`<span lang="en">${cap.t}</span>, ${cap.es.toLowerCase()}` : l.tes} atras="leer" clase="m-historias"/></div><div class="avance"><${Barra} v=${i} de=${N}/><small>${i + 1}${F.length > 1 ? '-' + (i + F.length) : ''} de ${N}</small></div>
     <div class="sombra lector"><p class="tocable en" lang="en">${pals.map((x, k) => { const b = busca(x.w).b; return html`<button key=${i + '-' + k} type="button" class=${(x.ok === null ? '' : x.ok ? 'si' : 'no') + (b && S.rev['v:' + b]?.saved_deep ? ' gua' : '')} aria-pressed=${w === k} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setW(w === k ? null : k); suenaPal(x.w); }}>${x.w}</button>${ay && En[k] ? html`<i class="une" aria-hidden="true">‿</i>` : ' '}`; })}</p>
       ${ay && html`<p class="guia">${pals.map((x, k) => { const d = debil(x.w), s = sonido(x.w); return html`<span key=${k} class=${d ? 'debil' : ''}>${d || (s ? aprox(s) : x.w.replace(/[^\w'-]/g, ''))}</span>`; }).map((x, k) => [x, En[k] ? '‿' : ' '])}</p><p class="gris">‿ une dos palabras sin pausa. Las grises se dicen rápido y flojo; el peso va en las demás.</p>`}
-      ${dos ? html`<p>${es}</p>` : r && html`<p>${es}</p>`}</div>
+      ${dos ? html`<p>${es}</p>` : html`<${Trad} key=${i}><p>${es}</p><//>`}</div>
     ${w != null && html`<${Significado} w=${pals[w].w} f=${fw} l=${l} cierra=${() => setW(null)}/>`}
     <div class="botones"><button class="voz" onClick=${() => decir(en)}><${Ico} n="voz"/>Escuchar</button><button class="voz" onClick=${() => decir(en, .6)}>Despacio</button><button class="voz" aria-pressed=${ay} onClick=${() => setAy(!ay)}>Cómo suena</button></div>
-    ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras de abajo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>${mal.map(x => html`<${Suelta} key=${i + x.w} w=${x.w} oyo=${x.oyo}/>`)}`}
-    <div class="campos"><${Micro} key=${i + '-' + largo} listo=${oido} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/>
-      ${puedeGrabar() && (!oye || r) && html`<button class="blanco" onClick=${graba}>${g ? 'Parar y escuchar' : 'Grabarme y comparar'}</button>`}${url && html`<div class="dos"><${Voz} t=${en} txt="Modelo"/><button class="voz" onClick=${() => new Audio(url).play()}><${Ico} n="voz"/>Yo</button></div>`}
+    <${PorPartes} t=${F.length === 1 ? en : F[0][0]}/>
+    ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras de abajo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>${mal.map(x => html`<${Una} key=${i + x.w} w=${x.w} oyo=${x.oyo}/>`)}`}
+    <div class="campos"><${Micro} key=${i + '-' + largo} listo=${oido} dice=${en} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/>
+      <${MiVoz} t=${en}/>
       <div class="dos"><button class="blanco" disabled=${!i} onClick=${() => va(Math.max(0, i - (largo ? 3 : 1)))}>Anterior</button><button class=${r?.nota >= .8 || !oye ? 'negro' : 'blanco'} onClick=${() => va(i + F.length)}>${i + F.length >= N ? 'Terminar' : 'Siguiente'}</button></div></div>
-    <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Ver el español" sub="Si lo quitas, sale después de leer" on=${dos} cambia=${v => A.savePref({ dos: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
+    <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Ver el español" sub="Si lo quitas, tienes «Ver traducción» debajo" on=${dos} cambia=${v => A.savePref({ dos: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
     <${BotonReporte} que=${`Lectura ${l.id}, frase ${i + 1}. ${r ? 'Oído: ' + r.t : ''}`}/>
     <p class="gris">Toca una palabra para ver qué significa y guardarla. Mide si se te entiende, no tu acento. El reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p>`;
 }

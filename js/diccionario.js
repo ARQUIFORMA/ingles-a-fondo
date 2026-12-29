@@ -1,5 +1,5 @@
 // Diccionario interno y listas propias de vocabulario.
-import { html, useState, Ico, Voz, Elige, Seg, Cab, Hoja, ir, practicar, avisar, Foto } from './ui.js';
+import { html, useState, Ico, Voz, Elige, Seg, Cab, Hoja, ir, practicar, avisar, Foto, dominar } from './ui.js';
 import { S, A, uid, emo } from './almacen.js';
 import { D, buscar, sesion, ficha } from './datos.js';
 import { Fonema, Lado } from './practica.js';
@@ -19,7 +19,7 @@ export function Palabra({ w, cerrar, abre }) {
   return html`<${Hoja} abierta=${!!p} cerrar=${cerrar} titulo=${p?.w || ''}>${p && html`<div class="palabra">
     <div class="cara"><${Foto} p=${p}/><${Fonema} w=${p.w}/><${Lado} id=${'v:' + p.w} oye=${p.w}/></div><p class="es">${p.es}</p><p class="gris">${[...p.cat].map(c => CAT[c]).join(', ')}${p.cat ? '. ' : ''}Nivel ${p.lv}${t ? '. Tema: ' + t.n : ''}</p>
     ${p.auto && html`<p class="aviso">Traducción automática sin revisar. Puede no ser la más natural.</p>`}
-    <div class="dos"><button class="negro" onClick=${() => setG([p.w])}>Añadir a una lista</button></div>
+    <div class="dos"><button class="negro" onClick=${() => dominar('v:' + p.w)}>Fijar esta palabra</button><button class="blanco" onClick=${() => setG([p.w])}>Añadir a una lista</button></div>
     ${formas(p.w, p.cat, D.irr).length > 0 && html`<h3>Variantes</h3><table><tbody>${formas(p.w, p.cat, D.irr).map(([a, b]) => html`<tr key=${a}><td>${a}</td><td lang="en"><b>${b}</b></td></tr>`)}</tbody></table>`}
     ${p.fam.length > 0 && html`<h3>Misma familia</h3><div class="fichas">${p.fam.map(f => html`<button key=${f} lang="en" onClick=${() => abre(f)}>${f}</button>`)}</div>`}
     ${ej && html`<h3>En una frase</h3><p lang="en"><b>${ej.en}</b></p><p>${ej.es}</p>`}</div>`}
@@ -40,8 +40,8 @@ export function Diccionario() {
 const deSis = k => Object.keys(S.rev).filter(i => S.rev[i][k] && ficha(i));
 export function Sistema({ id }) {
   const g = id === 'guardadas', L = deSis(g ? 'saved_deep' : 'known');
-  return html`<${Cab} t=${g ? 'Guardadas' : 'Ya las sé'} sub=${g ? 'Lo que apartaste para más adelante.' : 'No aparecen al practicar. Devuélvelas si se te olvidan.'} atras="listas" clase="m-listas"/>${g && L.length > 0 && html`<button class="negro ancho" onClick=${() => practicar(sesion(L, S.rev, 20), 'Guardadas', { prod: true })}>Practicar</button>`}
-    ${L.length ? html`<div class="lista">${L.map(i => { const f = ficha(i); return html`<div class="par linea2" key=${i}><span><b lang="en">${f.t}</b><small>${f.s}</small></span><button class="blanco" onClick=${() => A.marca(i, g ? { saved_deep: false } : { known: false })}>${g ? 'Quitar' : 'Devolver'}</button></div>`; })}</div>` : html`<p>${g ? 'Toca «Guardar» al lado de cualquier tarjeta y la tendrás aquí.' : 'Toca «Ya la sé» al lado de una tarjeta y dejará de salir.'}</p>`}`;
+  return html`<${Cab} t=${g ? 'Guardadas' : 'Ya las sé'} sub=${g ? 'Lo que apartaste para más adelante.' : 'No aparecen al practicar. Devuélvelas si se te olvidan.'} atras="listas" clase="m-listas"/>${g && L.length > 0 && html`<button class="negro ancho" onClick=${() => practicar(sesion(L, S.rev, 20), 'Guardadas', { prod: true })}>Practicar todas</button><p>O toca una para practicarla sola hasta fijarla.</p>`}
+    ${L.length ? html`<div class="lista">${L.map(i => { const f = ficha(i); return g ? html`<div class="linea2" key=${i}><button onClick=${() => dominar(i)}><span><b lang="en">${f.t}</b><small>${f.s}</small></span><${Ico} n="sigue"/></button><button class="redondo" aria-label=${'Quitar ' + f.t} onClick=${() => A.marca(i, { saved_deep: false })}><${Ico} n="x"/></button></div>` : html`<div class="par linea2" key=${i}><span><b lang="en">${f.t}</b><small>${f.s}</small></span><button class="blanco" onClick=${() => A.marca(i, { known: false })}>Devolver</button></div>`; })}</div>` : html`<p>${g ? 'Toca «Guardar» al lado de cualquier tarjeta y la tendrás aquí.' : 'Toca «Ya la sé» al lado de una tarjeta y dejará de salir.'}</p>`}`;
 }
 export function Listas() {
   return html`<${Cab} t="Mis listas"/><${Seg} etiqueta="Vista" ops=${[['dicc', 'Buscar'], ['listas', 'Mis listas']]} valor="listas" cambia=${ir}/>

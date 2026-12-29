@@ -3,7 +3,7 @@ import { html, useState, useEffect, useRef } from './ui.js';
 import { V } from './version.js';
 import { A } from './almacen.js';
 import { sube, cuenta } from './nube.js';
-const OCUPADO = /^#(practica|escribir|prueba|reloj|reportar|charlas-.+)/, MARCA = 'ingles.actualizando';
+const OCUPADO = /^#(practica|dominar|deletrear|escribir|prueba|reloj|reportar|charlas-.+)/, MARCA = 'ingles.actualizando';
 async function publicada() { try { const r = await fetch('js/version.js?v=' + Date.now(), { cache: 'no-store' }); return r.ok ? /V = '([^']+)'/.exec(await r.text())?.[1] : null; } catch (e) { return null; } }
 export function Nueva() {
   const [n, setN] = useState(''), [h, setH] = useState(location.hash), [esp, setEsp] = useState(false), [pausa, setP] = useState(false), d = useRef(), ult = useRef(0);

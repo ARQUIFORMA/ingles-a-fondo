@@ -73,7 +73,7 @@ export const A = {
   entrar(si) { S.dentro = si; pon('dentro', si); avisa(); },
   perfilDe: u => ({ ...PERFIL, ...lee('perfil', {}, u) }),
   usuario(u, datos) { for (const k in datos) pon(k, datos[k], u); if (!S.usuarios.includes(u)) { S.usuarios = [...S.usuarios, u]; pon('usuarios', S.usuarios); } avisa(); },
-  borraUsuario(u) { CL.forEach(k => { delete mem[K(k, u)]; try { localStorage.removeItem(NS + K(k, u)); } catch (e) { } }); S.usuarios = S.usuarios.filter(x => x !== u); pon('usuarios', S.usuarios); avisa(); },
+  borraUsuario(u) { import('./graba.js').then(m => m.borraVoces(u)); CL.forEach(k => { delete mem[K(k, u)]; try { localStorage.removeItem(NS + K(k, u)); } catch (e) { } }); S.usuarios = S.usuarios.filter(x => x !== u); pon('usuarios', S.usuarios); avisa(); },
   // Para la cuenta en línea (nube.js): todo el progreso de un usuario en un objeto, y cómo juntar dos copias.
   // Claro u oscuro: es del dispositivo, no de la cuenta. '' = como el sistema. Lo aplica `tema()` en index.html.
   tema: () => lee('tema', ''), ponTema(v) { pon('tema', v); window.tema?.(); avisa(); }, reportes: () => lee('reportes', []), ponReportes(L) { pon('reportes', L.slice(-30)); },
@@ -84,10 +84,13 @@ export const A = {
     const une = (a, b, k, f) => { const m = new Map((b || []).map(x => [x[k], x])); (a || []).forEach(x => m.set(x[k], x)); const L = [...m.values()]; return f ? L.sort((x, y) => String(x[f]) < String(y[f]) ? -1 : 1) : L; }, rev = { ...d.rev }, cu = r => r.mod || Date.parse(r.last_seen_at) || 0;
     for (const i in S.rev) if (!rev[i] || cu(S.rev[i]) >= cu(rev[i])) rev[i] = S.rev[i];
     const p = d.perfil || {}, q = S.perfil, may = (p.xp || 0) > (q.xp || 0) ? { ...q, ...p } : { ...p, ...q }, u = d.pref || {};
-    for (const k of ['xp', 'best_combo', 'best_rush']) may[k] = Math.max(p[k] || 0, q[k] || 0); const lec = { ...u.lec }; for (const i in S.pref.lec) if (!lec[i] || (S.pref.lec[i].t || 0) >= (lec[i].t || 0)) lec[i] = S.pref.lec[i];
-    Object.assign(S, { rev, perfil: may, log: une(S.log, d.log, 'attempt_id', 'created_at').slice(-5000), textos: une(S.textos, d.textos, 'text_id', 'created_at').reverse().slice(0, 200), dia: une(S.dia, d.dia, 'entry_id', 'date_iso').reverse(), listas: une(S.listas, d.listas, 'list_id'), propias: une(S.propias, d.propias, 'id'), pref: { ...u, ...S.pref, lec, retos: Math.max(u.retos || 0, S.pref.retos || 0), serie: (u.serie?.n || 0) > (S.pref.serie?.n || 0) ? u.serie : S.pref.serie } });
+    for (const k of ['xp', 'best_combo', 'best_rush']) may[k] = Math.max(p[k] || 0, q[k] || 0); const fijar = { ...u.fijar }; for (const i in S.pref.fijar) if ((S.pref.fijar[i].m || 0) >= (fijar[i]?.m || 0)) fijar[i] = S.pref.fijar[i];
+    const lec = { ...u.lec }; for (const i in S.pref.lec) if (!lec[i] || (S.pref.lec[i].t || 0) >= (lec[i].t || 0)) lec[i] = S.pref.lec[i];
+    Object.assign(S, { rev, perfil: may, log: une(S.log, d.log, 'attempt_id', 'created_at').slice(-5000), textos: une(S.textos, d.textos, 'text_id', 'created_at').reverse().slice(0, 200), dia: une(S.dia, d.dia, 'entry_id', 'date_iso').reverse(), listas: une(S.listas, d.listas, 'list_id'), propias: une(S.propias, d.propias, 'id'), pref: { ...u, ...S.pref, lec, fijar, retos: Math.max(u.retos || 0, S.pref.retos || 0), serie: (u.serie?.n || 0) > (S.pref.serie?.n || 0) ? u.serie : S.pref.serie } });
     VAN.forEach(k => pon(k, S[k])); D.une(S.propias); avisa();
   },
+  // Palabras que se están fijando: r = rondas hechas (4 = fijada, -1 = quitada), t = cuándo toca, m = último cambio.
+  fijar(id, x) { A.savePref({ fijar: { ...S.pref.fijar, [id]: { r: 0, t: 0, ...S.pref.fijar?.[id], ...x, m: Date.now() } } }); },
   conClave: u => lee('clave', null, u),
   async ponClave(c, pista = '', u = S.uid) { if (!c) return pon('clave', null, u), avisa(); const sal = hex(crypto.getRandomValues(new Uint8Array(12))); pon('clave', { sal, h: await huella(c, sal), pista }, u); avisa(); },
   async abre(u, c) { const k = lee('clave', null, u); return !k || k.h === await huella(c, k.sal); },

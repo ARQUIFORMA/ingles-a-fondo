@@ -56,9 +56,4 @@ export function oir(listo, error, { largo, oyendo } = {}) {
   const termina = () => { if (fin) return; limpia(); if (!L.length && !pide && !n && /aborted|audio-capture|mudo/.test(mal)) { n++; R = null; tope = setTimeout(arranca, 350); return; } acaba(); };
   arranca(); return cancela => { if (cancela) { fin = true; limpia(); try { R?.abort(); } catch (e) { } } else para(); };
 }
-// Grabarse para compararse con el modelo. Devuelve una función que para y entrega la URL del audio.
-export async function grabar() {
-  callar(); const st = await navigator.mediaDevices.getUserMedia({ audio: true }), R = new MediaRecorder(st), tr = []; R.ondataavailable = e => tr.push(e.data); R.start();
-  return () => new Promise(f => { R.onstop = () => { st.getTracks().forEach(t => t.stop()); f(URL.createObjectURL(new Blob(tr, { type: R.mimeType }))); }; R.stop(); });
-}
 export const puedeGrabar = () => !!(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
