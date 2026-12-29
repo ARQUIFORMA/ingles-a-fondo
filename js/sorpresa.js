@@ -19,7 +19,7 @@ const RETOS = [
   ['Viaje en el tiempo', '⏳', '8 situaciones: elige cuándo pasa', () => cerca(ids.x()).map(id => ({ id, o: { modo: 'elige' } }))],
   [() => 'Tema sorpresa: ' + tema().n.toLowerCase(), '🎁', 'Ocho palabras de un tema al azar', () => con(baraja(nuevas(tema().id)).slice(0, 8).concat(baraja(ids.v(tema().id))).filter((x, i, L) => L.indexOf(x) === i).slice(0, 8), 'elige', 'letras', 'eligeES', 'escribe')],
   ['Rompecabezas', '🧩', 'Ordena las palabras de 8 frases', () => con([...sesion(ids.t('', NIV[niv()]), S.rev, 4), ...cerca(ids.f()).slice(0, 4)], 'ordena')],
-  ['Trío de verbos', '🔀', 'Go, went, gone y siete más', () => cerca(ids.i())],
+  ['Trío de verbos', '🔀', 'Go, went, gone: apréndelos por pasos', () => cerca(ids.i())],
   ['Solo de oído', '👂', '10 palabras sin verlas escritas', () => con(mias(10), 'oye'), puedeEscuchar],
   ['Inglés de la calle', '🛹', 'Lo que oyes en series y chats', () => cerca(ids.j())]
 ];

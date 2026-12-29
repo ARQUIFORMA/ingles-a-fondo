@@ -85,9 +85,11 @@ export const ids = {
 };
 export const baraja = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const vencidas = rev => Object.values(rev).filter(r => vence(r) && ficha(r.card_id)).sort((a, b) => recuerdo(a) - recuerdo(b)).map(r => r.card_id);
+// Irregulares nuevos: primero los que más se usan y cinco por sesión, porque cada uno se aprende en cuatro pasos.
+const FREC = 'go have be do say get make see come take know think give tell find put let keep leave feel bring buy eat drink write read speak run sit stand lose pay meet send sleep win begin break build choose cut drive fall forget hear hold learn lend mean sell sing spend swim teach throw understand wake wear'.split(' '), frec = i => i[0] === 'i' ? (FREC.indexOf(i.slice(2)) + 100) % 100 : 0;
 // Primero lo vencido, luego lo nuevo y, si no queda, lo más débil.
 export function sesion(lista, rev, n = 10) {
-  const l = baraja(lista.filter(i => !rev[i]?.known)), due = l.filter(i => vence(rev[i])), nue = l.filter(i => !rev[i]?.reps).sort((a, b) => nl(ficha(a).lv) - nl(ficha(b).lv)), resto = l.filter(i => rev[i]?.reps && !vence(rev[i])).sort((a, b) => rev[a].stability_days - rev[b].stability_days);
+  const l = baraja(lista.filter(i => !rev[i]?.known)), due = l.filter(i => vence(rev[i])), nue = l.filter(i => !rev[i]?.reps).sort((a, b) => nl(ficha(a).lv) - nl(ficha(b).lv) || frec(a) - frec(b)).filter((x, k, L) => x[0] !== 'i' || L.slice(0, k).filter(y => y[0] === 'i').length < 5), resto = l.filter(i => rev[i]?.reps && !vence(rev[i])).sort((a, b) => rev[a].stability_days - rev[b].stability_days);
   return baraja([...due, ...nue, ...resto].slice(0, n));
 }
 export function aleatoria(rev, nivel, n = 12) {

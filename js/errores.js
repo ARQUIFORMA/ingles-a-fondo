@@ -33,7 +33,7 @@ export function errores() {
   const M = new Map();
   for (const a of S.log) {
     const x = M.get(a.card_id); if (!a.correct) M.set(a.card_id, { ...a, veces: (x?.veces || 0) + 1, bien: 0 });
-    else if (x && !/^(elige|eligeES|verdad|oye)$/.test(a.mode)) x.bien++;
+    else if (x && !/^(conoce|pasado|participio|elige|eligeES|verdad|oye)$/.test(a.mode)) x.bien++;
   }
   const v = [...M.values()].filter(x => ficha(x.card_id) && !S.rev[x.card_id]?.known).map(x => ({ ...x, tipo: TIPOS[x.error_type] ? x.error_type : { t: 'tiempo', i: 'irregular', p: 'oido', w: 'otro', d: 'charla', r: 'tiempo', x: 'tiempo', l: 'pron' }[x.card_id[0]] || 'vocab' })).reverse();
   return { pend: v.filter(x => x.bien < 2), ok: v.filter(x => x.bien >= 2) };

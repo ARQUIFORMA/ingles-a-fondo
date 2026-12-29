@@ -2,7 +2,7 @@
 import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
-import { Tarjeta, anota, inversa, Pausas } from './practica.js';
+import { Tarjeta, anota, peldano, inversa, Pausas } from './practica.js';
 import { prueba } from './reglas.js';
 import { decir, suena, puedeOir, puedeEscuchar, tono, callar } from './voz.js';
 import { diaDe } from './srs.js';
@@ -52,8 +52,8 @@ export function Feed() {
   useEffect(() => { const f = e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); baja(1); } if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); baja(-1); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const gana = ok => { if (!ok) return setCombo(0); const c = combo + 1, p = 10 + Math.min(10, c); setCombo(c); setG(ganado + p); A.puntos(p, c); if (c % 5 === 0) { setFi(fi + 1); tono(2); } };
   const evaluada = it => (e, res, n) => {
-    const id = anota(e, res, n), g = G.current, ok = res.ok || (res.ok === null && n > 1); gana(ok); const en = d => g.n + d;
-    if (!ok) g.pend.push({ en: en(2), it: { tipo: 't', id: e.id, o: { prod: true } } }); else if (e.k === 'v' && (e.mc || e.modo === 'habla')) g.pend.push({ en: en(1), it: { tipo: 't', id: e.id, o: { modo: inversa(e.modo === 'verdad' || e.modo === 'habla' ? 'eligeES' : e.modo) } } }); return id;
+    const id = anota(e, res, n), g = G.current, ok = res.ok || (res.ok === null && n > 1); gana(ok); const en = d => g.n + d, pel = peldano(e, ok);
+    if (pel) g.pend.push({ en: en(1), it: { tipo: 't', id: e.id, o: { modo: pel } } }); else if (!ok) g.pend.push({ en: en(2), it: { tipo: 't', id: e.id, o: { prod: true } } }); else if (e.k === 'v' && (e.mc || e.modo === 'habla')) g.pend.push({ en: en(1), it: { tipo: 't', id: e.id, o: { modo: inversa(e.modo === 'verdad' || e.modo === 'habla' ? 'eligeES' : e.modo) } } }); return id;
   };
   const refuerza = (e, res, ej) => { const g = G.current; g.pend = g.pend.filter(p => p.it.id !== e.id); setL([...L.slice(0, act + 1), ...ej.map(x => ({ tipo: 't', ...x, n: g.n++ })), crea()]); setTimeout(() => baja(1), 60); };
   const pinta = (it, i) => {
