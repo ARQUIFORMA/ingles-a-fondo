@@ -9,9 +9,10 @@ import { traduce, prepara, frasesDe, porque, AVISO } from './traduce.js';
 import { Matiz, Tocable } from './matiz.js';
 import { reglaDe } from './reglas.js';
 import { compara } from './oido.js';
-import { Frase, Una, PorPartes } from './frase.js';
+import { Micro } from './micro.js';
+import { Frase, Foco, primera, PorPartes } from './frase.js';
 import { MiVoz, Grabaciones, olvida } from './graba.js';
-import { Fonema, Habla } from './practica.js';
+import { Fonema } from './practica.js';
 import { decir, tono } from './voz.js';
 const TEMAS = { A1: ['Preséntate: nombre, edad, trabajo.', 'Describe tu casa.', '¿Qué haces un día normal?', 'Tu comida favorita.', 'Describe a tu mejor amigo o amiga.'], A2: ['¿Qué hiciste el fin de semana?', 'Tus planes para el próximo viaje.', 'Escribe a un hotel para reservar.', 'Compara tu ciudad con otra.', 'Cuenta un día que salió mal.'], B1: ['Una decisión que cambió tu vida.', 'Reclama por un pedido que llegó roto.', '¿Vivir en el campo o en la ciudad?', 'Cuenta una película sin decir el título.', 'Si te tocara la lotería…'], B2: ['Convence a tu jefe de teletrabajar.', '¿Las redes sociales nos unen o nos aíslan?', 'Explica un proyecto a un cliente que duda.', 'Rechaza una invitación sin quedar mal.'], C1: ['Critica con tacto el trabajo de un compañero.', 'Defiende una idea en la que no crees.', 'Una columna de opinión sobre tu barrio.'], C2: ['Una reseña demoledora pero educadísima.', 'Describe un silencio incómodo.', 'Escribe con ironía sobre el progreso.'] };
 // Corrige un texto, lo guarda y manda los fallos a Errores.
@@ -44,14 +45,12 @@ export function Escribir({ id }) {
 const TRABA = ['She sells seashells by the seashore.', 'I thought a thought, but the thought I thought wasn’t the thought I thought I thought.', 'Three free throws.', 'Red lorry, yellow lorry.', 'How can a clam cram in a clean cream can?', 'Fuzzy Wuzzy was a bear.', 'I scream, you scream, we all scream for ice cream.', 'Which witch wished which wicked wish?'];
 export function Hablar() {
   const [q, setQ] = useState('palabras'), saca = k => { const niv = S.perfil.current_level_num, cerca = l => { const c = l.filter(i => Math.abs(NIV.indexOf(ficha(i).lv) + 1 - niv) <= 1 && !S.rev[i]?.known); return ficha(baraja(c.length ? c : l)[0]); }; if (k === 'palabras') { const f = cerca(ids.v()); return { id: f.id, en: f.p.w, es: f.p.es }; } if (k === 'frases') { const f = cerca(ids.f()); return { id: f.id, en: f.u.en, es: f.u.es }; } if (k === 'calle') { const f = cerca(ids.j()); return { id: f.id, en: f.j.ex, es: f.j.exes }; } return { en: baraja(TRABA)[0], es: 'Trabalenguas: primero lento y claro, luego rápido.' }; };
-  const [x, setX] = useState(() => saca('palabras')), [r, setR] = useState(null), otra = (k = q) => { setQ(k); setX(saca(k)); setR(null); olvida(); };
-  const oido = L => { if (!L) return otra(); const b = compara(x.en, L); setR(b); tono(b.nota >= .75 ? 1 : 0); if (b.nota >= .75) A.puntos(10); if (x.id) A.logAttempt({ card_id: x.id, mode: 'habla', correct: b.nota >= .75, self_score: b.nota >= .75 ? 3 : 1, user_input: b.t, expected: b.nota >= .75 ? '' : x.en, error_type: b.nota >= .75 ? '' : 'pron', response_ms: 6000 }); };
-  const mal = r ? r.W.filter(p => !p.ok).slice(0, 4) : [];
+  const [x, setX] = useState(() => saca('palabras')), [r, setR] = useState(null), [f, setF] = useState(null), otra = (k = q) => { setQ(k); setX(saca(k)); setR(null); setF(null); olvida(); };
+  const oido = L => { if (!L) return otra(); const b = compara(x.en, L); setR(b); setF(primera(b.W)); tono(b.nota >= .75 ? 1 : 0); if (b.nota >= .75) A.puntos(10); if (x.id) A.logAttempt({ card_id: x.id, mode: 'habla', correct: b.nota >= .75, self_score: b.nota >= .75 ? 3 : 1, user_input: b.t, expected: b.nota >= .75 ? '' : x.en, error_type: b.nota >= .75 ? '' : 'pron', response_ms: 6000 }); };
   return html`<${Cab} t="Hablar" atras="inicio" clase="m-hablar"/><${Seg} etiqueta="Qué practicar" ops=${[['palabras', 'Palabras'], ['frases', 'Frases'], ['calle', 'Calle'], ['traba', 'Difícil']]} valor=${q} cambia=${otra}/>
-    <div class="sombra"><${Frase} t=${x.en} clase="en"/><${Fonema} w=${x.en}/><p>${x.es}</p><div class="botones centro"><${Voz} t=${x.en} txt="Escuchar"/><button class="voz" onClick=${() => decir(x.en, .55)}>Despacio</button></div>${/\s/.test(x.en) && html`<p class="gris">Toca cualquier palabra para oírla y ver cómo se dice.</p>`}</div>
-    ${r && html`<div role="status"><h2 class=${r.nota >= .75 ? 'bien' : 'fallo'}>${r.nota >= .95 ? 'Se te entiende perfecto' : r.nota >= .75 ? 'Se te entiende bien' : 'Aún no se entiende todo'}</h2><p>El teléfono ha oído: <b lang="en">${r.t}</b></p></div>${r.nota < 1 && html`<${Frase} t=${x.en} W=${r.W} clase="en"/>`}${mal.map(p => html`<${Una} key=${p.w} w=${p.w} oyo=${p.oyo}/>`)}`}
+    <div class="fijo"><${Frase} t=${x.en} W=${r?.W} clase="en" n=${f} elige=${setF}/><div class="junto"><${Micro} key=${x.en + !!r} listo=${oido} dice=${x.en} txt=${r ? 'Repetir' : 'Hablar'}/><button class="blanco" onClick=${() => otra()}>Otra</button></div></div>
+    ${r && html`<div role="status"><h2 class=${r.nota >= .75 ? 'bien' : 'fallo'}>${r.nota >= .95 ? 'Se te entiende perfecto' : r.nota >= .75 ? 'Se te entiende bien' : 'Aún no se entiende todo'}</h2><p>El teléfono ha oído: <b lang="en">${r.t}</b></p></div>`}<${Foco} t=${x.en} W=${r?.W} n=${f} cierra=${() => setF(null)}/><${MiVoz} t=${x.en}/>
+    <div class="sombra"><${Fonema} w=${x.en}/><p>${x.es}</p><div class="botones centro"><${Voz} t=${x.en} txt="Escuchar"/><button class="voz" onClick=${() => decir(x.en, .55)}>Despacio</button></div>${/\s/.test(x.en) && html`<p class="gris">Toca cualquier palabra para oírla y ver cómo se dice.</p>`}</div>
     <${PorPartes} t=${x.en}/>
-    <div class="campos"><${Habla} key=${x.en + !!r} listo=${oido} dice=${x.en} txt=${r ? 'Repetir' : 'Hablar'}/>
-      <${MiVoz} t=${x.en}/><button class="blanco" onClick=${() => otra()}>Otra</button></div>
     <p class="gris">Mide si se te entiende, no tu acento. Tu grabación no sale de este dispositivo y se borra sola si no la guardas; el reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p><${Grabaciones}/>`;
 }

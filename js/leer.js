@@ -6,7 +6,7 @@ import { nivel, opNiv } from './pantallas.js';
 import { busca } from './matiz.js';
 import { BotonReporte } from './reporte.js';
 import { MiVoz } from './graba.js';
-import { PorPartes, Una } from './frase.js';
+import { PorPartes, Foco, primera } from './frase.js';
 import { Micro } from './micro.js';
 import { compara, consejo, dicha, enlaces, debil, sonido } from './oido.js';
 import { decir, callar, hayOido, tono } from './voz.js';
@@ -54,18 +54,19 @@ function Lector({ l }) {
       ${mal.length > 0 && html`<section><h2>Palabras que más te han costado</h2><p lang="en">${mal.join(', ')}</p><button class="negro ancho" onClick=${() => practicar(mal.map(x => ({ id: 'v:' + x, o: { modo: oye ? 'habla' : 'dicta' } })), 'Palabras de «' + l.t + '»')}>${oye ? 'Repetirlas en voz alta' : 'Practicarlas'}</button></section>`}
       <button class="blanco ancho" onClick=${() => decir(l.f.map(x => x[0]).join(' '))}>Escuchar entero</button><button class="blanco ancho" onClick=${() => { setFin(false); notas.current = []; pon(l.id, { mal: [] }); setI(0); }}>Leerlo otra vez</button>${gu && html`<button class="blanco ancho" onClick=${() => ir('leer-' + gu.id)}>Siguiente: ${gu.t}</button>`}`;
   }
-  const En = enlaces(en), pals = r ? r.W : en.split(/\s+/).map(x => ({ w: x, ok: null })), mal = r ? [...new Map(r.W.filter(x => !x.ok).map(x => [x.w.toLowerCase().replace(/[^\w']/g, ''), x])).values()].slice(0, 4) : [], fw = w != null && (() => { let p = 0; for (const f of F) { p += f[0].split(/\s+/).length; if (w < p) return f; } return F[0]; })();
+  const En = enlaces(en), pals = r ? r.W : en.split(/\s+/).map(x => ({ w: x, ok: null })), fw = w != null && (() => { let p = 0; for (const f of F) { p += f[0].split(/\s+/).length; if (w < p) return f; } return F[0]; })();
   return html`<div ref=${arriba}><${Cab} t=${l.t} sub=${cap ? html`<span lang="en">${cap.t}</span>, ${cap.es.toLowerCase()}` : l.tes} atras="leer" clase="m-historias"/></div><div class="avance"><${Barra} v=${i} de=${N}/><small>${i + 1}${F.length > 1 ? '-' + (i + F.length) : ''} de ${N}</small></div>
-    <div class="sombra lector"><p class="tocable en" lang="en">${pals.map((x, k) => { const b = busca(x.w).b; return html`<button key=${i + '-' + k} type="button" class=${(x.ok === null ? '' : x.ok ? 'si' : 'no') + (b && S.rev['v:' + b]?.saved_deep ? ' gua' : '')} aria-pressed=${w === k} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setW(w === k ? null : k); suenaPal(x.w); }}>${x.w}</button>${ay && En[k] ? html`<i class="une" aria-hidden="true">‿</i>` : ' '}`; })}</p>
+    <div class="fijo"><p class="tocable en" lang="en">${pals.map((x, k) => { const b = busca(x.w).b; return html`<button key=${i + '-' + k} type="button" class=${(x.ok === null ? '' : x.ok ? 'si' : 'no') + (b && S.rev['v:' + b]?.saved_deep ? ' gua' : '')} aria-pressed=${w === k} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setW(w === k ? null : k); suenaPal(x.w); }}>${x.w}</button>${ay && En[k] ? html`<i class="une" aria-hidden="true">‿</i>` : ' '}`; })}</p><div class="junto"><${Micro} key=${i + '-' + largo} listo=${oido} dice=${en} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/><button class=${r?.nota >= .8 || !oye ? 'negro' : 'blanco'} onClick=${() => va(i + F.length)}>${i + F.length >= N ? 'Terminar' : 'Siguiente'}</button></div></div>
+    ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras en rojo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>`}
+    ${w != null && html`<${Significado} w=${pals[w].w} f=${fw} l=${l} cierra=${() => setW(null)}/>`}
+    ${r && (w == null || !pals[w].ok) && html`<${Foco} W=${r.W} n=${w ?? primera(r.W)}/>`}
+    <div class="sombra lector">
       ${ay && html`<p class="guia">${pals.map((x, k) => { const d = debil(x.w), s = sonido(x.w); return html`<span key=${k} class=${d ? 'debil' : ''}>${d || (s ? aprox(s) : x.w.replace(/[^\w'-]/g, ''))}</span>`; }).map((x, k) => [x, En[k] ? '‿' : ' '])}</p><p class="gris">‿ une dos palabras sin pausa. Las grises se dicen rápido y flojo; el peso va en las demás.</p>`}
       ${dos ? html`<p>${es}</p>` : html`<${Trad} key=${i}><p>${es}</p><//>`}</div>
-    ${w != null && html`<${Significado} w=${pals[w].w} f=${fw} l=${l} cierra=${() => setW(null)}/>`}
     <div class="botones"><button class="voz" onClick=${() => decir(en)}><${Ico} n="voz"/>Escuchar</button><button class="voz" onClick=${() => decir(en, .6)}>Despacio</button><button class="voz" aria-pressed=${ay} onClick=${() => setAy(!ay)}>Cómo suena</button></div>
     <${PorPartes} t=${F.length === 1 ? en : F[0][0]}/>
-    ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras de abajo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>${mal.map(x => html`<${Una} key=${i + x.w} w=${x.w} oyo=${x.oyo}/>`)}`}
-    <div class="campos"><${Micro} key=${i + '-' + largo} listo=${oido} dice=${en} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/>
-      <${MiVoz} t=${en}/>
-      <div class="dos"><button class="blanco" disabled=${!i} onClick=${() => va(Math.max(0, i - (largo ? 3 : 1)))}>Anterior</button><button class=${r?.nota >= .8 || !oye ? 'negro' : 'blanco'} onClick=${() => va(i + F.length)}>${i + F.length >= N ? 'Terminar' : 'Siguiente'}</button></div></div>
+    <${MiVoz} t=${en}/>
+    ${i > 0 && html`<button class="plano" onClick=${() => va(Math.max(0, i - (largo ? 3 : 1)))}>Frase anterior</button>`}
     <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Ver el español" sub="Si lo quitas, tienes «Ver traducción» debajo" on=${dos} cambia=${v => A.savePref({ dos: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
     <${BotonReporte} que=${`Lectura ${l.id}, frase ${i + 1}. ${r ? 'Oído: ' + r.t : ''}`}/>
     <p class="gris">Toca una palabra para ver qué significa y guardarla. Mide si se te entiende, no tu acento. El reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p>`;
