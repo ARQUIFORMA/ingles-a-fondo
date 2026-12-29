@@ -2,9 +2,9 @@
 import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
-import { Tarjeta, anota, inversa } from './practica.js';
+import { Tarjeta, anota, inversa, Pausas } from './practica.js';
 import { prueba } from './reglas.js';
-import { decir, suena, puedeOir, tono, callar } from './voz.js';
+import { decir, suena, puedeOir, puedeEscuchar, tono, callar } from './voz.js';
 import { diaDe } from './srs.js';
 export const ACTIV = [['palabras', 'Palabras', 6], ['verdad', 'Verdadero o falso', 1.2], ['parejas', 'Parejas', 1], ['tiempos', 'Tiempos verbales', 2], ['elegir', 'Elegir el tiempo', 1.6], ['irregulares', 'Verbos irregulares', .8], ['frases', 'Frases y trampas', 2], ['calle', 'Inglés de la calle', 1.6], ['escucha', 'Sonidos parecidos', .7], ['hablar', 'Hablar', 1.2], ['historias', 'Historias', .7], ['curiosos', 'Curiosidades', .6], ['errores', 'Mis errores', 1.6]];
 const nl = l => NIV.indexOf(l), azar = a => a[Math.random() * a.length | 0];
@@ -28,7 +28,7 @@ export function Feed() {
     const g = G.current, n = g.n++, k = g.pend.findIndex(p => p.en <= n); if (k >= 0) return { ...g.pend.splice(k, 1)[0].it, n };
     const hechas = S.log.filter(a => diaDe(Date.parse(a.created_at)) === diaDe(Date.now())).length; if (!g.meta && n > 5 && hechas >= S.perfil.daily_goal_min * 3 && !sessionStorage.getItem('meta')) { g.meta = true; try { sessionStorage.setItem('meta', 1); } catch (e) { } return { tipo: 'meta', n }; }
     // Cada día pesan más unas actividades que otras: la mezcla no se repite.
-    const dia = Math.floor(Date.now() / 864e5), niv = S.perfil.current_level_num - 1, nuevo = i => !g.rec.includes(i) && !S.rev[i]?.known, T = ACTIV.filter(([id]) => cfg[id] !== false && (id !== 'hablar' || (puedeOir() && S.pref.sonido)) && (id !== 'escucha' || S.pref.sonido) && (id !== 'calle' || niv > 0)).map(([id, t, w], i) => [id, t, id === 'palabras' ? w : w * [1, .5, 1.6, 2.6][(dia * 5 + i * 3) % 4]]), usa = (id, o) => { g.rec = [id, ...g.rec].slice(0, 40); return { tipo: 't', id, o, n }; };
+    const dia = Math.floor(Date.now() / 864e5), niv = S.perfil.current_level_num - 1, nuevo = i => !g.rec.includes(i) && !S.rev[i]?.known, T = ACTIV.filter(([id]) => cfg[id] !== false && (id !== 'hablar' || (puedeOir() && S.pref.sonido)) && (id !== 'escucha' || puedeEscuchar()) && (id !== 'calle' || niv > 0)).map(([id, t, w], i) => [id, t, id === 'palabras' ? w : w * [1, .5, 1.6, 2.6][(dia * 5 + i * 3) % 4]]), usa = (id, o) => { g.rec = [id, ...g.rec].slice(0, 40); return { tipo: 't', id, o, n }; };
     for (let it = 0; it < 12; it++) {
       let x = Math.random() * T.reduce((s, t) => s + t[2], 0), t = T.find(q => (x -= q[2]) <= 0)?.[0] || 'palabras'; if (t === g.ult && t !== 'palabras') continue; g.ult = t;
       const due = p => vencidas(S.rev).filter(i => i[0] === p && nuevo(i)), sac = (p, l) => { const d = due(p); if (d.length && Math.random() < .5) return d[0]; const c = l.filter(i => nuevo(i) && nl(ficha(i).lv) <= niv + 1), nn = c.filter(i => !S.rev[i]?.reps); return azar(nn.length ? nn : c); };
@@ -58,7 +58,7 @@ export function Feed() {
   const refuerza = (e, res, ej) => { const g = G.current; g.pend = g.pend.filter(p => p.it.id !== e.id); setL([...L.slice(0, act + 1), ...ej.map(x => ({ tipo: 't', ...x, n: g.n++ })), crea()]); setTimeout(() => baja(1), 60); };
   const pinta = (it, i) => {
     const a = i === act, sig = () => baja(1);
-    if (it.tipo === 't') return html`<${Tarjeta} item=${{ id: it.id, o: it.o }} feed activa=${a} evaluada=${evaluada(it)} siguiente=${sig} refuerza=${refuerza} sabida=${() => { G.current.pend = G.current.pend.filter(p => p.it.id !== it.id); setTimeout(sig, 350); }}/>`;
+    if (it.tipo === 't') return html`<${Tarjeta} item=${{ id: it.id, o: it.o }} feed activa=${a} evaluada=${evaluada(it)} siguiente=${sig} salta=${sig} refuerza=${refuerza} sabida=${() => { G.current.pend = G.current.pend.filter(p => p.it.id !== it.id); setTimeout(sig, 350); }}/>`;
     if (it.tipo === 'parejas') return html`<div class="tarjeta ki otra"><h2>Une las parejas</h2><${Parejas} ws=${it.ws} fin=${() => { gana(true); setTimeout(sig, 600); }}/></div>`;
     if (it.tipo === 'historia') return html`<div class="tarjeta kv otra"><${Historia} h=${it.h} fin=${gana}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
     if (it.tipo === 'dato') return html`<div class="tarjeta kj otra dato">${!adulto() && html`<div class="img" aria-hidden="true">${it.d.e}</div>`}<h2>${it.d.t}</h2><${Voz} t=${it.d.en} txt=${it.d.en}/><button class="negro ancho" onClick=${sig}>Siguiente</button></div>`;
@@ -66,6 +66,6 @@ export function Feed() {
   };
   return html`<div class="feed"><header><span class="racha" aria-label=${combo + ' aciertos seguidos'}>${adulto() ? html`<small>Racha</small> ${combo}` : '🔥 ' + combo}</span><b role="status">${ganado} puntos</b><button class="redondo" aria-label="Elegir actividades" onClick=${() => setAj(true)}><${Ico} n="rueda"/></button><${Sonido}/></header>
     <div class="tira" ref=${caja} onScroll=${mira}>${L.map((it, i) => html`<article key=${it.n} class="toma" aria-hidden=${i !== act}>${Math.abs(i - act) <= 2 && pinta(it, i)}</article>`)}</div>${fi > 0 && !adulto() && html`<${Fiesta} key=${fi} n=${fi}/>`}
-    <${Hoja} abierta=${aj} cerrar=${() => { setAj(false); G.current.rec = []; setL([...L.slice(0, act + 1), crea(), crea()]); }} titulo="¿Qué quieres que salga?"><${Elige} id="ft" etiqueta="Tema de las palabras" valor=${cfg.tema || ''} ops=${[['', 'Todos'], ...D.temas.map(t => [t.id, emo(t.e) + t.n])]} cambia=${v => A.savePref({ feed: { ...cfg, tema: v } })}/>
+    <${Hoja} abierta=${aj} cerrar=${() => { setAj(false); G.current.rec = []; setL([...L.slice(0, act + 1), crea(), crea()]); }} titulo="¿Qué quieres que salga?"><${Pausas}/><${Elige} id="ft" etiqueta="Tema de las palabras" valor=${cfg.tema || ''} ops=${[['', 'Todos'], ...D.temas.map(t => [t.id, emo(t.e) + t.n])]} cambia=${v => A.savePref({ feed: { ...cfg, tema: v } })}/>
       ${ACTIV.map(([id, t]) => html`<${Interruptor} key=${id} id=${'fa' + id} t=${t} on=${cfg[id] !== false} cambia=${v => A.savePref({ feed: { ...S.pref.feed, [id]: v } })}/>`)}<//></div>`;
 }

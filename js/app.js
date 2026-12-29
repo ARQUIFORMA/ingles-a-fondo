@@ -38,7 +38,7 @@ function App() {
   if (r === 'prueba') return html`<${Prueba}/>`;
   return html`${r === 'dominar' ? html`<${Domina} key=${id} id=${id}/>` : r === 'practica' && pr ? html`<${Practica} lista=${pr.l} titulo=${pr.t} o=${pr.o} salir=${() => ir(pr.de)}/>` : html`${r === 'feed' ? html`<${Feed}/>` : html`<main class="pagina"><div class="ancho-max" key=${r + id}><${P} id=${id}/></div></main>`}
     <nav aria-label="Secciones">${NAV.map(([h, t, i]) => html`<button key=${h} aria-current=${raiz === h ? 'page' : undefined} onClick=${() => ir(h)}><${Ico} n=${i}/>${t}</button>`)}</nav>`}
-    ${pal && html`<div class="pal" lang="en" aria-hidden="true">${pal}</div>`}${av && html`<div class="tostada" role="status">${av.t}${av.ac && html`<button onClick=${() => { av.ac[1](); setAv(''); }}>${av.ac[0]}</button>`}</div>`}`;
+    ${pal && html`<div class="pal" lang="en" aria-hidden="true">${pal}</div>`}${av && html`<div class="tostada" role="status">${av.t}${av.ac && html`<button onClick=${() => { setAv(''); av.ac[1](); }}>${av.ac[0]}</button>`}</div>`}`;
 }
 Promise.all([cargar(), inicia()]).then(() => A.loadAll()).then(() => { if (!A.sembrado()) { if (location.hash === '#nuevo') A.vacio(); else siembra(); } const a = document.getElementById('app'); a.textContent = ''; render(html`<${App}/><${Nueva}/>`, a); sincroniza(); })
   .catch(() => { document.getElementById('app').innerHTML = '<p class="carga">No se pudo cargar el contenido. Revisa la conexión y <a href="">vuelve a intentarlo</a>.</p>'; });

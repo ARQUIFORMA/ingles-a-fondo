@@ -32,7 +32,10 @@ export function decir(texto, ritmo, sinTexto) {
 const Oido = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const hayOido = !!Oido, esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), enPantalla = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 // Para elegir ejercicios: si el micrófono ha fallado del todo en esta sesión, no se proponen de hablar. El botón sigue ahí para reintentar.
-export const puedeOir = () => hayOido && !S.sinMicro;
+export const conMicro = () => hayOido && !S.sinMicro;
+// Pausa de una hora para los ejercicios de hablar o de oír (S.pref.pausa = { habla, oye }: hasta cuándo).
+export const enPausa = q => (S.pref.pausa?.[q] || 0) > Date.now();
+export const puedeOir = () => conMicro() && !enPausa('habla'), puedeEscuchar = () => S.pref.sonido && !enPausa('oye');
 // listo(alternativas) o error(código). Devuelve la función que termina; con true, cancela sin avisar.
 // En iPhone el resultado final o el aviso de fin a veces no llegan: se guarda lo parcial y hay relojes de seguridad.
 export function oir(listo, error, { largo, oyendo } = {}) {

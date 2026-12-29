@@ -5,7 +5,7 @@ import { D, ids, ficha, NIV, baraja, sesion, vencidas } from './datos.js';
 import { diaDe, DIA } from './srs.js';
 import { prueba } from './reglas.js';
 import { Historia, nuevas } from './feed.js';
-import { tono } from './voz.js';
+import { tono, puedeEscuchar } from './voz.js';
 import { fijando } from './domina.js';
 import { aMedias, propuesta } from './leer.js';
 export const nDia = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / DIA);
@@ -20,7 +20,7 @@ const RETOS = [
   [() => 'Tema sorpresa: ' + tema().n.toLowerCase(), '🎁', 'Ocho palabras de un tema al azar', () => con(baraja(nuevas(tema().id)).slice(0, 8).concat(baraja(ids.v(tema().id))).filter((x, i, L) => L.indexOf(x) === i).slice(0, 8), 'elige', 'letras', 'eligeES', 'escribe')],
   ['Rompecabezas', '🧩', 'Ordena las palabras de 8 frases', () => con([...sesion(ids.t('', NIV[niv()]), S.rev, 4), ...cerca(ids.f()).slice(0, 4)], 'ordena')],
   ['Trío de verbos', '🔀', 'Go, went, gone y siete más', () => cerca(ids.i())],
-  ['Solo de oído', '👂', '10 palabras sin verlas escritas', () => con(mias(10), 'oye'), () => S.pref.sonido],
+  ['Solo de oído', '👂', '10 palabras sin verlas escritas', () => con(mias(10), 'oye'), puedeEscuchar],
   ['Inglés de la calle', '🛹', 'Lo que oyes en series y chats', () => cerca(ids.j())]
 ];
 export const reto = (d = nDia()) => { const r = RETOS[d * 3 % 8]; return r[4] && !r[4]() ? RETOS[1] : r; };

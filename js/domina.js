@@ -4,7 +4,7 @@ import { S, A } from './almacen.js';
 import { ficha, frasesCon, buscar } from './datos.js';
 import { Tarjeta, Fonema, anota } from './practica.js';
 import { repasar, vacia, mas, diaDe } from './srs.js';
-import { decir, callar, puedeOir, tono } from './voz.js';
+import { decir, callar, puedeOir, puedeEscuchar, tono } from './voz.js';
 import { Frase, PorPartes } from './frase.js';
 import { Letras } from './deletreo.js';
 export const RONDAS = 4; const DIAS = [1, 3, 7];
@@ -14,7 +14,7 @@ export const fijadas = () => Object.entries(S.pref.fijar || {}).filter(([i, x]) 
 const PASOS = { v: ['eligeES', 'letras', 'dicta', 'habla', 'escribe', 'hueco', 'traduce', 'escribe!'], f: ['hueco', 'ordena', 'dicta', 'habla', 'escribe!'], x: ['elige', 'hueco', 'hueco!'], t: ['elige', 'ordena', 'escribe', 'escribe!'], d: ['ordena', 'dicta', 'habla', 'responde!'], j: ['eligeES', 'elige', 'habla', 'hueco!'], i: ['tres', 'habla', 'tres!'], p: ['par', 'habla', 'par'], w: ['corrige', 'corrige!'], r: ['', '!'], l: ['ordena', 'dicta', 'habla'] };
 const CORTA = { v: ['dicta', 'hueco', 'habla', 'escribe!'], f: ['ordena', 'habla', 'escribe!'], d: ['habla', 'responde!'], i: ['tres!'], l: ['dicta', 'habla'] };
 export function pasos(id, ronda) {
-  const c = ficha(id), k = c.k, L = (ronda && CORTA[k]) || PASOS[k]; return L.map(m => [m.replace('!', ''), m.endsWith('!')]).filter(([m]) => !(m === 'dicta' && !S.pref.sonido) && !(m === 'habla' && !puedeOir()) && !(m === 'letras' && (c.t.length < 3 || c.t.length > 12)) && !(k === 'v' && m === 'hueco' && !frasesCon(c.p.w).length) && !(k === 'j' && c.j.tipo === 'corto' && m === 'hueco'))
+  const c = ficha(id), k = c.k, L = (ronda && CORTA[k]) || PASOS[k]; return L.map(m => [m.replace('!', ''), m.endsWith('!')]).filter(([m]) => !(m === 'dicta' && !puedeEscuchar()) && !(m === 'habla' && !puedeOir()) && !(m === 'letras' && (c.t.length < 3 || c.t.length > 12)) && !(k === 'v' && m === 'hueco' && !frasesCon(c.p.w).length) && !(k === 'j' && c.j.tipo === 'corto' && m === 'hueco'))
     .map(([m, fin]) => ({ id, o: { ...(m ? { modo: m } : {}), sinRepaso: true, prod: true, ...(fin ? { pista: false } : {}) }, fin }));
 }
 const cuando = t => { const n = Math.round((new Date(diaDe(t) + 'T12:00') - new Date(diaDe(Date.now()) + 'T12:00')) / 864e5); return n < 1 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días'; };
@@ -35,7 +35,7 @@ export function Domina({ id }) {
     ${v && html`<section><h2>Letra a letra</h2><${Letras} w=${en}/></section>`}${ej.length > 0 && html`<section><h2>En una frase</h2>${ej.map(f => html`<div class="nota" key=${f.en}><${Frase} t=${f.en}/><${Trad}><p>${f.es}</p><//></div>`)}</section>`}<${PorPartes} t=${en}/></div></main>`;
   const x = st(id), queda = x?.r < RONDAS;
   return html`<div class="practica" ref=${caja}><header>${sale}<div><span lang="en">${en}</span><${Barra} v=${i} de=${cola.length}/></div><b>${Math.min(i + 1, cola.length)}/${cola.length}</b><${Sonido}/></header>
-    ${!fin ? html`<${Tarjeta} key=${i} item=${cola[i]} feed evaluada=${evaluada} siguiente=${sigue} sabida=${volver}/>` : html`<div class="final"><h2>${queda ? 'Por hoy la tienes' : 'Fijada'}</h2><div class="rondas" role="img" aria-label=${`Ronda ${Math.min(RONDAS, x?.r || 0)} de ${RONDAS}`}>${Array.from({ length: RONDAS }, (_, k) => html`<i class=${k < x?.r ? 'si' : ''}></i>`)}</div>
+    ${!fin ? html`<${Tarjeta} key=${i} item=${cola[i]} feed evaluada=${evaluada} siguiente=${sigue} salta=${sigue} sabida=${volver}/>` : html`<div class="final"><h2>${queda ? 'Por hoy la tienes' : 'Fijada'}</h2><div class="rondas" role="img" aria-label=${`Ronda ${Math.min(RONDAS, x?.r || 0)} de ${RONDAS}`}>${Array.from({ length: RONDAS }, (_, k) => html`<i class=${k < x?.r ? 'si' : ''}></i>`)}</div>
       <p>${queda ? `Lo que la fija de verdad es recordarla otro día. Vuelve ${cuando(x.t)}: serán dos minutos.` : 'La has recordado en cuatro días distintos. Seguirá saliendo de vez en cuando en tus repasos.'}</p>${mal > 0 && html`<p class="gris">${mal === 1 ? 'Has repetido 1 paso.' : `Has repetido ${mal} pasos.`}</p>`}
       <button class="negro" onClick=${volver}>Terminar</button><button class="plano" onClick=${() => { hecho.current = true; setI(0); setMal(0); setCola(pasos(id, 0)); }}>Otra ronda ahora</button></div>`}</div>`;
 }

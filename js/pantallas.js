@@ -7,7 +7,7 @@ import { D, ids, NIV, PILARES, sesion, aleatoria, vencidas } from './datos.js';
 import { dominada, diaDe } from './srs.js';
 import { errores } from './errores.js';
 import { TIEMPOS, VERBOS, PERSONAS, FORMAS, frase, tiempo } from './tiempos.js';
-import { decir, suena, callar, oir, puedeOir } from './voz.js';
+import { decir, suena, callar, oir, conMicro } from './voz.js';
 import { compara } from './oido.js';
 import { Partes } from './practica.js';
 import {} from './texto.js';
@@ -80,7 +80,7 @@ export function Escucha() {
   const sombra = async () => {
     setRes(null); const t0 = Date.now(); setSt('Escucha'); await decir(u.en); let q = Math.max(3, Math.ceil((Date.now() - t0) / 1000) + 1); setSt('Repite: ' + q); clearInterval(tm.current);
     tm.current = setInterval(() => { q--; if (q > 0) setSt('Repite: ' + q); else { clearInterval(tm.current); setSt('eval'); } }, 1000);
-    if (puedeOir()) oir(L => { clearInterval(tm.current); setRes(compara(u.en, L)); setSt('eval'); }, () => { });
+    if (conMicro()) oir(L => { clearInterval(tm.current); setRes(compara(u.en, L)); setSt('eval'); }, () => { });
   };
   const eva = n => { A.logAttempt({ card_id: 'f:' + u.id, mode: 'sombra', correct: n > 1, self_score: n, user_input: res?.t || '', response_ms: 8000 }); setSt(''); setRes(null); if (n > 1) setI((i + 1) % fr.length); };
   return html`<${Cab} t="Escucha y pronunciación" atras="inicio" clase="m-escucha"/>

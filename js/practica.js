@@ -5,7 +5,7 @@ import { D, ficha, baraja, aprox, NIV, frasesCon } from './datos.js';
 import { vacia, repasar, motivo, plazo } from './srs.js';
 import { igual, difer, hueco, valeES, plano, faltan } from './texto.js';
 import { TIEMPOS, VERBOS, PERSONAS, FORMAS, frase, valeTiempo } from './tiempos.js';
-import { decir, suena, callar, oir, puedeOir, tono } from './voz.js';
+import { decir, suena, callar, puedeOir, puedeEscuchar, enPausa, tono } from './voz.js';
 import { clasifica, TIPOS } from './errores.js';
 import { explica } from './reglas.js';
 import { traduce } from './traduce.js';
@@ -23,7 +23,7 @@ const CON_AUDIO = /^(oye|dicta|dictaES|par)$/, OPC = /^(elige|eligeES|verdad|oye
 export const inversa = m => INV[m] || 'traduce';
 
 function modo(c, n, o) {
-  const son = S.pref.sonido, voz = puedeOir() && o.voz !== false, rota = L => L.filter(m => (son || !CON_AUDIO.test(m)) && (voz || (m !== 'di' && m !== 'habla'))), en = L => L[Math.max(0, n - (o.prod ? 0 : 1)) % L.length];
+  const son = puedeEscuchar(), voz = puedeOir() && o.voz !== false, rota = L => L.filter(m => (son || !CON_AUDIO.test(m)) && (voz || (m !== 'di' && m !== 'habla'))), en = L => L[Math.max(0, n - (o.prod ? 0 : 1)) % L.length];
   if (c.k === 'v') {
     const dir = o.dir || S.pref.dir, L = rota(['traduce', 'escribe', 'dicta', 'letras', 'traduce', c.p.concreto && c.p.foto && S.pref.foto ? 'foto' : 'escribe', 'dictaES', 'di']).filter(m => dir === 'mix' || (dir === 'en-es') === /traduce|dictaES/.test(m));
     return !n && !o.prod && S.pref.elegir ? (dir === 'es-en' ? 'elige' : 'eligeES') : en(L);
@@ -33,8 +33,11 @@ function modo(c, n, o) {
   if (c.k === 'j') return !n && !o.prod ? 'eligeES' : en(rota([c.j.tipo === 'corto' ? 'entera' : 'hueco', 'habla', c.j.tipo === 'corto' ? 'entera' : 'elige']));
   return en(['hueco', ...rota([c.u.trap ? 'caza' : 'escribe', 'dicta', 'ordena', 'escribe', 'habla'])]);
 }
+// Lo que no se puede hacer ahora: hablar u oír. Con esa parte en pausa, la misma tarjeta sale de otra forma, en silencio.
+const tipoVoz = m => /^(habla|di)$/.test(m) ? 'habla' : CON_AUDIO.test(m) ? 'oye' : '', SILENCIO = { v: { habla: 'traduce', di: 'escribe', dicta: 'escribe', dictaES: 'traduce', oye: 'eligeES' }, f: 'ordena', l: 'ordena', d: 'responde', j: 'eligeES', i: 'tres' };
+const callado = (c, m) => { const q = tipoVoz(m), x = SILENCIO[c.k]; return q && enPausa(q) && x ? typeof x === 'string' ? x : x[m] : m; };
 export function ejercicio(id, o = {}) {
-  const c = ficha(id), r = S.rev[id]; if (!c) return null; const m = o.modo || modo(c, r?.reps || 0, o), e = { ...c, modo: m, mc: OPC.test(m), audio: CON_AUDIO.test(m), resp: /^(traduce|dictaES)$/.test(m) ? 'es' : 'en', pide: PIDE[m], motivo: motivo(r), r: r || vacia(id), o };
+  const c = ficha(id), r = S.rev[id]; if (!c) return null; const m = callado(c, o.modo || modo(c, r?.reps || 0, o)), e = { ...c, modo: m, mc: OPC.test(m), audio: CON_AUDIO.test(m), resp: /^(traduce|dictaES)$/.test(m) ? 'es' : 'en', pide: PIDE[m], motivo: motivo(r), r: r || vacia(id), o };
   if (c.k === 'v') {
     const { p } = c, sig = q => q.ke.split(/, */), mio = sig(p); e.en = p.w; e.es = p.es;
     if (m === 'hueco') { const f = azar(frasesCon(p.w)); if (f) { e.frase = f; e.h = f.h; e.sol = f.h[2]; e.en = f.en; e.es = f.es; } else { e.modo = 'escribe'; e.pide = PIDE.escribe; } }
@@ -127,9 +130,12 @@ export function Lado({ id, oye, sabida }) {
     <button aria-pressed=${!!r.saved_deep} onClick=${() => { A.marca(id, { saved_deep: !r.saved_deep }); avisar(r.saved_deep ? 'Quitada de Guardadas' : 'Guardada. La tienes en Mis listas'); }}><i><${Ico} n="marca"/></i>Guardar</button>
     <button aria-pressed=${!!r.known} onClick=${() => { const v = !r.known; A.marca(id, { known: v }); if (v) { avisar('No volverá a salir', ['Deshacer', () => A.marca(id, { known: false })]); sabida?.(); } }}><i><${Ico} n="sabe"/></i>Ya la sé</button></div>`;
 }
-export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente, refuerza }) {
-  const [e] = useState(() => typeof item === 'string' ? ejercicio(item) : ejercicio(item.id, item.o)), [ve, setVe] = useState(!!S.pref.trad), vista = useRef(!!S.pref.trad), [tocaba, setTocaba] = useState(false), [res, setRes] = useState(null), t0 = useRef(0), fin = useRef(), at = useRef(), [seg, setSeg] = useState(0), lim = e?.o.reloj;
-  useEffect(() => { if (activa && !t0.current) t0.current = Date.now(); if (activa && !res && (e.audio || e.o.lee)) suena(e.en).then(v => v === false && S.pref.sonido && e.audio && decir(e.en)); if (!activa) return; return callar; }, [activa]);
+export const pausar = (q, min) => A.savePref({ pausa: { ...S.pref.pausa, [q]: min ? Date.now() + min * 6e4 : 0 } });
+export const Pausas = () => ['habla', 'oye'].filter(enPausa).map(q => html`<div class="nota" key=${q}><p>Sin ejercicios de ${q === 'habla' ? 'hablar' : 'oír'} hasta las ${new Date(S.pref.pausa[q]).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.</p><button class="plano izq" onClick=${() => pausar(q, 0)}>Volver a ponerlos</button></div>`);
+export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente, refuerza, salta }) {
+  const [e, setE] = useState(() => typeof item === 'string' ? ejercicio(item) : ejercicio(item.id, item.o)), [ve, setVe] = useState(!!S.pref.trad), vista = useRef(!!S.pref.trad), [tocaba, setTocaba] = useState(false), [res, setRes] = useState(null), t0 = useRef(0), fin = useRef(), at = useRef(), [seg, setSeg] = useState(0), lim = e?.o.reloj;
+  const nuevaE = () => { const id = item.id || item; return ejercicio(id, typeof item === 'string' ? {} : item.o); };
+  useEffect(() => { if (activa && !t0.current) t0.current = Date.now(); if (activa && !res && e && tipoVoz(e.modo) && callado(e, e.modo) !== e.modo) return setE(nuevaE()); if (activa && !res && (e.audio || e.o.lee)) suena(e.en).then(v => v === false && S.pref.sonido && e.audio && decir(e.en)); if (!activa) return; return callar; }, [activa]);
   // Un texto antiguo sin traducción: se pide ahora y se guarda.
   useEffect(() => { if (!activa || e?.k !== 'w' || e.w.es) return; const [a, n] = e.id.slice(2).split('.'); traduce([e.w.fb]).then(([x]) => { const q = S.textos.find(t => t.text_id === a); if (!x || !q) return; const E = JSON.parse(q.errors_json); E[n].es = e.es = x; A.saveTexto({ ...q, errors_json: JSON.stringify(E) }); setSeg(s => s + .001); }); }, [activa]);
   useEffect(() => { if (!lim || res || !activa) return; const z = setInterval(() => setSeg(s => s + .1), 100); return () => clearInterval(z); }, [activa, !!res]);
@@ -140,6 +146,8 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
     if (c.ok !== null) tono(c.ok ? 1 : 0); if (e.modo !== 'par' && e.modo !== 'habla') setTimeout(() => suena(e.en), 0);
     if (feed && c.ok !== null) at.current = evaluada(e, c, c.ok ? c.pista ? 2 : 3 : 1); setRes(c); setTimeout(() => fin.current?.focus({ preventScroll: !!feed }), 50);
   };
+  // Saltar no cuenta como fallo ni toca el repaso: la tarjeta vuelve otro día.
+  const q = !res && tipoVoz(e?.modo || ''), saltar = () => { callar(); salta(e); avisar('Saltada. No cuenta como fallo.', [q === 'habla' ? 'Sin hablar 1 hora' : 'Sin escuchar 1 hora', () => { pausar(q, 60); avisar(`Una hora sin ejercicios de ${q === 'habla' ? 'hablar' : 'oír'}.`, ['Deshacer', () => pausar(q, 0)]); }]); };
   const sug = !res ? 0 : res.ok === false ? 1 : res.ok === null ? 0 : res.pista ? 2 : 3, nota = n => { callar(); if (feed) { evaluada(e, res, n); siguiente(); } else evaluada(e, res, n); };
   const vale = () => { if (e.k === 'v' && e.resp === 'es') A.savePref({ vale: { ...S.pref.vale, [e.id]: [...(S.pref.vale?.[e.id] || []), res.t] } }); if (feed) { A.saveReview(repasar(e.r, 3)); A.fixAttempt(at.current, { correct: true, self_score: 3, error_type: '' }); } setRes({ ...res, ok: true, partes: 0 }); };
   useEffect(() => { // teclado: 1-4 elige o puntúa, Intro sigue
@@ -159,7 +167,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
   return html`<div class=${'tarjeta k' + e.k}>${!!lim && !res && html`<div class="reloj"><i style=${{ width: 100 - seg / lim * 100 + '%' }}></i></div>`}
     <div class="cara"><p class="mot">${e.motivo}${e.k === 't' ? html`<b>${e.T.n}, ${FORMAS[e.f].toLowerCase()}</b>` : e.k === 'j' ? html`<b>${e.j.reg === 'todas' ? 'En todas partes' : e.j.reg}</b>` : ''}</p>${dib}${cuerpo}<${Lado} id=${e.id} oye=${oyeYa} sabida=${sabida}/></div>
     <div class=${'abajo' + (res ? ' res' : '')}>${!res ? html`${e.k === 'r' && !e.r.reps && !e.o.sinref && html`<${Regla} r=${e.R}/>`}<h3>${e.pide}</h3>${tocaba && html`<p class="aviso" role="status">Aquí se espera que cuentes esto: ${e.es} Prueba otra vez.</p>`}${e.mc ? html`<div class=${'opciones' + (e.modo === 'verdad' ? ' dos' : '')}>${e.ops.map(([w, t], i) => html`<button key=${w} lang=${/eligeES|oye|verdad/.test(e.modo) ? 'es' : 'en'} onClick=${() => listo(w)}><kbd>${i + 1}</kbd>${t}</button>`)}</div>${!feed && html`<button class="plano" onClick=${() => listo('', true)}>No la sé</button>`}`
-      : e.trozos ? html`<${Trozos} e=${e} listo=${listo}/><button class="plano" onClick=${() => listo('', true)}>No la sé</button>` : /^(habla|di)$/.test(e.modo) ? html`<${Habla} listo=${listo} dice=${e.en}/>` : html`<${Escribe} e=${e} listo=${listo}/>`}`
+      : e.trozos ? html`<${Trozos} e=${e} listo=${listo}/><button class="plano" onClick=${() => listo('', true)}>No la sé</button>` : /^(habla|di)$/.test(e.modo) ? html`<${Habla} listo=${listo} dice=${e.en}/>` : html`<${Escribe} e=${e} listo=${listo}/>`}${q && salta && html`<button type="button" class="blanco ancho" onClick=${saltar}>Saltar: ahora no puedo ${q === 'habla' ? 'hablar' : 'escuchar'}</button>`}`
       : html`<h3 ref=${fin} tabindex="-1" class=${res.ok ? 'bien' : res.ok === false && !res.nada ? 'fallo' : ''}>${res.ok ? azarFijo(e) : res.nada ? (lim && seg >= lim ? 'Se acabó el tiempo' : 'Así se dice') : res.ok === null ? 'Escucha el modelo y compárate' : res.libre ? 'Compara tu versión' : e.mc ? 'No es esa' : 'Casi'}</h3>
         ${res.extra && html`<p>${res.extra}</p>`}${res.voz !== undefined && html`<p>Se ha entendido el ${Math.round(res.voz * 100)} %.</p>`}
         ${!res.ok && !res.nada && (res.W ? html`<${Frase} t=${e.en} W=${res.W} clase="en"/>` : res.partes ? html`<${Partes} p=${res.partes}/>` : res.t && !e.mc && html`<p class="partes"><del>${res.t}</del></p>`)}
@@ -178,7 +186,7 @@ export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente
 const azarFijo = e => e.bravo ||= adulto() ? 'Correcto' : azar(['¡Eso es!', '¡Clavado!', '¡Bien!', '¡Perfecto!', '¡Así se hace!']);
 const idDe = x => typeof x === 'string' ? x : x.id;
 export function Practica({ lista, titulo, o, salir }) {
-  useDatos(); const [cola, setCola] = useState(() => lista.filter(x => ficha(idDe(x))).map(x => typeof x === 'string' && o ? { id: x, o: typeof o === 'function' ? o(x) : o } : x)), [i, setI] = useState(0), [hechas, setH] = useState([]), [pre, setPre] = useState(null), fin = i >= cola.length;
+  useDatos(); const [cola, setCola] = useState(() => lista.filter(x => ficha(idDe(x))).map(x => typeof x === 'string' && o ? { id: x, o: typeof o === 'function' ? o(x) : o } : x)), [i, setI] = useState(0), [hechas, setH] = useState([]), [pre, setPre] = useState(null), [sal, setSal] = useState(0), fin = i >= cola.length;
   useEffect(() => { if (fin && !pre && hechas.length) setPre({ d: o?.fin?.(), H: nuevosHitos() }); }, [fin]);
   const evaluada = (e, res, n, ej) => {
     anota(e, res, n); if (res.ok) A.puntos(e.mc ? 5 : 10); setH([...hechas, { id: e.id, t: e.t, n }]); let q = [...cola]; const quedan = q.slice(i + 1).some(x => idDe(x) === e.id);
@@ -190,7 +198,7 @@ export function Practica({ lista, titulo, o, salir }) {
   const sabida = () => { const id = idDe(cola[i]); setCola(cola.filter((x, k) => k <= i || idDe(x) !== id)); setI(i + 1); };
   const mal = [...new Map(hechas.filter(h => h.n < 3).map(h => [h.id, h])).values()];
   return html`<div class="practica"><header><button class="redondo" aria-label="Salir de la práctica" onClick=${salir}><${Ico} n="x"/></button><div><span>${titulo}</span><${Barra} v=${i} de=${cola.length}/></div><b>${Math.min(i + 1, cola.length)}/${cola.length}</b><${Sonido}/></header>
-    ${i < cola.length ? html`<${Tarjeta} key=${i + idDe(cola[i])} item=${cola[i]} evaluada=${evaluada} sabida=${sabida} refuerza=${(e, res, ej) => evaluada(e, res, 1, ej)}/>` : html`<div class="final">${!adulto() && html`<div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div>`}<h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>${pre && html`<${Logrados} L=${pre.H}/><${Hallazgo} d=${pre.d}/>`}
-      ${mal.length ? html`<p>Estas volverán antes:</p><ul>${mal.map(h => html`<li key=${h.id}>${h.t}</li>`)}</ul><button class="negro" onClick=${() => { setCola(mal.map(h => ({ id: h.id, o: { prod: true } }))); setI(0); setH([]); }}>Repetir las difíciles</button>` : html`<p>Todas te han salido bien. Volverán cuando toque.</p>`}
+    ${i < cola.length ? html`<${Tarjeta} key=${i + idDe(cola[i])} item=${cola[i]} evaluada=${evaluada} sabida=${sabida} salta=${() => { setSal(sal + 1); setI(i + 1); }} refuerza=${(e, res, ej) => evaluada(e, res, 1, ej)}/>` : html`<div class="final">${!adulto() && html`<div class="img" aria-hidden="true">${mal.length ? '💪' : '🎯'}</div>`}<h2>${new Set(hechas.map(h => h.id)).size} tarjetas trabajadas</h2>${pre && html`<${Logrados} L=${pre.H}/><${Hallazgo} d=${pre.d}/>`}
+      ${mal.length ? html`<p>Estas volverán antes:</p><ul>${mal.map(h => html`<li key=${h.id}>${h.t}</li>`)}</ul><button class="negro" onClick=${() => { setCola(mal.map(h => ({ id: h.id, o: { prod: true } }))); setI(0); setH([]); }}>Repetir las difíciles</button>` : hechas.length > 0 && html`<p>Todas te han salido bien. Volverán cuando toque.</p>`}${sal > 0 && html`<p>${sal === 1 ? 'Has saltado una. Volverá' : `Has saltado ${sal}. Volverán`} cuando puedas hacerla${sal > 1 ? 's' : ''}.</p>`}
       <button class=${mal.length ? 'plano' : 'negro'} onClick=${salir}>${o?.plan ? 'Seguir con el plan' : 'Terminar'}</button></div>`}</div>`;
 }

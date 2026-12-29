@@ -2,7 +2,7 @@
 import { html, useState, useEffect, useRef, Ico, avisar } from './ui.js';
 import { S } from './almacen.js';
 import { analiza, Fluidez } from './fluidez.js';
-import { decir, callar, puedeGrabar, puedeOir } from './voz.js';
+import { decir, callar, puedeGrabar, conMicro } from './voz.js';
 const K = 'ingles.v2.grabaaparte', lee = () => { try { return localStorage.getItem(K) === '1'; } catch (e) { return false; } };
 let aparte = lee(), vetado = false, raro = 0, clip = null, sonando = null; const oy = new Set(), di = () => oy.forEach(f => f());
 export const quiere = () => S.pref.graba !== false && puedeGrabar();
@@ -35,7 +35,7 @@ const toca = url => { callar(); calla(); sonando = new Audio(url); return new Pr
 export function MiVoz({ t, modelo = t }) {
   const [, re] = useState(0), [g, setG] = useState(null), gr = useRef(), vivo = useRef(true); useEffect(() => { const f = () => re(n => n + 1); oy.add(f); return () => { oy.delete(f); vivo.current = false; gr.current?.suelta(); }; }, []); useEffect(() => () => { if (clip?.t === t) olvida(); }, [t]);
   const graba = async () => { if (g) { const r = await g.para(); setG(null); gr.current = null; return pon(t, r, modelo); } olvida(); callar(); try { const x = await toma(); if (!vivo.current) return x.suelta(); gr.current = x; setG(x); } catch (e) { avisar('No se ha podido usar el micrófono. Revisa el permiso en los ajustes del navegador.'); } };
-  if (!quiere()) return null; const c = clip?.t === t ? clip : null, solo = aparte || !puedeOir(); if (!c && !solo) return null;
+  if (!quiere()) return null; const c = clip?.t === t ? clip : null, solo = aparte || !conMicro(); if (!c && !solo) return null;
   return html`<div class="mivoz" role="group" aria-label="Tu grabación">${c ? html`<div class="botones"><button type="button" class="voz" onClick=${() => toca(c.url)}><${Ico} n="voz"/>Tu voz</button>${modelo && html`<button type="button" class="voz" onClick=${async () => { calla(); await decir(modelo); if (clip === c) toca(c.url); }}>Modelo y tú</button>`}<button type="button" class="voz" disabled=${c.guardada} onClick=${() => guarda(c)}>${c.guardada ? 'Guardada' : 'Guardar'}</button></div>${!c.guardada && html`<p class="gris">Se borra al seguir si no la guardas.</p>`}${modelo && c.dicho && html`<${Fluidez} m=${c.m} t=${c.dicho}/>`}` : ''}
     ${solo && html`<button type="button" class=${'voz' + (g ? ' on' : '')} onClick=${graba}><${Ico} n="mic"/>${g ? 'Parar' : c ? 'Grabarme otra vez' : 'Grabarme y comparar'}</button>`}</div>`;
 }
