@@ -1,7 +1,7 @@
 // Tarjetas a medida, contrarreloj, historias, inglés de la calle, errores.
 import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
-import { D, ids, ficha, baraja, sesion, aprox } from './datos.js';
+import { D, NIV, ids, ficha, baraja, sesion, aprox } from './datos.js';
 import { nuevas, Historia } from './feed.js';
 import { errores, TIPOS } from './errores.js';
 import { patrones, prueba } from './reglas.js';
@@ -26,12 +26,18 @@ export function Tarjetas() {
 }
 export function Contrarreloj() {
   const [q, setQ] = useState(null), [s, setS] = useState(60), [pt, setPt] = useState(0), [mal, setMal] = useState([]), [est, setEst] = useState('antes'), [ra, setRa] = useState(0), pool = useRef([]), fin = useRef(0);
-  const saca = () => { if (pool.current.length < 5) pool.current = baraja([...Object.keys(S.rev).filter(i => i[0] === 'v' && ficha(i) && !S.rev[i].known), ...nuevas('')]); const p = ficha(pool.current.pop()).p, o = D.pal.get(ficha(pool.current[0]).p.w), si = Math.random() < .5 || o.es === p.es; setQ({ p, si, es: (si ? p : o).es.split(',')[0] }); };
+  // La traducción falsa cambia siempre: misma clase de palabra y nivel parecido, sin repetir ninguna en la partida ni dar un sinónimo.
+  const sig = p => (p.ke || p.es).toLowerCase().split(/, */), pinta = p => p.es.split(',')[0].trim(), usadas = useRef(new Set()), racha = useRef([0, 0]);
+  const falsa = p => { const mio = sig(p), niv = NIV.indexOf(p.lv), vale = [...D.pal.values()].filter(q => q.es && q.w !== p.w && !usadas.current.has(pinta(q)) && !sig(q).some(x => mio.includes(x)) && !p.es.includes(pinta(q))), cerca = vale.filter(q => q.cat === p.cat && Math.abs(NIV.indexOf(q.lv) - niv) <= 1), L = cerca.length > 9 ? cerca : vale; return L[Math.random() * L.length | 0]; };
+  const saca = () => {
+    if (!pool.current.length) pool.current = baraja([...new Set([...Object.keys(S.rev).filter(i => i[0] === 'v' && ficha(i) && !S.rev[i].known), ...nuevas('')])]);
+    const p = ficha(pool.current.pop()).p, [ult, n] = racha.current; let si = n > 2 ? !ult : Math.random() < .5; const o = si ? null : falsa(p); if (!o) si = true; racha.current = [si, si === ult ? n + 1 : 1]; const es = pinta(o || p); usadas.current.add(es); setQ({ p, si, es });
+  };
   useEffect(() => { if (est !== 'juega') return; const z = setInterval(() => { const r = Math.max(0, Math.ceil((fin.current - Date.now()) / 1000)); setS(r); if (!r) { setEst('fin'); tono(2); } }, 200); return () => clearInterval(z); }, [est]);
   useEffect(() => { if (est === 'fin') { A.puntos(pt); if (pt > (S.perfil.best_rush || 0)) A.savePerfil({ best_rush: pt }); } }, [est]);
   const di = v => { const ok = v === q.si; tono(ok ? 1 : 0); A.logAttempt({ card_id: 'v:' + q.p.w, mode: 'verdad', correct: ok, user_input: ok ? '' : (v ? 'Sí: ' : 'No: ') + q.es, expected: ok ? '' : q.p.es, error_type: ok ? '' : 'vocab', response_ms: 2000 }); if (ok) { setPt(pt + 10 + Math.min(20, ra * 2)); setRa(ra + 1); } else { setRa(0); fin.current -= 3000; setMal([...mal, q.p]); } saca(); };
   useEffect(() => { if (est !== 'juega') return; const f = e => { if (e.key === 'ArrowLeft') di(false); if (e.key === 'ArrowRight') di(true); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
-  const empieza = () => { setPt(0); setMal([]); setRa(0); setS(60); fin.current = Date.now() + 60000; saca(); setEst('juega'); };
+  const empieza = () => { setPt(0); setMal([]); setRa(0); setS(60); usadas.current.clear(); fin.current = Date.now() + 60000; saca(); setEst('juega'); };
   return html`<${Cab} t="Contrarreloj" atras="inicio" clase="m-reloj">${est === 'juega' && html`<div class="marcador"><b>${s}</b><b>${pt}</b><b>${adulto() ? 'x' : '🔥 '}${ra}</b></div>`}<//>
     ${est === 'juega' ? html`<div class="rapida"><h2 class="en" lang="en">${q.p.w}</h2><p class="gris">${aprox(q.p.ipa)}</p><p class="prop">= ${q.es}</p><div class="dos"><button class="blanco" onClick=${() => di(false)}>No</button><button class="negro" onClick=${() => di(true)}>Sí</button></div></div>`
       : html`<div class="vacio">${est === 'fin' ? html`<h2>${pt} puntos</h2><p>${pt >= (S.perfil.best_rush || 0) && pt ? '¡Tu mejor marca!' : 'Tu mejor marca: ' + (S.perfil.best_rush || 0)}</p>${mal.length > 0 && html`<p>Has fallado:</p><div class="lista">${mal.map((p, i) => html`<div class="par" key=${i}><b lang="en">${p.w}</b><span>${p.es}</span></div>`)}</div><button class="blanco" onClick=${() => practicar([...new Set(mal.map(p => 'v:' + p.w))], 'Falladas', { prod: true })}>Practicar las falladas</button>`}` : html`<h2>60 segundos</h2><p>Sale una palabra con una traducción. Di si es correcta. Cada fallo resta 3 segundos.</p><p>Tu mejor marca: ${S.perfil.best_rush || 0}</p>`}<button class="negro ancho" onClick=${empieza}>${est === 'fin' ? 'Otra vez' : 'Empezar'}</button></div>`}`;
