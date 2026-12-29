@@ -1,5 +1,6 @@
 // CurriculumEngine: carga data/, crea tarjetas a partir de su id y arma sesiones.
 // Ids: v:palabra · t:tiempo-forma · i:verbo · f:C001 · p:ship-sheep · j:gonna (calle) · w:texto.n (error de un texto) · d:charla.n (turno de conversación) · r:regla.n · x:n (elegir tiempo) · l:lectura.n (frase leída)
+import { CURSO } from './idioma.js';
 import { plano } from './texto.js';
 import { TIEMPOS, FORMAS } from './tiempos.js';
 import { vence, recuerdo } from './srs.js';
@@ -21,7 +22,7 @@ export const D = {
 };
 const F = 'id,level,pilar,reg,chunk,en,es,trap,nota,link,opts,answer,formal,colo'.split(',');
 export async function cargar() {
-  const [te, di, ir, pa, fr, ca, hi, da, pr, sf, ch, rg, el, se, le, ip] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt', 'charlas.txt', 'reglas.txt', 'elige.txt', 'serie.txt', 'lecturas.txt', 'ipa.txt'].map(async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
+  const [te, di, ir, pa, fr, ca, hi, da, pr, sf, ch, rg, el, se, le, ip] = await Promise.all(['temas.txt', 'dic.tsv', 'irregulares.txt', 'pares.txt', 'frases.tsv', 'calle.txt', 'historias.txt', 'datos.txt', 'prueba.txt', 'sinfoto.txt', 'charlas.txt', 'reglas.txt', 'elige.txt', 'serie.txt', 'lecturas.txt', 'ipa.txt'].map(async f => { const r = await fetch(CURSO.datos + f); if (!r.ok) throw Error(f); return (await r.text()).trim(); }));
   let t; for (const l of te.split('\n')) {
     if (l[0] === '#') { const [id, n, e] = l.slice(1).split('|'); D.temas.push(t = { id, n, e, w: [] }); }
     else for (const x of l.split(';')) { const [w, es, em] = x.split('='); if (!D.pal.has(w)) { D.pal.set(w, { w, es, em: em || '', tema: t.id }); t.w.push(w); } }

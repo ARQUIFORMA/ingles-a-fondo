@@ -1,7 +1,7 @@
 // Entrada, inicio y materias.
 import { Resumen } from './avance.js';
 import { Hoy } from './sorpresa.js';
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar, Sonido, Foto, avisar, Tema as Claro } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Hoja, ir, practicar, Sonido, Foto, avisar, Tema as Claro, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, NIV, PILARES, sesion, aleatoria, vencidas } from './datos.js';
 import { dominada, diaDe } from './srs.js';
@@ -53,25 +53,25 @@ export function Tiempos() {
       <div class="lista">${TIEMPOS.filter(t => t.g === g).map(t => { const c = cuenta(ids.t(t.id)); return html`<button key=${t.id} onClick=${() => ir('tiempo-' + t.id)}><span><b>${t.n}</b><small lang="en">${frase(t, 'afi', PERSONAS[3], VERBOS[0], false).en}</small></span><small>${t.l}, ${c[0]}/3</small></button>`; })}</div></section>`)}`;
 }
 export function Tiempo({ id }) {
-  const T = tiempo(id), [f, setF] = useState('afi'), [v, setV] = useState(VERBOS[0].b); if (!T) return html`<${Cab} t="Tiempo no encontrado" atras="tiempos"/>`;
+  const T = tiempo(id), [f, setF] = useState('afi'), [v, setV] = useState(VERBOS[0].b), [toca, setToca] = useState(''); if (!T) return html`<${Cab} t="Tiempo no encontrado" atras="tiempos"/>`;
   const vb = VERBOS.find(x => x.b === v), k = Object.keys(FORMAS).indexOf(f);
   return html`<${Cab} t=${T.n} sub=${T.i + ', nivel ' + T.l} atras="tiempos" clase="m-tiempos"/><${Linea} d=${T.dib}/><p>${T.uso}</p>
     <${Seg} etiqueta="Forma" ops=${Object.entries(FORMAS)} valor=${f} cambia=${setF}/><p class="formula">${T.f[k]}</p>
     <${Elige} id="verbo" etiqueta="Verbo" valor=${v} ops=${VERBOS.map(x => [x.b, emo(x.em) + x.b + ' ' + x.o, x.inf + ' ' + x.oe])} cambia=${setV}/>
-    <div class="lista">${PERSONAS.map(p => { const x = frase(T, f, p, vb); return html`<button key=${p[0]} onClick=${() => decir(x.en)}><span><b class="en" lang="en">${x.en}</b><small>${x.es}</small></span><${Ico} n="voz"/></button>`; })}</div>
+    <div class="lista">${PERSONAS.map(p => { const x = frase(T, f, p, vb); return html`<button key=${p[0]} onClick=${() => { setToca(x.en); decir(x.en); }}><span><b class="en" lang="en">${x.en}</b>${(ve() || toca === x.en) && html`<small>${x.es}</small>`}</span><${Ico} n="voz"/></button>`; })}</div>
     <div class="nota"><b>Ojo</b><p>${T.ojo}</p></div><button class="negro ancho pega" onClick=${() => practicar([...ids.t(id), ...ids.t(id)], T.n)}>Practicar este tiempo</button>`;
 }
 export function Irregulares() {
-  const [todos, setT] = useState(false), l = Object.values(D.irr).filter(v => todos || !v.extra);
-  return html`<${Cab} t="Verbos irregulares" atras="inicio" clase="m-irregulares"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.i(), S.rev), 'Verbos irregulares')}>Practicar 10</button>
-    <table><thead><tr><th>Base</th><th>Pasado</th><th>Participio</th></tr></thead><tbody>${l.map(v => html`<tr key=${v.b} onClick=${() => decir([v.b, v.pas, v.par].join(', ').replace(/\//g, ' or '))}><td lang="en"><b>${v.b}</b><small lang="es">${v.es}</small></td><td lang="en">${v.pas.replace('/', ' / ')}<small lang="es">${v.esPas}</small></td><td lang="en">${v.par.replace('/', ' / ')}<small lang="es">${v.esPar}</small></td></tr>`)}</tbody></table>
+  const [todos, setT] = useState(false), [toca, setToca] = useState(''), l = Object.values(D.irr).filter(v => todos || !v.extra);
+  return html`<${Cab} t="Verbos irregulares" atras="inicio" clase="m-irregulares"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.i(), S.rev), 'Verbos irregulares')}>Practicar 10</button><p class="gris">Toca un verbo para oírlo y ver qué significa.</p>
+    <table><thead><tr><th>Base</th><th>Pasado</th><th>Participio</th></tr></thead><tbody>${l.map(v => html`<tr key=${v.b} onClick=${() => { setToca(v.b); decir([v.b, v.pas, v.par].join(', ').replace(/\//g, ' or ')); }}><td lang="en"><b>${v.b}</b>${(ve() || toca === v.b) && html`<small lang="es">${v.es}</small>`}</td><td lang="en">${v.pas.replace('/', ' / ')}${(ve() || toca === v.b) && html`<small lang="es">${v.esPas}</small>`}</td><td lang="en">${v.par.replace('/', ' / ')}${(ve() || toca === v.b) && html`<small lang="es">${v.esPar}</small>`}</td></tr>`)}</tbody></table>
     <button class="plano" onClick=${() => setT(!todos)}>${todos ? 'Ver solo los esenciales' : 'Ver también los menos frecuentes'}</button>`;
 }
 export function Frases() {
   const [l, setL] = useState(''), [p, setP] = useState(''), [r, setR] = useState(''), [ab, setAb] = useState(''), x = ids.f(l, p, r);
   return html`<${Cab} t="Frases y trampas" atras="inicio" clase="m-frases"/><div class="tres"><${Elige} id="fn" etiqueta="Nivel" valor=${l} ops=${opNiv(1)} cambia=${setL}/><${Elige} id="fp" etiqueta="Pilar" valor=${p} ops=${[['', 'Todos'], ...PILARES.slice(1).map((t, i) => [String(i + 1), t])]} cambia=${setP}/><${Elige} id="fr" etiqueta="Registro" valor=${r} ops=${[['', 'Todos'], ['formal', 'Formal'], ['neutro', 'Neutro'], ['coloquial', 'Coloquial']]} cambia=${setR}/></div>
     ${x.length ? html`<button class="negro ancho" onClick=${() => practicar(sesion(x, S.rev), 'Frases y trampas')}>Practicar ${Math.min(10, x.length)}</button>
-    <div class="lista">${x.map(i => { const u = D.frases.find(z => z.id === i.slice(2)), [mal, por] = u.trap.split('|'), o = ab === i; return html`<div key=${i}><button aria-expanded=${o} onClick=${() => setAb(o ? '' : i)}><span><b class="en" lang="en">${u.chunk}</b><small>${u.es}</small></span><small>${u.level}</small></button>
+    <div class="lista">${x.map(i => { const u = D.frases.find(z => z.id === i.slice(2)), [mal, por] = u.trap.split('|'), o = ab === i; return html`<div key=${i}><button aria-expanded=${o} onClick=${() => setAb(o ? '' : i)}><span><b class="en" lang="en">${u.chunk}</b>${ve() && html`<small>${u.es}</small>`}</span><small>${u.level}</small></button>
       ${o && html`<div class="abierto"><dl><dt>En español</dt><dd>${u.es}</dd><dt>Lo que suele salir</dt><dd class="mal" lang="en">${mal}</dd><dt>Natural</dt><dd class="en" lang="en"><b>${u.en}</b> <${Voz} t=${u.en}/></dd><dt>Más formal</dt><dd lang="en">${u.formal}</dd><dt>Más coloquial</dt><dd lang="en">${u.colo}</dd></dl><p>${por}</p><p>${u.nota}</p></div>`}</div>`; })}</div>` : html`<p>Ninguna frase cumple los tres filtros. Quita alguno.</p>`}`;
 }
 export function Escucha() {

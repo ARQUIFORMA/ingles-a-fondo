@@ -1,5 +1,5 @@
 // Producción propia: escribir textos corregidos y hablar.
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Interruptor, ir, practicar, avisar } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Interruptor, ir, practicar, avisar, Trad } from './ui.js';
 import { S, A, uid, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja } from './datos.js';
 import { corregir } from './corrector.js';
@@ -50,7 +50,7 @@ export function Hablar() {
   return html`<${Cab} t="Hablar" atras="inicio" clase="m-hablar"/><${Seg} etiqueta="Qué practicar" ops=${[['palabras', 'Palabras'], ['frases', 'Frases'], ['calle', 'Calle'], ['traba', 'Difícil']]} valor=${q} cambia=${otra}/>
     <div class="fijo"><${Frase} t=${x.en} W=${r?.W} clase="en" n=${f} elige=${setF}/><div class="junto"><${Micro} key=${x.en + !!r} listo=${oido} dice=${x.en} txt=${r ? 'Repetir' : 'Hablar'}/><button class="blanco" onClick=${() => otra()}>Otra</button></div></div>
     ${r && html`<div role="status"><h2 class=${r.nota >= .75 ? 'bien' : 'fallo'}>${r.nota >= .95 ? 'Se te entiende perfecto' : r.nota >= .75 ? 'Se te entiende bien' : 'Aún no se entiende todo'}</h2><p>El teléfono ha oído: <b lang="en">${r.t}</b></p></div>`}<${Foco} t=${x.en} W=${r?.W} n=${f} cierra=${() => setF(null)}/><${MiVoz} t=${x.en}/>
-    <div class="sombra"><${Fonema} w=${x.en}/><p>${x.es}</p><div class="botones centro"><${Voz} t=${x.en} txt="Escuchar"/><button class="voz" onClick=${() => decir(x.en, .55)}>Despacio</button></div>${/\s/.test(x.en) && html`<p class="gris">Toca cualquier palabra para oírla y ver cómo se dice.</p>`}</div>
+    <div class="sombra"><${Fonema} w=${x.en}/>${x.id ? html`<${Trad} key=${x.en}><p>${x.es}</p><//>` : html`<p>${x.es}</p>`}<div class="botones centro"><${Voz} t=${x.en} txt="Escuchar"/><button class="voz" onClick=${() => decir(x.en, .55)}>Despacio</button></div>${/\s/.test(x.en) && html`<p class="gris">Toca cualquier palabra para oírla y ver cómo se dice.</p>`}</div>
     <${PorPartes} t=${x.en}/>
     <p class="gris">Mide si se te entiende, no tu acento. Tu grabación no sale de este dispositivo y se borra sola si no la guardas; el reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p><${Grabaciones}/>`;
 }

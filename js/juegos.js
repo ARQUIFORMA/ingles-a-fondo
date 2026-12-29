@@ -1,5 +1,6 @@
 // Tarjetas a medida, contrarreloj, historias, inglés de la calle, errores.
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar } from './ui.js';
+import { AP, DE } from './idioma.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, Trad, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, NIV, ids, ficha, baraja, sesion, aprox } from './datos.js';
 import { nuevas, Historia } from './feed.js';
@@ -8,7 +9,7 @@ import { patrones, prueba } from './reglas.js';
 import { decir, suena, tono, puedeOir } from './voz.js';
 import { opNiv, nivel } from './pantallas.js';
 import { deLista } from './diccionario.js';
-const VER = { en: 'La palabra en inglés', es: 'La palabra en español', foto: 'Solo la foto', audio: 'Solo el audio', mix: 'Alternando inglés y español' };
+const VER = { en: 'La palabra en ' + AP.nombre, es: 'La palabra en ' + DE.nombre, foto: 'Solo la foto', audio: 'Solo el audio', mix: `Alternando ${AP.nombre} y ${DE.nombre}` };
 const MODO = { en: { escribe: 'traduce', elige: 'eligeES', habla: 'habla' }, es: { escribe: 'escribe', elige: 'elige', habla: 'di' }, foto: { escribe: 'foto', elige: 'elige', habla: 'di' }, audio: { escribe: 'dicta', traduce: 'dictaES', elige: 'oye', habla: 'habla' } };
 export function Tarjetas() {
   const c = { ver: 'en', resp: 'escribe', foto: true, ipa: true, lee: true, pista: true, reloj: false, nivel: nivel(), de: 'todas', tema: '', n: 10, ...S.pref.tj }, pon = x => A.savePref({ tj: { ...c, ...x } });
@@ -50,7 +51,7 @@ const TC = [['', 'Todo'], ['corto', 'Formas cortas (gonna, wanna)'], ['jerga', '
 export function Calle() {
   const [t, setT] = useState(''), [r, setR] = useState(''), [ab, setAb] = useState(''), regs = [...new Set(D.calle.map(j => j.reg))], L = D.calle.filter(j => (!t || j.tipo === t) && (!r || j.reg === r));
   return html`<${Cab} t="Inglés de la calle" sub="Lo que oyes en series y chats, y no sale en los libros." atras="inicio" clase="m-calle"/><div class="dos"><${Elige} id="ct" etiqueta="Tipo" valor=${t} ops=${TC} cambia=${setT}/><${Elige} id="cr" etiqueta="Dónde se dice" valor=${r} ops=${[['', 'Todos'], ...regs.map(x => [x, x === 'todas' ? 'En todas partes' : x])]} cambia=${setR}/></div>
-    ${L.length ? html`<button class="negro ancho" onClick=${() => practicar(sesion(L.map(j => 'j:' + j.w), S.rev), 'Inglés de la calle')}>Practicar ${Math.min(10, L.length)}</button><div class="lista">${L.map(j => html`<div key=${j.w}><button aria-expanded=${ab === j.w} onClick=${() => { decir(j.w); setAb(ab === j.w ? '' : j.w); }}><span><b lang="en">${j.w}</b><small>${j.es}</small></span><small>${j.lv}</small></button>${ab === j.w && html`<div class="abierto"><p lang="en">= ${j.full}</p><p lang="en"><b>${j.ex}</b> <${Voz} t=${j.ex}/></p><p>${j.exes}</p><p class="gris">${j.reg === 'todas' ? 'Se oye en todas partes.' : 'Se oye sobre todo en: ' + j.reg + '.'}</p></div>`}</div>`)}</div>` : html`<p>No hay nada con esos filtros. Quita uno.</p>`}`;
+    ${L.length ? html`<button class="negro ancho" onClick=${() => practicar(sesion(L.map(j => 'j:' + j.w), S.rev), 'Inglés de la calle')}>Practicar ${Math.min(10, L.length)}</button><div class="lista">${L.map(j => html`<div key=${j.w}><button aria-expanded=${ab === j.w} onClick=${() => { decir(j.w); setAb(ab === j.w ? '' : j.w); }}><span><b lang="en">${j.w}</b>${ve() && html`<small>${j.es}</small>`}</span><small>${j.lv}</small></button>${ab === j.w && html`<div class="abierto"><p>${j.es}</p><p lang="en">= ${j.full}</p><p lang="en"><b>${j.ex}</b> <${Voz} t=${j.ex}/></p><${Trad}><p>${j.exes}</p><//><p class="gris">${j.reg === 'todas' ? 'Se oye en todas partes.' : 'Se oye sobre todo en: ' + j.reg + '.'}</p></div>`}</div>`)}</div>` : html`<p>No hay nada con esos filtros. Quita uno.</p>`}`;
 }
 export function Errores() {
   const { pend, ok } = errores(), [ab, setAb] = useState(''), G = Object.keys(TIPOS).map(t => [t, pend.filter(e => e.tipo === t)]).filter(g => g[1].length).sort((a, b) => b[1].length - a[1].length), ids = l => l.slice(0, 15).map(e => e.card_id), va = (l, t) => practicar(ids(l), t, { prod: true });

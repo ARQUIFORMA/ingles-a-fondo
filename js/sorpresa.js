@@ -1,5 +1,5 @@
 // Lo que cambia cada día: un reto distinto, una serie por episodios y curiosidades que se van coleccionando.
-import { html, useState, Ico, Voz, Cab, ir, practicar, dominar } from './ui.js';
+import { html, useState, Ico, Voz, Cab, ir, practicar, dominar, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, sesion, vencidas } from './datos.js';
 import { diaDe, DIA } from './srs.js';
@@ -35,7 +35,7 @@ export function Hoy() {
     <section class="plan"><h2>Hoy, distinto</h2><div class="lista"><button onClick=${() => practicar(f(), tt(t), ok ? undefined : { fin: gana, reto: true })}>${!adulto() && html`<i class="emo" aria-hidden="true">${e}</i>`}<span><b>${tt(t)}</b><small>${ok ? 'Superado. Mañana: ' + (typeof man[0] === 'function' ? 'tema sorpresa' : man[0].toLowerCase()) : s}</small></span>${ok ? html`<small>Hecho</small>` : html`<${Ico} n="sigue"/>`}</button>
       <button onClick=${() => ir('serie' + (leido || !ep ? '' : '-' + n))}>${!adulto() && html`<i class="emo" aria-hidden="true">🗝️</i>`}<span><b>${leido || !ep ? 'La llave número siete' : `Episodio ${n + 1}: ${ep.t}`}</b><small>${!ep ? 'Serie completa. Vuelve a leerla cuando quieras' : leido ? 'Mañana, el siguiente episodio' : n ? 'La historia sigue' : 'Una serie de misterio, un episodio al día'}</small></span><${Ico} n="sigue"/></button>
       ${fj.length > 0 && html`<button onClick=${() => fj.length === 1 ? dominar(fj[0].id) : ir('fijar')}>${!adulto() && html`<i class="emo" aria-hidden="true">📌</i>`}<span><b>${fj.length === 1 ? html`Fijar: <span class="dentro" lang="en">${ficha(fj[0].id).t}</span>` : `Fijar ${fj.length} palabras`}</b><small>${fj.length === 1 ? 'Toca hoy: dos minutos' : 'Tocan hoy: dos minutos cada una'}</small></span><${Ico} n="sigue"/></button>`}
-      ${lec && html`<button onClick=${() => ir('leer-' + lec.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">📚</i>`}<span><b>${med ? 'Seguir leyendo' : 'Leer en voz alta'}: ${lec.t}</b><small>${med ? `Vas por la frase ${med.n + 1} de ${lec.f.length}` : lec.tes}</small></span><${Ico} n="sigue"/></button>`}</div></section>`;
+      ${lec && html`<button onClick=${() => ir('leer-' + lec.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">📚</i>`}<span><b>${med ? 'Seguir leyendo' : 'Leer en voz alta'}: ${lec.t}</b><small>${med ? `Vas por la frase ${med.n + 1} de ${lec.f.length}` : ve() ? lec.tes : lec.f.length + ' frases'}</small></span><${Ico} n="sigue"/></button>`}</div></section>`;
 }
 export function Serie({ id }) {
   const n = S.pref.serie?.n || 0, leido = S.pref.serie?.d === diaDe(Date.now()), abre = i => i < n || (i === n && !leido), h = id !== '' && abre(+id) || (id !== '' && +id < n) ? D.serie[id] : null, [fin, setFin] = useState(false);

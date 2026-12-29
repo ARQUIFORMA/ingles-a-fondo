@@ -1,5 +1,5 @@
 // Leer en voz alta: biblioteca por tema y nivel, corrección palabra a palabra y vocabulario desde el texto.
-import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar, Trad } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Elige, Seg, Cab, Barra, Interruptor, ir, practicar, avisar, Trad, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, NIV, aprox } from './datos.js';
 import { nivel, opNiv } from './pantallas.js';
@@ -15,7 +15,7 @@ const est = id => S.pref.lec?.[id] || { n: 0, mal: [] }, pon = (id, x) => A.save
 export const aMedias = () => { const l = D.lecturas.find(x => x.id === S.pref.leyendo), e = l && est(l.id); return l && e.n > 0 && e.n < l.f.length ? { l, n: e.n } : null; };
 // La siguiente que toca: de tu nivel y sin terminar.
 export const propuesta = () => { const niv = S.perfil.current_level_num - 1; return [...D.lecturas].filter(l => l.tema !== 'libro' && !est(l.id).fin).sort((a, b) => Math.abs(NIV.indexOf(a.lv) - niv) - Math.abs(NIV.indexOf(b.lv) - niv))[0]; };
-const Fila = ({ l }) => { const e = est(l.id), N = l.f.length; return html`<button onClick=${() => ir('leer-' + l.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">${l.e}</i>`}<span><b lang="en">${l.t}</b><small>${l.tes}${l.caps.length ? `. ${l.caps.length} capítulos` : ''}${e.fin ? '. Leído' : e.n ? `. Vas por la frase ${e.n + 1} de ${N}` : ''}</small>${l.nota && html`<small>${l.nota}</small>`}${e.n > 0 && !e.fin && html`<${Barra} v=${e.n} de=${N}/>`}</span><small>${l.lv}</small></button>`; };
+const Fila = ({ l }) => { const e = est(l.id), N = l.f.length; return html`<button onClick=${() => ir('leer-' + l.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">${l.e}</i>`}<span><b lang="en">${l.t}</b><small>${[ve() && l.tes, l.caps.length ? l.caps.length + ' capítulos' : '', e.fin ? 'Leído' : e.n ? `Vas por la frase ${e.n + 1} de ${N}` : N + ' frases'].filter(Boolean).join('. ')}</small>${l.nota && html`<small>${l.nota}</small>`}${e.n > 0 && !e.fin && html`<${Barra} v=${e.n} de=${N}/>`}</span><small>${l.lv}</small></button>`; };
 export function Leer({ id }) {
   const l = D.lecturas.find(x => x.id === id); if (l) return html`<${Lector} key=${id} l=${l}/>`;
   const c = { lv: nivel(), tema: '', ...S.pref.leer }, cam = x => A.savePref({ leer: { ...c, ...x } }), m = aMedias(), L = D.lecturas.filter(x => (!c.lv || x.lv === c.lv)), T = L.filter(x => x.tema !== 'libro' && (!c.tema || x.tema === c.tema)), B = L.filter(x => x.tema === 'libro');
@@ -38,7 +38,7 @@ function Significado({ w, f, l, cierra }) {
 }
 function Lector({ l }) {
   const N = l.f.length, ini = est(l.id), [i, setI] = useState(ini.n >= N ? 0 : ini.n), [r, setR] = useState(null), [ant, setAnt] = useState(null), [w, setW] = useState(null), [fin, setFin] = useState(false), [ay, setAy] = useState(false), arriba = useRef(), notas = useRef([]);
-  const largo = !!S.pref.corrido, dos = S.pref.dos !== false, cap = l.caps.filter(c => c.i <= i).pop(), tope = Math.min(N, l.caps.find(c => c.i > i)?.i ?? N), F = l.f.slice(i, largo ? Math.min(tope, i + 3) : i + 1), en = F.map(x => x[0]).join(' '), es = F.map(x => x[1]).join(' '), oye = hayOido;
+  const largo = !!S.pref.corrido, dos = ve(), cap = l.caps.filter(c => c.i <= i).pop(), tope = Math.min(N, l.caps.find(c => c.i > i)?.i ?? N), F = l.f.slice(i, largo ? Math.min(tope, i + 3) : i + 1), en = F.map(x => x[0]).join(' '), es = F.map(x => x[1]).join(' '), oye = hayOido;
   useEffect(() => () => { callar(); }, []);
   const limpia = () => { setR(null); setAnt(null); setW(null); };
   const va = n => { callar(); limpia(); if (n >= N) { pon(l.id, { n: N, fin: true }); if (!ini.fin && !fin) { A.logAttempt({ card_id: 'b:' + l.id, mode: 'lectura', correct: true, self_score: 3, response_ms: 5000 }); A.puntos(30); } tono(2); setFin(true); } else { setI(n); pon(l.id, { n }); } arriba.current?.closest('.pagina')?.scrollTo(0, 0); };
@@ -55,7 +55,7 @@ function Lector({ l }) {
       <button class="blanco ancho" onClick=${() => decir(l.f.map(x => x[0]).join(' '))}>Escuchar entero</button><button class="blanco ancho" onClick=${() => { setFin(false); notas.current = []; pon(l.id, { mal: [] }); setI(0); }}>Leerlo otra vez</button>${gu && html`<button class="blanco ancho" onClick=${() => ir('leer-' + gu.id)}>Siguiente: ${gu.t}</button>`}`;
   }
   const En = enlaces(en), pals = r ? r.W : en.split(/\s+/).map(x => ({ w: x, ok: null })), fw = w != null && (() => { let p = 0; for (const f of F) { p += f[0].split(/\s+/).length; if (w < p) return f; } return F[0]; })();
-  return html`<div ref=${arriba}><${Cab} t=${l.t} sub=${cap ? html`<span lang="en">${cap.t}</span>, ${cap.es.toLowerCase()}` : l.tes} atras="leer" clase="m-historias"/></div><div class="avance"><${Barra} v=${i} de=${N}/><small>${i + 1}${F.length > 1 ? '-' + (i + F.length) : ''} de ${N}</small></div>
+  return html`<div ref=${arriba}><${Cab} t=${l.t} sub=${cap ? html`<span lang="en">${cap.t}</span>${ve() && ', ' + cap.es.toLowerCase()}` : ve() ? l.tes : ''} atras="leer" clase="m-historias"/></div><div class="avance"><${Barra} v=${i} de=${N}/><small>${i + 1}${F.length > 1 ? '-' + (i + F.length) : ''} de ${N}</small></div>
     <div class="fijo"><p class="tocable en" lang="en">${pals.map((x, k) => { const b = busca(x.w).b; return html`<button key=${i + '-' + k} type="button" class=${(x.ok === null ? '' : x.ok ? 'si' : 'no') + (b && S.rev['v:' + b]?.saved_deep ? ' gua' : '')} aria-pressed=${w === k} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setW(w === k ? null : k); suenaPal(x.w); }}>${x.w}</button>${ay && En[k] ? html`<i class="une" aria-hidden="true">‿</i>` : ' '}`; })}</p><div class="junto"><${Micro} key=${i + '-' + largo} listo=${oido} dice=${en} largo=${largo} txt=${r ? 'Repetir la frase' : largo ? 'Leer en voz alta' : 'Leer la frase'} principal=${!(r?.nota >= .8)}/><button class=${r?.nota >= .8 || !oye ? 'negro' : 'blanco'} onClick=${() => va(i + F.length)}>${i + F.length >= N ? 'Terminar' : 'Siguiente'}</button></div></div>
     ${r && html`<div role="status"><h2 class=${r.nota >= .8 ? 'bien' : 'fallo'}>${r.ok ? 'Se te entiende todo' : `Se te entiende el ${pc(r.nota)}`}</h2>${ant != null && html`<p>${r.nota > ant ? `Antes, el ${pc(ant)}: has mejorado.` : r.nota === ant ? 'Igual que antes. Prueba a repetir solo las palabras en rojo.' : `Antes, el ${pc(ant)}. Escúchala una vez más antes de repetir.`}</p>`}</div>`}
     ${w != null && html`<${Significado} w=${pals[w].w} f=${fw} l=${l} cierra=${() => setW(null)}/>`}
@@ -67,7 +67,7 @@ function Lector({ l }) {
     <${PorPartes} t=${F.length === 1 ? en : F[0][0]}/>
     <${MiVoz} t=${en}/>
     ${i > 0 && html`<button class="plano" onClick=${() => va(Math.max(0, i - (largo ? 3 : 1)))}>Frase anterior</button>`}
-    <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Ver el español" sub="Si lo quitas, tienes «Ver traducción» debajo" on=${dos} cambia=${v => A.savePref({ dos: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
+    <details class="nota"><summary>Opciones de lectura</summary><${Interruptor} id="lc" t="Leer de corrido" sub="Tres frases seguidas en vez de una" on=${largo} cambia=${v => { limpia(); A.savePref({ corrido: v }); }}/><${Interruptor} id="ld" t="Traducción siempre a la vista" sub="Vale para toda la app. Si no, tienes «Ver traducción» debajo" on=${dos} cambia=${v => A.savePref({ verTrad: v })}/><button class="plano" onClick=${() => { limpia(); setI(0); pon(l.id, { n: 0 }); }}>Empezar desde el principio</button></details>
     <${BotonReporte} que=${`Lectura ${l.id}, frase ${i + 1}. ${r ? 'Oído: ' + r.t : ''}`}/>
     <p class="gris">Toca una palabra para ver qué significa y guardarla. Mide si se te entiende, no tu acento. El reconocimiento lo hace tu navegador, que puede usar su servicio en línea.</p>`;
 }

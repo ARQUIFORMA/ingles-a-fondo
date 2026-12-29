@@ -1,4 +1,5 @@
 // Traduce al español frases escritas por el usuario. Primero el traductor del navegador (Chrome de escritorio, sin enviar nada); si no, MyMemory.
+import { AP, DE } from './idioma.js';
 import { S } from './almacen.js';
 const ya = new Map(); let local, motivo = '';
 export const porque = () => motivo;
@@ -10,7 +11,7 @@ export async function traduce(frases) {
     if (!f) return ''; if (ya.has(f)) return ya.get(f); let es = '';
     try {
       if (local) es = await local.translate(f);
-      else { const c = new AbortController(), z = setTimeout(() => c.abort(), 9000), r = await fetch('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q: f.slice(0, 480), langpair: 'en|es', mt: '1' }), { signal: c.signal }); clearTimeout(z); const d = await r.json(); if (+d.responseStatus === 429 || /^MYMEMORY WARNING/.test(d.responseData?.translatedText)) motivo = 'cupo'; else if (+d.responseStatus !== 200) motivo ||= 'fallo'; else es = (d.matches || []).find(m => m['created-by'] === 'MT!')?.translation || d.responseData.translatedText; }
+      else { const c = new AbortController(), z = setTimeout(() => c.abort(), 9000), r = await fetch('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q: f.slice(0, 480), langpair: AP.cod + '|' + DE.cod, mt: '1' }), { signal: c.signal }); clearTimeout(z); const d = await r.json(); if (+d.responseStatus === 429 || /^MYMEMORY WARNING/.test(d.responseData?.translatedText)) motivo = 'cupo'; else if (+d.responseStatus !== 200) motivo ||= 'fallo'; else es = (d.matches || []).find(m => m['created-by'] === 'MT!')?.translation || d.responseData.translatedText; }
     } catch (e) { motivo ||= 'fallo'; }
     if (es) ya.set(f, es); return es || '';
   }));

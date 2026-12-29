@@ -1,5 +1,5 @@
 // Diccionario interno y listas propias de vocabulario.
-import { html, useState, Ico, Voz, Elige, Seg, Cab, Hoja, ir, practicar, avisar, Foto, dominar } from './ui.js';
+import { html, useState, Ico, Voz, Elige, Seg, Cab, Hoja, ir, practicar, avisar, Foto, dominar, Trad } from './ui.js';
 import { S, A, uid, emo } from './almacen.js';
 import { D, buscar, sesion, ficha } from './datos.js';
 import { Fonema, Lado } from './practica.js';
@@ -22,7 +22,7 @@ export function Palabra({ w, cerrar, abre }) {
     <div class="dos"><button class="negro" onClick=${() => dominar('v:' + p.w)}>Fijar esta palabra</button><button class="blanco" onClick=${() => setG([p.w])}>Añadir a una lista</button></div>
     ${formas(p.w, p.cat, D.irr).length > 0 && html`<h3>Variantes</h3><table><tbody>${formas(p.w, p.cat, D.irr).map(([a, b]) => html`<tr key=${a}><td>${a}</td><td lang="en"><b>${b}</b></td></tr>`)}</tbody></table>`}
     ${p.fam.length > 0 && html`<h3>Misma familia</h3><div class="fichas">${p.fam.map(f => html`<button key=${f} lang="en" onClick=${() => abre(f)}>${f}</button>`)}</div>`}
-    ${ej && html`<h3>En una frase</h3><p lang="en"><b>${ej.en}</b></p><p>${ej.es}</p>`}</div>`}
+    ${ej && html`<h3>En una frase</h3><p lang="en"><b>${ej.en}</b></p><${Trad}><p>${ej.es}</p><//>`}</div>`}
     <${Guardar} ws=${g} cerrar=${() => setG(null)}/><//>`;
 }
 export function Diccionario() {

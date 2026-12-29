@@ -1,4 +1,5 @@
 // Tarjeta (un ejercicio) y Practica (una sesión). feed.js y tarjetas.js reutilizan Tarjeta.
+import { AP, DE } from './idioma.js';
 import { html, useState, useEffect, useRef, Ico, Voz, Barra, useDatos, Sonido, Foto, avisar, Trad } from './ui.js';
 import { S, A, adulto } from './almacen.js';
 import { D, ficha, baraja, aprox, NIV, frasesCon } from './datos.js';
@@ -18,7 +19,7 @@ import { nuevosHitos, Logrados } from './avance.js';
 import { Hallazgo } from './sorpresa.js';
 const azar = a => a[Math.random() * a.length | 0], palabras = s => s.split(/\s+/), un = s => s.split(',')[0];
 const desordena = w => { let b = baraja(w), n = 0; while (b.join() === w.join() && n++ < 5) b = baraja(w); return b; };
-const PIDE = { elige: '¿Cómo se dice en inglés?', eligeES: '¿Qué significa?', verdad: '¿Es verdad?', oye: '¿Qué has oído?', traduce: 'Escríbelo en español', escribe: 'Escríbelo en inglés', dicta: 'Escribe lo que oyes', dictaES: 'Escucha y escribe qué significa', letras: 'Forma la palabra', foto: '¿Qué ves? Escríbelo en inglés', di: 'Dilo en inglés', habla: 'Léelo en voz alta', hueco: '¿Qué falta?', ordena: 'Ordena la frase', caza: 'Tiene un error. Escríbela bien', cambia: '', entera: 'Escribe la forma completa', corrige: 'Arregla esta frase', tres: 'Escribe pasado y participio', par: '¿Cuál has oído?', responde: 'Respóndele en inglés' };
+const PIDE = { elige: `¿Cómo se dice en ${AP.nombre}?`, eligeES: '¿Qué significa?', verdad: '¿Es verdad?', oye: '¿Qué has oído?', traduce: `Escríbelo en ${DE.nombre}`, escribe: `Escríbelo en ${AP.nombre}`, dicta: 'Escribe lo que oyes', dictaES: 'Escucha y escribe qué significa', letras: 'Forma la palabra', foto: `¿Qué ves? Escríbelo en ${AP.nombre}`, di: `Dilo en ${AP.nombre}`, habla: 'Léelo en voz alta', hueco: '¿Qué falta?', ordena: 'Ordena la frase', caza: 'Tiene un error. Escríbela bien', cambia: '', entera: 'Escribe la forma completa', corrige: 'Arregla esta frase', tres: 'Escribe pasado y participio', par: '¿Cuál has oído?', responde: `Respóndele en ${AP.nombre}` };
 const CON_AUDIO = /^(oye|dicta|dictaES|par)$/, OPC = /^(elige|eligeES|verdad|oye|par)$/, INV = { traduce: 'escribe', eligeES: 'escribe', dictaES: 'dicta', oye: 'dicta' };
 export const inversa = m => INV[m] || 'traduce';
 
@@ -133,7 +134,7 @@ export function Lado({ id, oye, sabida }) {
 export const pausar = (q, min) => A.savePref({ pausa: { ...S.pref.pausa, [q]: min ? Date.now() + min * 6e4 : 0 } });
 export const Pausas = () => ['habla', 'oye'].filter(enPausa).map(q => html`<div class="nota" key=${q}><p>Sin ejercicios de ${q === 'habla' ? 'hablar' : 'oír'} hasta las ${new Date(S.pref.pausa[q]).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.</p><button class="plano izq" onClick=${() => pausar(q, 0)}>Volver a ponerlos</button></div>`);
 export function Tarjeta({ item, activa = true, feed, evaluada, sabida, siguiente, refuerza, salta }) {
-  const [e, setE] = useState(() => typeof item === 'string' ? ejercicio(item) : ejercicio(item.id, item.o)), [ve, setVe] = useState(!!S.pref.trad), vista = useRef(!!S.pref.trad), [tocaba, setTocaba] = useState(false), [res, setRes] = useState(null), t0 = useRef(0), fin = useRef(), at = useRef(), [seg, setSeg] = useState(0), lim = e?.o.reloj;
+  const [e, setE] = useState(() => typeof item === 'string' ? ejercicio(item) : ejercicio(item.id, item.o)), [ve, setVe] = useState(!!S.pref.verTrad), vista = useRef(!!S.pref.verTrad), [tocaba, setTocaba] = useState(false), [res, setRes] = useState(null), t0 = useRef(0), fin = useRef(), at = useRef(), [seg, setSeg] = useState(0), lim = e?.o.reloj;
   const nuevaE = () => { const id = item.id || item; return ejercicio(id, typeof item === 'string' ? {} : item.o); };
   useEffect(() => { if (activa && !t0.current) t0.current = Date.now(); if (activa && !res && e && tipoVoz(e.modo) && callado(e, e.modo) !== e.modo) return setE(nuevaE()); if (activa && !res && (e.audio || e.o.lee)) suena(e.en).then(v => v === false && S.pref.sonido && e.audio && decir(e.en)); if (!activa) return; return callar; }, [activa]);
   // Un texto antiguo sin traducción: se pide ahora y se guarda.

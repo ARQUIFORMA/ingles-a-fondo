@@ -1,5 +1,5 @@
 // «Para ti»: desliza y sale otra actividad. Mezcla lo nuevo, lo vencido y lo que fallaste hace un momento.
-import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
 import { Tarjeta, anota, inversa, Pausas } from './practica.js';
@@ -15,9 +15,9 @@ export function Parejas({ ws, activa, fin }) {
   return html`<div class="parejas"><div>${L.map(w => html`<button key=${w} lang="en" disabled=${ok.includes(w)} class=${a === w ? mal ? 'no' : 'el' : ''} onClick=${() => { suena(w); mira(w, b); }}>${w}</button>`)}</div><div>${R.map(w => html`<button key=${w} disabled=${ok.includes(w)} class=${b === w ? mal ? 'no' : 'el' : ''} onClick=${() => mira(a, w)}>${P(w).es.split(',')[0]}</button>`)}</div></div>`;
 }
 export function Historia({ h, fin }) {
-  const dos = S.pref.dos !== false, [v, setV] = useState({}), [r, setR] = useState(''), [ops] = useState(() => baraja(h.ops)), ok = r === h.ops[0];
+  const [dos, setDos] = useState(ve()), [v, setV] = useState({}), [r, setR] = useState(''), [ops] = useState(() => baraja(h.ops)), ok = r === h.ops[0];
   return html`<div class="historia"><h2 class="en" lang="en">${emo(h.e)}${h.t}</h2><button class="voz" onClick=${() => decir(h.f.map(x => x[0]).join(' '))}><${Ico} n="voz"/>Escuchar entera</button>
-    ${h.f.map(([en, es], i) => html`<button key=${i} class="linea-h" onClick=${() => { decir(en); setV({ ...v, [i]: !v[i] }); }}><b lang="en">${en}</b>${!!v[i] !== dos && html`<span>${es}</span>`}</button>`)}<p class="gris">Toca una frase para oírla y ${dos ? 'ocultar o mostrar' : 'ver'} el español.</p>
+    ${h.f.map(([en, es], i) => html`<button key=${i} class="linea-h" onClick=${() => { decir(en); setV({ ...v, [i]: !v[i] }); }}><b lang="en">${en}</b>${!!v[i] !== dos && html`<span>${es}</span>`}</button>`)}<p class="gris">Toca una frase para oírla y ${dos ? 'ocultar o ver' : 'ver'} qué significa.</p><button class="plano izq" onClick=${() => { setDos(!dos); setV({}); }}>${dos ? 'Ocultar la traducción' : 'Ver toda la traducción'}</button>
     <h3 lang="en">${h.q}</h3>${(dos || r) && html`<p>${h.qes}</p>`}<div class="opciones" lang="en">${ops.map(o => html`<button key=${o} disabled=${!!r} class=${r && (o === h.ops[0] ? 'si' : o === r ? 'no' : '')} onClick=${() => { setR(o); tono(o === h.ops[0] ? 1 : 0); A.logAttempt({ card_id: 'h:' + h.t, mode: 'historia', correct: o === h.ops[0], user_input: o, response_ms: 30000 }); fin(o === h.ops[0]); }}><span>${o}${r && html`<small lang="es">${h.oes[o]}</small>`}</span></button>`)}</div>${r && html`<p class=${ok ? 'bien' : 'fallo'}><b>${ok ? '¡Lo has pillado!' : 'Era: ' + h.ops[0]}</b></p>`}</div>`;
 }
 const Fiesta = ({ n }) => html`<div class="fiesta" key=${n} aria-hidden="true">${['🎉', '⭐', '🔥', '💛', '✨', '🎈', '⭐', '🎉'].map((e, i) => html`<i key=${i} style=${{ left: 6 + i * 12 + '%', animationDelay: i * .05 + 's' }}>${e}</i>`)}</div>`;

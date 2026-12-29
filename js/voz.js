@@ -1,9 +1,10 @@
 // Voz del navegador. Si no arranca, avisa a la interfaz para mostrar las palabras a ritmo.
+import { AP, voz as local } from './idioma.js';
 import { S } from './almacen.js';
 let turno = 0, guarda, activa = null, reloj; const oyentes = new Set();
 export const enVoz = f => { oyentes.add(f); return () => oyentes.delete(f); };
 const emite = x => oyentes.forEach(f => f(x));
-export const voces = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } };
+export const voces = () => { try { return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(AP.cod)); } catch (e) { return []; } };
 export function callar() { turno++; clearInterval(reloj); try { speechSynthesis.cancel(); } catch (e) { } emite(null); }
 // Efectos cortos, sin archivos de audio.
 let ctx; export function tono(ok) {
@@ -23,7 +24,7 @@ export function decir(texto, ritmo, sinTexto) {
     if (!S.pref.sonido || !window.speechSynthesis || !window.SpeechSynthesisUtterance || (activa === false && !voces().length)) return falla();
     const u = new SpeechSynthesisUtterance(texto); guarda = u; const vs = voces(), ac = S.perfil.primary_accent === 'UK' ? /en.GB/i : /en.US/i;
     const v = vs.find(x => x.voiceURI === S.pref.voz) || vs.find(x => ac.test(x.lang) && x.localService) || vs.find(x => ac.test(x.lang)) || vs[0];
-    if (v) u.voice = v; u.lang = v ? v.lang : S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; u.rate = r;
+    if (v) u.voice = v; u.lang = v ? v.lang : local(S.perfil.primary_accent); u.rate = r;
     u.onstart = () => { empezo = activa = true; }; u.onend = () => empezo && acaba(); u.onerror = () => empezo ? acaba() : falla();
     const ya = () => { try { if (vivo()) speechSynthesis.speak(u); } catch (e) { falla(); } }; ocupada ? setTimeout(ya, 40) : ya(); // iOS exige hablar dentro del toque
     setTimeout(falla, 2600);
@@ -44,7 +45,7 @@ export function oir(listo, error, { largo, oyendo } = {}) {
   const acaba = () => { if (fin) return; fin = true; limpia(); try { R.abort(); } catch (e) { } if (L[0]?.trim()) { S.sinMicro = false; return listo(L); } if (/not-allowed|language/.test(mal)) S.sinMicro = true; error(mal === 'aborted' ? 'mudo' : mal || 'no-speech'); };
   const para = () => { pide = true; clearTimeout(tope); tope = setTimeout(acaba, 1500); try { R.stop(); } catch (e) { acaba(); } };
   const arranca = () => {
-    const yo = R = new Oido(); mal = ''; R.lang = S.perfil.primary_accent === 'UK' ? 'en-GB' : 'en-US'; R.maxAlternatives = 5; R.interimResults = true; R.continuous = !!largo; let vivo = false;
+    const yo = R = new Oido(); mal = ''; R.lang = local(S.perfil.primary_accent); R.maxAlternatives = 5; R.interimResults = true; R.continuous = !!largo; let vivo = false;
     const oye = () => { if (fin || yo !== R || vivo) return; vivo = true; clearTimeout(tope); tope = setTimeout(para, largo ? 9e4 : 15e3); oyendo?.(''); };
     R.onstart = R.onaudiostart = oye;
     R.onresult = e => {

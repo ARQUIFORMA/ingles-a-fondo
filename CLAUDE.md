@@ -7,6 +7,7 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | js/app.js | arranque, rutas `#hash`, barra inferior |
 | js/almacen.js | StorageAdapter `A`, estado `S`, tablas, CSV/JSON. Único que toca localStorage. Varios usuarios: clave `ingles.v2.<uid>.<k>`; `yo` va sin prefijo. Clave opcional: huella PBKDF2 en `clave`, separa perfiles, no cifra. `#nuevo` = enlace para amigos |
 | js/datos.js | carga `data/`, ids de tarjeta (`v: t: i: f: p: j: w: d: r: x: l:`), sesiones, buscador |
+| js/idioma.js | pareja de idiomas (`AP` se aprende, `DE` del usuario): voz, datos, enunciados. Plan para más cursos en IDIOMAS.md |
 | js/srs.js | repetición espaciada |
 | js/tiempos.js | 14 tiempos × 3 formas × 6 personas × 28 verbos, EN y ES |
 | js/texto.js | corregir respuestas, plurales, comparativos, -ing/-ed |
@@ -44,4 +45,4 @@ Hablar y oír se pueden saltar (`salta` en `Tarjeta`, no puntúa) o pausar una h
 Al hablar, texto y micrófono van juntos en `.fijo` (pegado arriba, micrófono y siguiente en `.junto`) y los fallos debajo, de uno en uno (`Foco`).
 Claro/oscuro: `tema()` en index.html pone `data-theme`; se elige con `A.ponTema`. Prueba siempre los dos modos en los dos aspectos.
 **Al publicar cualquier cambio sube `V` en `js/version.js`** (fecha.n): es lo que hace salir el botón «Actualizar» a todos.
-`ipa.txt`: `forma=ipa` de palabras que no son entrada del diccionario (de CMUdict). `charlas.txt` empieza con `%pista=es;…`: traduce toda pista nueva ahí. La traducción en ejercicios va en `Trad`, cerrada por defecto (`S.pref.trad`).
+`ipa.txt`: `forma=ipa` de palabras que no son entrada del diccionario (de CMUdict). `charlas.txt` empieza con `%pista=es;…`: traduce toda pista nueva ahí. La traducción en ejercicios va en `Trad`, cerrada por defecto (`S.pref.verTrad`, `ve()` en ui.js); vale para toda la app: ninguna frase enseña su traducción sin pedirla.

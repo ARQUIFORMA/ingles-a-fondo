@@ -1,4 +1,5 @@
 // Corrige textos: reglas propias para hispanohablantes + LanguageTool (gratis, en línea).
+import { DE, voz as local } from './idioma.js';
 import { D } from './datos.js';
 import { ed, ese, formas, limpio } from './texto.js';
 const NUM = '\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|twenty-\\w+|thirty-\\w+|many|several|a few';
@@ -90,7 +91,7 @@ const LT = [[/HE_VERB_AGR|NON3PRS|THIRD_PERSON|AGREEMENT|PEOPLE_/, 'tercera', 'E
 export async function corregir(txt, linea, uk, quita = () => false) {
   const mias = propias(txt); let otras = [], fuente = 'propias';
   if (linea) try {
-    const c = new AbortController(), z = setTimeout(() => c.abort(), 12000), r = await fetch('https://api.languagetool.org/v2/check', { method: 'POST', signal: c.signal, body: new URLSearchParams({ text: txt, language: uk ? 'en-GB' : 'en-US', motherTongue: 'es', level: 'picky' }) }); clearTimeout(z);
+    const c = new AbortController(), z = setTimeout(() => c.abort(), 12000), r = await fetch('https://api.languagetool.org/v2/check', { method: 'POST', signal: c.signal, body: new URLSearchParams({ text: txt, language: local(uk ? 'UK' : 'US'), motherTongue: DE.cod, level: 'picky' }) }); clearTimeout(z);
     if (!r.ok) throw Error(r.status); fuente = 'todo';
     otras = (await r.json()).matches.filter(m => m.replacements.length && !/COMMA_COMPOUND|DASH|QUOT|REPETITION|STYLE|PLAIN_ENGLISH|WORDINESS/.test(m.rule.id + m.rule.category.id)).map(m => { const de = txt.substr(m.offset, m.length), a = m.replacements[0].value, [, t, p] = de.replace(/[^\w']/g, '') === a.replace(/[^\w']/g, '') ? [0, 'orto', 'Es la puntuación o el espacio.'] : LT.find(x => x[0].test(m.rule.id)) || [0, 'otro', 'Hay una forma más correcta.']; return { o: m.offset, l: m.length, m: de, b: a, t, p: de !== a && de.toLowerCase() === a.toLowerCase() ? 'Es cosa de mayúsculas: los nombres propios y el inicio de frase la llevan.' : p, en: m.message, alt: m.replacements.slice(1, 4).map(x => x.value) }; });
   } catch (e) { fuente = 'fallo'; }

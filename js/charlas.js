@@ -1,7 +1,7 @@
 // Conversaciones guiadas: la app habla, tú respondes con tus palabras y al final se corrige todo junto.
 import { valora, apunta, Informe } from './fluidez.js';
 import { MiVoz } from './graba.js';
-import { html, useState, useEffect, useRef, Ico, Voz, Cab, Elige, Interruptor, ir, practicar } from './ui.js';
+import { html, useState, useEffect, useRef, Ico, Voz, Cab, Elige, Interruptor, ir, practicar, ve } from './ui.js';
 import { S, A, adulto } from './almacen.js';
 import { D, NIV } from './datos.js';
 import { nivel } from './pantallas.js';
@@ -18,10 +18,10 @@ export function Charlas({ id }) {
   const niv = NIV.indexOf(nivel()), hechas = new Set(S.log.map(a => a.card_id)), L = D.charlas.filter(x => !me || x.me.includes(me));
   return html`<${Cab} t="Conversaciones" sub="Responde con tus palabras, escribiendo o hablando. Los fallos se ven al final." atras="inicio" clase="m-charlas"/><${Elige} id="cm" etiqueta="Para" valor=${me} ops=${[['', 'Todas'], ...Object.entries(META).map(([k, v]) => [k, v[0]])]} cambia=${setMe}/>
     <div class="lista">${[...L].sort((a, b) => Math.abs(NIV.indexOf(a.lv) - niv) - Math.abs(NIV.indexOf(b.lv) - niv)).map(x => html`<button key=${x.id} onClick=${() => ir('charlas-' + x.id)}>${!adulto() && html`<i class="emo" aria-hidden="true">${x.em}</i>`}<span><b>${x.t}</b><small>${x.sit}</small></span><small>${hechas.has('c:' + x.id) ? 'Hecha, ' : ''}${x.lv}</small></button>`)}</div>
-    <${Interruptor} id="cd" t="Ver también el español" sub="Lo que te dicen, en los dos idiomas" on=${S.pref.dos !== false} cambia=${v => A.savePref({ dos: v })}/><${Interruptor} id="co" t="Solo de oído" sub="Oculta lo que te dicen hasta que lo toques" on=${!!S.pref.oculta} cambia=${v => A.savePref({ oculta: v })}/>`;
+    <${Interruptor} id="cd" t="Traducción siempre a la vista" sub="Si no, toca lo que te dicen para verla" on=${ve()} cambia=${v => A.savePref({ verTrad: v })}/><${Interruptor} id="co" t="Solo de oído" sub="Oculta lo que te dicen hasta que lo toques" on=${!!S.pref.oculta} cambia=${v => A.savePref({ oculta: v })}/>`;
 }
 function Bocadillo({ m }) {
-  const [v, setV] = useState(S.pref.oculta && S.pref.sonido ? 0 : S.pref.dos !== false ? 2 : 1);
+  const [v, setV] = useState(S.pref.oculta && S.pref.sonido ? 0 : ve() ? 2 : 1);
   if (m.yo) return html`<div class="boca yo"><p lang="en">${m.en}</p></div>`;
   return html`<div class="boca"><button aria-label=${v ? undefined : 'Mostrar lo que ha dicho'} onClick=${() => setV(v === 2 ? 1 : v + 1)}>${v ? html`<p lang="en">${m.en}</p>` : html`<p class="gris">Toca para leerlo</p>`}${v === 2 ? html`<p class="gris">${m.es}</p>` : v === 1 && html`<small>Ver traducción</small>`}</button><${Voz} t=${m.en}/></div>`;
 }
