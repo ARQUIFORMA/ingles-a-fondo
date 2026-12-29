@@ -15,6 +15,7 @@ import { Progreso, Ajustes } from './progreso.js';
 import { Leer } from './leer.js';
 import { Nueva } from './nueva.js';
 import { Domina, Fijar } from './domina.js';
+import { Camino } from './camino.js';
 import { Deletreo } from './deletreo.js';
 import { Reportar } from './reporte.js';
 import { Serie } from './sorpresa.js';
@@ -36,7 +37,7 @@ function App() {
   if (!S.dentro) return html`<${Entrada}/>`;
   const P = R[r] || Inicio, raiz = ['dicc', 'progreso', 'errores', 'feed'].includes(r) ? r : /^(listas|lista|marcadas)$/.test(r) ? 'dicc' : 'inicio';
   if (r === 'prueba') return html`<${Prueba}/>`;
-  return html`${r === 'dominar' ? html`<${Domina} key=${id} id=${id}/>` : r === 'practica' && pr ? html`<${Practica} lista=${pr.l} titulo=${pr.t} o=${pr.o} salir=${() => ir(pr.de)}/>` : html`${r === 'feed' ? html`<${Feed}/>` : html`<main class="pagina"><div class="ancho-max" key=${r + id}><${P} id=${id}/></div></main>`}
+  return html`${r === 'dominar' ? html`<${Domina} key=${id} id=${id}/>` : r === 'camino' ? html`<${Camino} key=${id} id=${id}/>` : r === 'practica' && pr ? html`<${Practica} lista=${pr.l} titulo=${pr.t} o=${pr.o} salir=${() => ir(pr.de)}/>` : html`${r === 'feed' ? html`<${Feed}/>` : html`<main class="pagina"><div class="ancho-max" key=${r + id}><${P} id=${id}/></div></main>`}
     <nav aria-label="Secciones">${NAV.map(([h, t, i]) => html`<button key=${h} aria-current=${raiz === h ? 'page' : undefined} onClick=${() => ir(h)}><${Ico} n=${i}/>${t}</button>`)}</nav>`}
     ${pal && html`<div class="pal" lang="en" aria-hidden="true">${pal}</div>`}${av && html`<div class="tostada" role="status">${av.t}${av.ac && html`<button onClick=${() => { setAv(''); av.ac[1](); }}>${av.ac[0]}</button>`}</div>`}`;
 }

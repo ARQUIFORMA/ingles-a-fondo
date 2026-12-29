@@ -2,6 +2,7 @@
 import { html, useState, useEffect, useRef, Ico, Sonido, Hoja, Interruptor, Elige, Seg, Voz, useDatos, ir, ve } from './ui.js';
 import { S, A, adulto, emo } from './almacen.js';
 import { D, ids, ficha, NIV, baraja, vencidas } from './datos.js';
+import { empezados } from './camino.js';
 import { Tarjeta, anota, peldano, inversa, Pausas } from './practica.js';
 import { prueba } from './reglas.js';
 import { decir, suena, puedeOir, puedeEscuchar, tono, callar } from './voz.js';
@@ -35,8 +36,8 @@ export function Feed() {
       if (t === 'palabras') { const d = cfg.tema ? [] : due('v'), id = d.length && Math.random() < .4 ? d[0] : nuevas(cfg.tema).find(nuevo) || azar(ids.v(cfg.tema).filter(nuevo)); if (id) return usa(id); }
       if (t === 'verdad') { const id = nuevas(cfg.tema).find(nuevo); if (id) return usa(id, { modo: 'verdad' }); }
       if (t === 'parejas') { const vis = baraja(Object.keys(S.rev).filter(i => i[0] === 'v' && S.rev[i].reps && !S.rev[i].known && ficha(i))), ws = [], se = new Set(); for (const i of [...vis, ...nuevas(cfg.tema)]) { const w = i.slice(2), es = D.pal.get(w).es.split(',')[0]; if (!se.has(es)) { se.add(es); ws.push(w); } if (ws.length === 5) break; } return { tipo: 'parejas', ws, n }; }
-      if (t === 'tiempos') { const id = sac('t', ids.t('', NIV[niv])); if (id) return usa(id); }
-      if (t === 'elegir') { const id = sac('x', ids.x()); if (id) return usa(id); }
+      if (t === 'tiempos') { const Z = empezados(), id = sac('t', Z.length ? Z.flatMap(T => ids.t(T)) : ids.t('', NIV[niv])); if (id) return usa(id); }
+      if (t === 'elegir') { const Z = empezados(), id = sac('x', ids.x().filter(i => !Z.length || Z.includes(ficha(i).q.T))); if (id) return usa(id); }
       if (t === 'irregulares' || t === 'frases' || t === 'calle' || t === 'escucha') { const id = { irregulares: () => sac('i', ids.i()), frases: () => sac('f', ids.f()), calle: () => sac('j', ids.j()), escucha: () => sac('p', ids.p()) }[t](); if (id) return usa(id); }
       if (t === 'hablar') { const id = Math.random() < .5 ? sac('f', ids.f()) : nuevas(cfg.tema).find(nuevo); if (id) return usa(id, { modo: 'habla' }); }
       if (t === 'historias') { const H = D.historias.filter(h => Math.abs(nl(h.lv) - niv) <= 1 && !g.rec.includes(h.t)); if (H.length) { const h = azar(H); g.rec.unshift(h.t); return { tipo: 'historia', h, n }; } }

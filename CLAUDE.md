@@ -25,6 +25,7 @@ App estática sin compilación (Preact + htm en `js/lib.js`). GitHub Pages sirve
 | js/graba.js | graba mientras se habla (memoria), `MiVoz`, guardadas en IndexedDB `ingles-voz`. Si el aparato no puede reconocer y grabar a la vez, `separa(true)` y se graba aparte |
 | js/fluidez.js | ritmo, pausas y dudas de una grabación; `valora()` puntúa los aspectos de una conversación, `Informe` |
 | js/frase.js | `Frase` (cada palabra se toca), `Una`, `PorPartes` (entrenar del final al principio, uniones de sonidos) |
+| js/camino.js | un tiempo verbal cada vez: pregunta, mismo verbo, frase propia y cuatro días (`S.pref.fijar['z:ps']`) |
 | js/domina.js | fijar una palabra: ronda de pasos y repasos a 1, 3 y 7 días (`S.pref.fijar`) |
 | js/deletreo.js | abecedario, deletrear, grupos de letras |
 | js/reporte.js | reportar errores → pestaña Reportes; en cola si no se puede enviar |

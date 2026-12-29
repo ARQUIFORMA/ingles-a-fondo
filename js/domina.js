@@ -7,8 +7,9 @@ import { repasar, vacia, mas, diaDe } from './srs.js';
 import { decir, callar, puedeOir, puedeEscuchar, tono } from './voz.js';
 import { Frase, PorPartes } from './frase.js';
 import { Letras } from './deletreo.js';
-export const RONDAS = 4; const DIAS = [1, 3, 7];
-const st = id => S.pref.fijar?.[id], hoyFin = () => new Date().setHours(23, 59, 59, 999);
+export const RONDAS = 4; export const DIAS = [1, 3, 7];
+const st = id => S.pref.fijar?.[id];
+export const hoyFin = () => new Date().setHours(23, 59, 59, 999);
 export const fijando = () => Object.entries(S.pref.fijar || {}).filter(([i, x]) => x.r >= 0 && x.r < RONDAS && ficha(i)).sort((a, b) => a[1].t - b[1].t).map(([id, x]) => ({ id, ...x, toca: x.t <= hoyFin() }));
 export const fijadas = () => Object.entries(S.pref.fijar || {}).filter(([i, x]) => x.r >= RONDAS && ficha(i)).map(([id]) => id);
 const PASOS = { v: ['eligeES', 'letras', 'dicta', 'habla', 'escribe', 'hueco', 'traduce', 'escribe!'], f: ['hueco', 'ordena', 'dicta', 'habla', 'escribe!'], x: ['elige', 'hueco', 'hueco!'], t: ['elige', 'ordena', 'escribe', 'escribe!'], d: ['ordena', 'dicta', 'habla', 'responde!'], j: ['eligeES', 'elige', 'habla', 'hueco!'], i: ['conoce', 'participio', 'letras', 'habla', 'tres', 'tres!'], p: ['par', 'habla', 'par'], w: ['corrige', 'corrige!'], r: ['', '!'], l: ['ordena', 'dicta', 'habla'] };
@@ -17,7 +18,7 @@ export function pasos(id, ronda) {
   const c = ficha(id), k = c.k, L = (ronda && CORTA[k]) || PASOS[k]; return L.map(m => [m.replace('!', ''), m.endsWith('!')]).filter(([m]) => !(m === 'dicta' && !puedeEscuchar()) && !(m === 'habla' && !puedeOir()) && !(m === 'letras' && (c.t.length < 3 || c.t.length > 12)) && !(k === 'v' && m === 'hueco' && !frasesCon(c.p.w).length) && !(k === 'j' && c.j.tipo === 'corto' && m === 'hueco'))
     .map(([m, fin]) => ({ id, o: { ...(m ? { modo: m } : {}), sinRepaso: true, prod: true, ...(fin ? { pista: false } : {}) }, fin }));
 }
-const cuando = t => { const n = Math.round((new Date(diaDe(t) + 'T12:00') - new Date(diaDe(Date.now()) + 'T12:00')) / 864e5); return n < 1 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días'; };
+export const cuando = t => { const n = Math.round((new Date(diaDe(t) + 'T12:00') - new Date(diaDe(Date.now()) + 'T12:00')) / 864e5); return n < 1 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días'; };
 export function Domina({ id }) {
   const c = ficha(id), [r0] = useState(() => { const x = st(id)?.r; return x > 0 && x < RONDAS ? x : 0; }), [cola, setCola] = useState(null), [i, setI] = useState(0), [mal, setMal] = useState(0), hecho = useRef(false), caja = useRef(); useEffect(() => callar, []);
   const fin = cola && i >= cola.length;

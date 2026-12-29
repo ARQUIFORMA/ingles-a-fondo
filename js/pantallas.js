@@ -12,6 +12,8 @@ import { compara } from './oido.js';
 import { Partes } from './practica.js';
 import {} from './texto.js';
 import { Plan } from './plan.js';
+import { Linea, TuTiempo, est } from './camino.js';
+import { RONDAS } from './domina.js';
 export const nivel = () => NIV[S.perfil.current_level_num - 1];
 export const opNiv = todos => [...(todos ? [['', 'Todos']] : []), ...D.niveles.map(n => [n.level_code, n.level_code, n.title_es])];
 const cuenta = l => [l.filter(i => S.rev[i]?.reps).length, l.length];
@@ -42,15 +44,10 @@ export function Tema({ id }) {
       : html`<p>No hay palabras ${l} en este tema. Elige otro nivel.</p>`}`;
 }
 const GR = [['Presente', 'Presente'], ['Pasado', 'Pasado'], ['Futuro', 'Futuro']];
-function Linea({ d }) {
-  return html`<svg class="linea" viewBox="0 0 100 26" role="img" aria-label="Línea de tiempo: pasado, ahora y futuro"><path d="M2 13h96" class="eje"/><path d="M50 5v16" class="hoy"/>
-    ${d.s && html`<rect x=${d.s[0]} y="10" width=${d.s[1] - d.s[0]} height="6" rx="3" class=${d.tenue ? 'tenue' : 'tramo'}/>`}${d.r && html`<path d=${`M${d.r} 6v14`} class="ref"/>`}${(d.p || []).map(x => html`<circle key=${x} cx=${x} cy="13" r="2.8"/>`)}${d.flecha && html`<path d="M52 13h13" class="va"/>`}
-    <text x="2" y="25">pasado</text><text x="50" y="25" text-anchor="middle">ahora</text><text x="98" y="25" text-anchor="end">futuro</text></svg>`;
-}
 export function Tiempos() {
-  return html`<${Cab} t="Tiempos verbales" atras="inicio" clase="m-tiempos"/><button class="negro ancho" onClick=${() => practicar(sesion(ids.t('', nivel()), S.rev), 'Tiempos mezclados')}>Mezclar los de mi nivel (${nivel()})</button><button class="blanco" onClick=${() => practicar(sesion(ids.x(nivel()), S.rev, 8), 'Elegir el tiempo')}>Elegir el tiempo correcto</button>
+  return html`<${Cab} t="Tiempos verbales" atras="inicio" clase="m-tiempos"/><${TuTiempo}/><button class="blanco" onClick=${() => practicar(sesion(ids.t('', nivel()), S.rev), 'Tiempos mezclados')}>Mezclar los de mi nivel (${nivel()})</button><button class="blanco" onClick=${() => practicar(sesion(ids.x(nivel()), S.rev, 8), 'Elegir el tiempo')}>Elegir el tiempo correcto</button>
     ${GR.map(([g]) => html`<section key=${g}><div class="tit"><h2>${g}</h2><button class="plano" onClick=${() => practicar(sesion(ids.t(g), S.rev), g)}>Practicar ${g.toLowerCase()}</button></div>
-      <div class="lista">${TIEMPOS.filter(t => t.g === g).map(t => { const c = cuenta(ids.t(t.id)); return html`<button key=${t.id} onClick=${() => ir('tiempo-' + t.id)}><span><b>${t.n}</b><small lang="en">${frase(t, 'afi', PERSONAS[3], VERBOS[0], false).en}</small></span><small>${t.l}, ${c[0]}/3</small></button>`; })}</div></section>`)}`;
+      <div class="lista">${TIEMPOS.filter(t => t.g === g).map(t => { const e = est(t.id)?.r; return html`<button key=${t.id} onClick=${() => ir('tiempo-' + t.id)}><span><b>${t.n}</b><small lang="en">${frase(t, 'afi', PERSONAS[3], VERBOS[0], false).en}</small></span><small>${e >= RONDAS ? 'Fijado' : e >= 0 ? `Día ${e} de ${RONDAS}` : t.l}</small></button>`; })}</div></section>`)}`;
 }
 export function Tiempo({ id }) {
   const T = tiempo(id), [f, setF] = useState('afi'), [v, setV] = useState(VERBOS[0].b), [toca, setToca] = useState(''); if (!T) return html`<${Cab} t="Tiempo no encontrado" atras="tiempos"/>`;
@@ -59,7 +56,7 @@ export function Tiempo({ id }) {
     <${Seg} etiqueta="Forma" ops=${Object.entries(FORMAS)} valor=${f} cambia=${setF}/><p class="formula">${T.f[k]}</p>
     <${Elige} id="verbo" etiqueta="Verbo" valor=${v} ops=${VERBOS.map(x => [x.b, emo(x.em) + x.b + ' ' + x.o, x.inf + ' ' + x.oe])} cambia=${setV}/>
     <div class="lista">${PERSONAS.map(p => { const x = frase(T, f, p, vb); return html`<button key=${p[0]} onClick=${() => { setToca(x.en); decir(x.en); }}><span><b class="en" lang="en">${x.en}</b>${(ve() || toca === x.en) && html`<small>${x.es}</small>`}</span><${Ico} n="voz"/></button>`; })}</div>
-    <div class="nota"><b>Ojo</b><p>${T.ojo}</p></div><button class="negro ancho pega" onClick=${() => practicar([...ids.t(id), ...ids.t(id)], T.n)}>Practicar este tiempo</button>`;
+    <div class="nota"><b>Ojo</b><p>${T.ojo}</p></div><button class="blanco ancho" onClick=${() => practicar([...ids.t(id), ...ids.t(id)], T.n)}>Practicar este tiempo</button><button class="negro ancho pega" onClick=${() => ir('camino-' + id)}>Fijarlo paso a paso</button>`;
 }
 export function Irregulares() {
   const [todos, setT] = useState(false), [toca, setToca] = useState(''), l = Object.values(D.irr).filter(v => todos || !v.extra), vis = ids.i().filter(i => S.rev[i]?.reps && !S.rev[i].known), nue = ids.i().filter(i => !S.rev[i]?.reps && !S.rev[i]?.known), k = Math.min(5, nue.length);

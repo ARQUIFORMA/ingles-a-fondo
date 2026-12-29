@@ -57,7 +57,7 @@ export function ejercicio(id, o = {}) {
       if (m === 'verdad') { e.si = Math.random() < .5; e.prop = un((e.si ? p : vec[0]).es); e.ops = [['si', 'Sí'], ['no', 'No']]; e.bien = e.si ? 'si' : 'no'; } else { e.ops = baraja([p, ...vec.slice(0, 3)]).map(a); e.bien = p.w; }
     }
   } else if (c.k === 't') {
-    const v = azar(VERBOS), per = azar(PERSONAS), f = frase(c.T, c.f, per, v); Object.assign(e, { v, per }, f); e.bien = f.en;
+    const v = VERBOS.find(x => x.b === o.v) || azar(VERBOS), per = azar(PERSONAS), f = frase(c.T, c.f, per, v); Object.assign(e, { v, per }, f); e.bien = f.en;
     if (m === 'cambia') { e.de = frase(c.T, 'afi', per, v).en; e.pide = c.f === 'neg' ? 'Pásala a negativa' : 'Conviértela en pregunta'; }
     if (m === 'elige') { e.pide = 'Elige la traducción correcta'; e.tabla = [[f.en, f.es, true]]; e.ops = baraja([f.en, ...baraja(TIEMPOS.filter(t => t.id !== c.T.id)).sort((a, b) => (b.g === c.T.g) - (a.g === c.T.g)).slice(0, 3).map(t => { const x = frase(t, c.f, per, v, false), pon = (s, m) => s.slice(0, -1) + ' ' + m + s.slice(-1); e.tabla.push([pon(x.en, c.T.t[0]), x.es, false]); return pon(x.en, c.T.t[0]); })]).map(x => [x, x]); }
   } else if (c.k === 'i') { e.en = [c.v.b, c.v.pas, c.v.par].join(', ').replace(/\//g, ' or '); e.es = c.v.es; if (e.mc) { const p = m === 'participio'; e.ops = opsIrr(c.v, p); e.bien = p ? c.v.par : c.v.pas; } if (m === 'letras') { e.sol = c.v.pas.split('/')[0]; e.pide = 'Forma el pasado'; } }
