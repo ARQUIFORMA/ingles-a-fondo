@@ -20,7 +20,7 @@ export function Una({ w, oyo, cierra }) {
 // Con n y elige, la palabra tocada la enseña quien la usa (así el bloque fijo no crece).
 export function Frase({ t, W, clase = '', n: nf, elige }) {
   const [ni, setNi] = useState(null), n = elige ? nf : ni, setN = elige || setNi, L = W || t.split(/\s+/).map(w => ({ w })); useEffect(() => setNi(null), [t]);
-  return html`<p class=${'tocable frase ' + clase} lang="en">${L.map((x, i) => pela(x.w) ? html`<button type="button" key=${i} class=${x.ok === undefined ? '' : x.ok ? 'si' : 'no'} aria-pressed=${n === i} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setN(n === i ? null : i); if (n !== i && S.pref.sonido) decir(pela(x.w), undefined, true); }}>${x.w}</button> ` : x.w + ' ')}</p>${!elige && n != null && L[n] && html`<${Una} w=${L[n].w} oyo=${L[n].oyo} cierra=${() => setN(null)}/>`}`;
+  return html`<p class=${'tocable frase ' + clase + (L.length < 3 ? ' corta' : L.length > 16 ? ' larga' : '')} lang="en">${L.map((x, i) => pela(x.w) ? html`<button type="button" key=${i} class=${x.ok === undefined ? '' : x.ok ? 'si' : 'no'} aria-pressed=${n === i} aria-label=${x.w + (x.ok === false ? ', no se ha entendido' : '')} onClick=${() => { setN(n === i ? null : i); if (n !== i && S.pref.sonido) decir(pela(x.w), undefined, true); }}>${x.w}</button> ` : x.w + ' ')}</p>${!elige && n != null && L[n] && html`<${Una} w=${L[n].w} oyo=${L[n].oyo} cierra=${() => setN(null)}/>`}`;
 }
 export const primera = W => { let i = W.findIndex(x => !x.ok && !debil(pela(x.w))); if (i < 0) i = W.findIndex(x => !x.ok); return i < 0 ? null : i; };
 // Un fallo cada vez: el primero, o el que se toque en la frase.
