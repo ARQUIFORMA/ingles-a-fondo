@@ -4,7 +4,8 @@ import { S, A } from './almacen.js';
 import { D, ids, baraja } from './datos.js';
 import { VERBOS, PERSONAS, frase, tiempo } from './tiempos.js';
 import { limpio } from './texto.js';
-import { mira, GLOSA } from './matiz.js';
+import { mira, GLOSA, busca } from './matiz.js';
+import { corregir } from './corrector.js';
 import { Tarjeta, anota } from './practica.js';
 import { RONDAS, DIAS, hoyFin, cuando } from './domina.js';
 import { mas } from './srs.js';
@@ -50,16 +51,25 @@ export function tiempos(f) {
   f = f.replace(/’/g, "'"); const e = Object.keys(RE).filter(k => RE[k].test(f)); if (e.length) return e;
   return [...new Set([f, ...f.split(/,|\b(?:when|while|because|and|but|before|after|so|think|hope|promise|know|sure)\b/i)].map(x => mira(x)?.T).filter(Boolean))];
 }
+// Corrige la frase entera: reglas de la app y LanguageTool si está permitido. Sin él, avisa al menos de las palabras que no están en el diccionario.
+async function repasa(f) {
+  const x = await corregir(f, S.pref.linea !== false, S.perfil.primary_accent === 'UK'), todo = x.fuente === 'todo';
+  return { bien: x.bien.trim(), todo, E: x.E.filter(e => limpio(e.m) !== limpio(e.b)), raras: todo ? [] : [...new Set(f.match(/[A-Za-z']+/g) || [])].filter(w => !busca(w).es) };
+}
 function Tuya({ T, sigue }) {
-  const t = tiempo(T), previa = est(T)?.f, m = modelo(T), [f, setF] = useState(''), [r, setR] = useState(null), ref = useRef();
-  const guarda = () => { A.fijar('z:' + T, { f: f.trim() }); decir(f); sigue(); };
-  const mirar = ev => { ev.preventDefault(); if (!f.trim()) return ref.current.focus(); const L = tiempos(f), ok = L.includes(T) || (previa && limpio(previa) === limpio(f)); tono(ok ? 1 : 0); setR({ ok, L }); };
+  const t = tiempo(T), previa = est(T)?.f, m = modelo(T), [f, setF] = useState(''), [r, setR] = useState(null), [esp, setEsp] = useState(false), ref = useRef(), ahora = useRef('');
+  // Una frase guardada antes de que se corrigieran enteras: se arregla para no memorizar el fallo.
+  useEffect(() => { if (previa && !est(T).c) repasa(previa).then(x => x.todo && A.fijar('z:' + T, { f: x.bien, c: 1 })); }, []);
+  const guarda = () => { A.fijar('z:' + T, { f: r.bien, c: r.todo ? 1 : 0 }); decir(r.bien); sigue(); };
+  const mirar = async ev => { ev.preventDefault(); if (esp) return; if (!f.trim()) return ref.current.focus(); ahora.current = f; setEsp(true); const x = await repasa(f.trim()); setEsp(false); if (ahora.current !== f) return; const a = tiempos(f), L = a.length ? a : tiempos(x.bien), ok = L.includes(T) || !!(previa && [f, x.bien].some(z => limpio(previa) === limpio(z))); tono(ok && !x.E.length && !x.raras.length ? 1 : 0); setR({ ...x, ok, L }); };
   return html`<div class="final tuya"><h2>${previa ? 'Tu frase, sin mirar' : 'Ahora, una frase tuya'}</h2><p>${previa ? html`¿Recuerdas la que escribiste en ${t.n.toLowerCase()}? Contaba ${C[T][2]}.` : html`Escribe en inglés <b>${C[T][2]}</b>. Lo que es verdad para ti se recuerda mejor que cualquier ejemplo.`}</p>
-    <form onSubmit=${mirar}><label for="tuya">Tu frase en ${t.n.toLowerCase()}</label><input id="tuya" class="resp" ref=${ref} type="text" lang="en" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck=${false} value=${f} onInput=${x => { setF(x.target.value); setR(null); }}/>
+    <form onSubmit=${mirar}><label for="tuya">Tu frase en ${t.n.toLowerCase()}</label><input id="tuya" class="resp" ref=${ref} type="text" lang="en" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck=${false} value=${f} onInput=${x => { ahora.current = x.target.value; setF(x.target.value); setR(null); }}/>
       <details class="nota"><summary>${previa ? 'Ver mi frase' : 'Ver un modelo'}</summary><p lang="en"><b>${previa || m.en}</b></p><p class="formula">${t.f[0]}</p></details>
-      ${r && html`<div role="status" class="nota"><b class=${r.ok ? 'bien' : 'fallo'}>${r.ok ? 'Sí, es ' + t.n.toLowerCase() : r.L.length ? 'Eso es ' + tiempo(r.L[0]).n.toLowerCase() : 'No reconozco el tiempo de esa frase'}</b><p>${r.ok ? 'He mirado solo el tiempo verbal. Para corregir la frase entera, usa Escribir.' : r.L.length ? `${GLOSA[r.L[0]] ? 'Significa que ' + SIG[r.L[0]] + '. ' : ''}Aquí toca: ${t.f[0]}.` : `Empiézala con I, she, we… y usa: ${t.f[0]}.`}</p></div>`}
-      ${r?.ok ? html`<button type="button" class="negro ancho" onClick=${guarda}>${previa ? 'Seguir' : 'Guardar mi frase'}</button>` : html`<button class="negro ancho">Comprobar</button>`}
-      ${r && !r.ok && !r.L.length && html`<button type="button" class="plano" onClick=${guarda}>Está bien, guardarla</button>`}<button type="button" class="plano" onClick=${sigue}>${previa ? 'No me acuerdo, seguir' : 'Ahora no'}</button></form></div>`;
+      ${r && html`<div role="status" class="nota"><b class=${r.ok ? 'bien' : 'fallo'}>${r.ok ? 'Sí, es ' + t.n.toLowerCase() : r.L.length ? 'Eso es ' + tiempo(r.L[0]).n.toLowerCase() : 'No reconozco el tiempo de esa frase'}</b>${!r.ok && html`<p>${r.L.length ? `${GLOSA[r.L[0]] ? 'Significa que ' + SIG[r.L[0]] + '. ' : ''}Aquí toca: ${t.f[0]}.` : `Empiézala con I, she, we… y usa: ${t.f[0]}.`}</p>`}
+        ${r.E.map((e, k) => html`<p key=${k}><span lang="en"><del>${e.m}</del> <ins>${e.b.trim() || '(sobra)'}</ins></span>. ${e.p}</p>`)}${r.raras.length > 0 && html`<p>No encuentro en el diccionario: <b lang="en">${r.raras.join(', ')}</b>. Revisa cómo se escribe.</p>`}
+        ${r.E.length > 0 && html`<p>Queda así: <b lang="en">${r.bien}</b></p>`}<p class="gris">${r.todo ? r.E.length ? '' : 'He revisado la frase entera y no veo fallos.' : 'El corrector completo no está disponible ahora: puede faltar algún fallo.'}</p></div>`}
+      ${r?.ok ? html`<button type="button" class="negro ancho" onClick=${guarda}>${previa ? 'Seguir' : r.E.length ? 'Guardarla corregida' : 'Guardar mi frase'}</button>` : html`<button class="negro ancho" disabled=${esp}>${esp ? 'Corrigiendo…' : 'Comprobar'}</button>`}
+      ${r && !r.ok && !r.L.length && html`<button type="button" class="plano" onClick=${guarda}>Está bien, guardarla</button>`}<button type="button" class="plano" onClick=${sigue}>${previa ? 'No me acuerdo, seguir' : 'Ahora no'}</button>${S.pref.linea !== false && html`<p class="gris">Para corregirla, la frase se envía a LanguageTool, un servicio externo. No pongas datos privados. Puedes desactivarlo en Escribir, «Corrección completa».</p>`}</form></div>`;
 }
 const SIG = { ps: 'pasa por costumbre', pc: 'está pasando ahora', pas: 'ocurrió y terminó', pac: 'estaba en marcha', pp: 'ha ocurrido y cuenta ahora', ppc: 'empezó antes y sigue', pap: 'ocurrió antes que otra cosa pasada', papc: 'llevaba un rato pasando', fw: 'lo prometes, lo supones o lo decides ahora', fg: 'ya lo tienes pensado' };
 export function Camino({ id }) {
